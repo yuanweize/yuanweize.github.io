@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      try {
+        const v = localStorage.getItem("color-scheme");
+        if (v === "light" || v === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = v;
+      } catch {}
+    </script><title>LazyMount-Mac：macOS 网络存储挂载与自动化 — Weize Yuan</title><meta name="description" content="保留原始 LazyMount 项目指南，补充网络卷身份校验、可写性和失败恢复的技术边界。"><link rel="canonical" href="https://yuanweize.github.io/zh/knowledge/mount-lifecycle/"><meta property="og:title" content="LazyMount-Mac：macOS 网络存储挂载与自动化"><meta property="og:description" content="保留原始 LazyMount 项目指南，补充网络卷身份校验、可写性和失败恢复的技术边界。"><meta property="og:url" content="https://yuanweize.github.io/zh/knowledge/mount-lifecycle/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"LazyMount-Mac：macOS 网络存储挂载与自动化","description":"保留原始 LazyMount 项目指南，补充网络卷身份校验、可写性和失败恢复的技术边界。","url":"https://yuanweize.github.io/zh/knowledge/mount-lifecycle/","datePublished":"2026-01-27","dateModified":"2026-01-27","author":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io","sameAs":["https://github.com/yuanweize"]}}</script><link rel="stylesheet" href="/_astro/Base.DeAqQPPM.css"><link rel="stylesheet" href="/_astro/Comments.vwYoXT3E.css"></head><body><a class="skip" href="#main">跳至正文</a><header class="site-header shell"><a class="wordmark" href="/zh/" aria-label="Weize Yuan home"><span class="monogram" aria-hidden="true">wy</span>HExLL</a><nav aria-label="主导航"><a href="/zh/blog/">HExLL 迷雾日志</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a></nav><div class="header-tools"><a href="/zh/search/" class="search-link">搜索</a><a href="/" lang="en">EN</a><a href="/cs/" lang="cs">Česky</a></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="Breadcrumb" class="breadcrumbs"><a href="/zh/">首页</a><span aria-hidden="true">/</span><a href="/zh/knowledge/">知识库</a></nav><h1 data-pagefind-meta="title">LazyMount-Mac：macOS 网络存储挂载与自动化</h1><p class="description">保留原始 LazyMount 项目指南，补充网络卷身份校验、可写性和失败恢复的技术边界。</p><div class="article-meta"><time datetime="2026-01-27">2026-01-27</time> · Weize Yuan<div class="tags" style="margin-top:14px"><a class="tag" href="/zh/tags/topic-4d-61-63/">Mac</a><a class="tag" href="/zh/tags/topic-4f-70-65-6e-20-53-6f-75-72-63-65/">Open Source</a><a class="tag" href="/zh/tags/topic-4e-41-53/">NAS</a><a class="tag" href="/zh/tags/topic-52-63-6c-6f-6e-65/">Rclone</a><a class="tag" href="/zh/tags/topic-45-66-66-69-63-69-65-6e-63-79/">Efficiency</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body data-pagefind-filter="section:knowledge"><p class="article-series"><a href="/zh/series/topic-6784-5efa-4e0e-53d1-5e03/">构建与发布</a></p><div data-reading-body><h2 id="工程边界挂载成功不等于可用">工程边界：挂载成功不等于可用</h2>
+<p>自动挂载需要验证目标路径确实对应预期网络卷，防止网络断开后应用写入同名本地目录。进一步检查权限、可写性以及读回一致性。应用应明确区分在线、离线和重新连接状态，避免在网络不稳定期间反复启动挂载任务。NAS 适合部分容量型工作负载，但实际吞吐与延迟依赖网络、协议和文件系统；数据库、虚拟磁盘等随机 I/O 工作负载必须单独评估。</p>
+<h2 id="-the-disk-full-nightmare--磁盘已满的噩梦">🛑 The “Disk Full” Nightmare / “磁盘已满”的噩梦</h2>
+<blockquote>
+<p>“Your Startup Disk is Almost Full.”
+“您的启动磁盘空间几乎已满。”</p>
+</blockquote>
+<p>If you own a MacBook with 256GB or 512GB of storage, you’ve likely seen this terrifying notification. Apple’s storage pricing is notorious—charging $200 for a meaningless 256GB upgrade.
+如果你拥有一台 256GB 或 512GB 的 MacBook，你肯定见过这个令人心惊肉跳的通知。苹果的存储定价臭名昭著——仅仅升级 256GB 就要收你 1500 元。</p>
+<p>We have NAS at home, and cloud storage (Google Drive, Dropbox) online. But accessing them on macOS is <strong>painful</strong>:
+我们家里有 NAS，网上有云存储（Google Drive, Dropbox）。但在 macOS 上访问它们非常<strong>痛苦</strong>：</p>
+<ul>
+<li>❌ <strong>Unstable</strong>: <code>Cmd+K</code> SMB mounts disconnect whenever your Mac sleeps.</li>
+<li>❌ <strong>Slow</strong>: Finder freezes when browsing large network folders.</li>
+<li>❌ <strong>Expensive</strong>: Commercial tools like CloudMounter or Mountain Duck cost $40+.</li>
+<li>❌ <strong>不稳定</strong>：<code>Cmd+K</code> 挂载的 SMB 只要 Mac 一休眠就会断开。</li>
+<li>❌ <strong>卡顿</strong>：Finder 浏览大型网络文件夹时经常假死。</li>
+<li>❌ <strong>昂贵</strong>：像 CloudMounter 或 Mountain Duck 这样的商业软件售价高达几百元。</li>
+</ul>
+<p><strong>It’s time for a change. / 是时候改变了。</strong></p>
+<hr>
+<h2 id="-introducing-lazymount-mac--lazymount-mac-介绍">🚀 Introducing LazyMount-Mac / LazyMount-Mac 介绍</h2>
+
+<p><strong>LazyMount-Mac</strong> is a script I wrote to solve this exact problem. It turns your remote storage into <strong>first-class local citizens</strong>.
+<strong>LazyMount-Mac</strong> 是我为了解决这个问题而编写的脚本。它能将你的远程存储变成<strong>一等公民</strong>般的本地磁盘。</p>
+<h3 id="-core-features--核心功能">✨ Core Features / 核心功能</h3>
+<ol>
+<li>
+<p><strong>🤖 Zero-Touch (零接触)</strong>
+It starts silently at login. You don’t need to click anything. It just works.
+登录时自动启动，后台静默运行。你不需要点击任何东西。它就在那里。</p>
+</li>
+<li>
+<p><strong>🛡️ Immortal Connection (不死连接)</strong>
+Wi-Fi dropped? VPN reconnecting? Closing lid?
+<strong>LazyMount waits.</strong> As soon as the network is back, your drives are back. No more “Server connection interrupted” popups.
+Wi-Fi 断了？VPN 重连？合上盖子？
+<strong>LazyMount 会等待。</strong> 一旦网络恢复，你的磁盘就会立刻回来。再也没有“服务器连接中断”的弹窗。</p>
+</li>
+<li>
+<p><strong>⚡️ Dual Engine (双引擎)</strong></p>
+<ul>
+<li><strong>SMB</strong>: For high-speed local NAS (Synology, QNAP, TrueNAS).</li>
+<li><strong>Rclone</strong>: For everything else (Google Drive, OneDrive, S3, WebDAV).</li>
+<li><strong>SMB</strong>: 专为高速本地 NAS 设计（群晖, QNAP, TrueNAS）。</li>
+<li><strong>Rclone</strong>: 搞定其他一切（Google Drive, OneDrive, S3, WebDAV）。</li>
+</ul>
+</li>
+<li>
+<p><strong>🌍 Tailscale Ready (Tailscale 就绪)</strong>
+Access your home RAID array from a coffee shop in Tokyo. It detects Tailscale network changes automatically.
+从东京的咖啡馆访问你家里的 RAID 阵列。它能自动检测 Tailscale 的网络变化。</p>
+</li>
+</ol>
+<hr>
+<h2 id="-what-can-you-do-with-it--你能用它做什么">🎮 What Can You Do With It? / 你能用它做什么？</h2>
+<h3 id="1-steam-gaming-library-on-nas--nas-上的-steam-游戏库">1. Steam Gaming Library on NAS / NAS 上的 Steam 游戏库</h3>
+<p>Don’t waste SSD space on games you play once a month.
+不要把宝贵的 SSD 空间浪费在即便一个月才玩一次的游戏上。</p>
+<ul>
+<li><strong>Setup</strong>: Create a “Sparse Bundle” on your NAS.</li>
+<li><strong>LazyMount</strong>: Mounts it as <code>/Volumes/SteamLibrary</code>.</li>
+<li><strong>Result</strong>: Steam thinks it’s a local disk. Install <em>Baldur’s Gate 3</em> (150GB) there and play flawlessly over Gigabit Ethernet.</li>
+<li><strong>设置</strong>: 在 NAS 上创建一个“稀疏磁盘束 (Sparse Bundle)”。</li>
+<li><strong>LazyMount</strong>: 将其挂载为 <code>/Volumes/SteamLibrary</code>。</li>
+<li><strong>结果</strong>: Steam 认为它是本地磁盘。把 150GB 的《博德之门 3》装进去，通过千兆网线流畅游玩。</li>
+</ul>
+<h3 id="2-infinite-ai-models-ollama--无限-ai-模型">2. Infinite AI Models (Ollama) / 无限 AI 模型</h3>
+<p>Running local LLMs is fun, but standard models (70B) are huge (40GB+).
+运行本地大模型很有趣，但标准模型 (70B) 非常巨大 (40GB+)。</p>
+<ul>
+<li><strong>Trick</strong>: Move your <code>~/.ollama/models</code> folder to your NAS.</li>
+<li><strong>LazyMount</strong>: Link it back.</li>
+<li><strong>Benefit</strong>: Keep hundreds of models available instantly without using <strong>any</strong> local space.</li>
+<li><strong>技巧</strong>: 把你的 <code>~/.ollama/models</code> 文件夹移到 NAS。</li>
+<li><strong>LazyMount</strong>: 把它链接回来。</li>
+<li><strong>好处</strong>: 随时有数百个模型可用，且<strong>不占用任何</strong>本地空间。</li>
+</ul>
+<h3 id="3-media-paradise--媒体天堂">3. Media Paradise / 媒体天堂</h3>
+<p>4TB of movies? 2TB of Lossless Music?
+4TB 的电影？2TB 的无损音乐？</p>
+<p>Mount your media server (Plex/Jellyfin) folder locally. Open files with IINA or infuse instantly. No buffering, no waiting.
+把你的媒体服务器 (Plex/Jellyfin) 文件夹挂载到本地。用 IINA 或 Infuse 秒开文件。无缓冲，不等待。</p>
+<hr>
+<h2 id="-how-to-get-it--如何获取">📥 How to Get It / 如何获取</h2>
+<p>I’ve made the installation incredibly simple.
+我把安装过程做得极其简单。</p>
+<h3 id="step-1-clone--configure--克隆与配置">Step 1: Clone &#x26; Configure / 克隆与配置</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">git</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> clone</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> https://github.com/yuanweize/LazyMount-Mac.git</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> LazyMount-Mac</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">cp</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> mount_manager.sh</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ~/Scripts/</span></span></code></pre>
+<p>Edit the config at the top of the file:
+编辑文件顶部的配置：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">SMB_IP</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"192.168.1.100"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">SMB_SHARE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"NasData"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">RCLONE_REMOTE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"gdrive:/Backup"</span></span></code></pre>
+<h3 id="step-2-install-auto-start--安装自启动">Step 2: Install Auto-Start / 安装自启动</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">cp</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> com.example.mountmanager.plist</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ~/Library/LaunchAgents/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">launchctl</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> load</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ~/Library/LaunchAgents/com.example.mountmanager.plist</span></span></code></pre>
+<p><strong>That’s it.</strong>
+<strong>这就完事了。</strong></p>
+<hr>
+<h2 id="-support-the-project--支持项目">🌟 Support the Project / 支持项目</h2>
+<p>If this tool saves you from buying a new Mac or an overpriced SSD, please consider starring the project on GitHub! It helps more people find it.
+如果这个工具帮你省下了买新 Mac 或昂贵 SSD 的钱，请考虑在 GitHub 上给项目点个 Star！这能帮助更多人发现它。</p>
+
+<blockquote>
+<p><strong>GitHub Repo</strong>: <a href="https://github.com/yuanweize/LazyMount-Mac">https://github.com/yuanweize/LazyMount-Mac</a></p>
+</blockquote>
+<hr></div><button type="button" class="tag" data-share>分享文章</button> <span data-share-status role="status"></span><div class="article-end"><p>来源与工程证据</p><ul><li><a href="https://github.com/yuanweize/LazyMount-Mac">github.com / 证据 1</a></li></ul><nav aria-label="Article navigation" class="related"><a rel="prev" href="/zh/knowledge/service-timeline/">上一篇: journalctl：Linux 命令详解与实战</a><a rel="next" href="/zh/knowledge/mqtt-observation/">下一篇: SmartHome Server：MQTT 智能家居仿真与基准测试</a></nav><h3>相关阅读</h3><ul><li><a href="/zh/knowledge/evidence-record/">给生成式研究助手设计证据记录</a></li><li><a href="/zh/knowledge/hexo-era-workflow/">HExLL 旧版工作流原文摘录</a></li><li><a href="/zh/knowledge/git-publication-boundary/">以 Git 建立发布边界</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>留言与讨论</h2><p class="muted">留言服务尚未连接。</p></section><script type="module" src="/_astro/Comments.astro_astro_type_script_index_0_lang.DBmaIWbG.js"></script></article><aside class="toc" aria-label="On this page"><details data-article-toc open><summary>本页目录</summary><ol><li class="toc-depth-2"><a href="#工程边界挂载成功不等于可用">工程边界：挂载成功不等于可用</a></li><li class="toc-depth-2"><a href="#-the-disk-full-nightmare--磁盘已满的噩梦">🛑 The “Disk Full” Nightmare / “磁盘已满”的噩梦</a></li><li class="toc-depth-2"><a href="#-introducing-lazymount-mac--lazymount-mac-介绍">🚀 Introducing LazyMount-Mac / LazyMount-Mac 介绍</a></li><li class="toc-depth-3"><a href="#-core-features--核心功能">✨ Core Features / 核心功能</a></li><li class="toc-depth-2"><a href="#-what-can-you-do-with-it--你能用它做什么">🎮 What Can You Do With It? / 你能用它做什么？</a></li><li class="toc-depth-3"><a href="#1-steam-gaming-library-on-nas--nas-上的-steam-游戏库">1. Steam Gaming Library on NAS / NAS 上的 Steam 游戏库</a></li><li class="toc-depth-3"><a href="#2-infinite-ai-models-ollama--无限-ai-模型">2. Infinite AI Models (Ollama) / 无限 AI 模型</a></li><li class="toc-depth-3"><a href="#3-media-paradise--媒体天堂">3. Media Paradise / 媒体天堂</a></li><li class="toc-depth-2"><a href="#-how-to-get-it--如何获取">📥 How to Get It / 如何获取</a></li><li class="toc-depth-3"><a href="#step-1-clone--configure--克隆与配置">Step 1: Clone &amp; Configure / 克隆与配置</a></li><li class="toc-depth-3"><a href="#step-2-install-auto-start--安装自启动">Step 2: Install Auto-Start / 安装自启动</a></li><li class="toc-depth-2"><a href="#-support-the-project--支持项目">🌟 Support the Project / 支持项目</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e&&t){matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);let n=[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)],r=[...t.querySelectorAll(`a`)],i=document.createElement(`div`);i.className=`article-progress`,i.setAttribute(`aria-hidden`,`true`),document.body.append(i);function a(){let t=e.getBoundingClientRect(),a=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));i.style.setProperty(`--read-progress`,String(a));let o=[...n].reverse().find(e=>e.getBoundingClientRect().top<=112);for(let e of r)o&&decodeURIComponent(e.hash.slice(1))===o.id?e.setAttribute(`aria-current`,`location`):e.removeAttribute(`aria-current`)}let o=!1;addEventListener(`scroll`,()=>{o||(o=!0,requestAnimationFrame(()=>{o=!1,a()}))},{passive:!0}),t.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(r.forEach(e=>e===n?e.setAttribute(`aria-current`,`location`):e.removeAttribute(`aria-current`)),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),a()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang===`zh`;r.value=new URLSearchParams(location.search).get(`tag`)||``;function c(){let c=e.filter(e=>(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value))),l=Math.max(1,Math.ceil(c.length/8));o=Math.min(o,l-1),e.forEach(e=>e.hidden=!0),c.slice(o*8,(o+1)*8).forEach(e=>e.hidden=!1),n.querySelector(`#result-count`).textContent=s?`${c.length} 个条目`:`${c.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${l}`,n.querySelector(`#no-results`).hidden=c.length>0,i.disabled=o===0,a.disabled=o>=l-1}t.addEventListener(`input`,()=>{o=0,c()}),r.addEventListener(`change`,()=>{o=0,c()}),i.addEventListener(`click`,()=>{o--,c()}),a.addEventListener(`click`,()=>{o++,c()}),c()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/zh/">Weize Yuan</a><p>独立工程实践，持续学习。</p></div><div class="footer-links"><a href="/zh/projects/">项目</a><a href="/zh/open-source/">开源</a><a href="/zh/lab/">实验室</a><a href="/zh/about/">关于</a><a href="/zh/experience/">经历</a><a href="/zh/education/">教育</a><a href="/zh/publications/">出版物</a><a href="/zh/certifications/">证书</a><a href="/zh/notes/">笔记</a><a href="/zh/contact/">联系</a></div></div><div class="hexll-metrics" data-pagefind-ignore><span>近 30 天访问量 <strong data-metric="pageviews">—</strong></span><span>独立访客（估算） <strong data-metric="visitors">—</strong></span><span class="muted">统计服务未连接</span></div><script type="module">var e=document.querySelectorAll(`[data-metrics-source]`);for(let t of e)t?.dataset.url&&fetch(t.dataset.url,{credentials:`omit`,signal:AbortSignal.timeout(6e3)}).then(e=>{if(!e.ok)throw Error();return e.json()}).then(e=>{for(let n of[`pageviews`,`visitors`]){let r=e[n];if(typeof r!=`number`||!Number.isSafeInteger(r)||r<0)throw Error();let i=t.parentElement?.querySelector(`[data-metric="`+n+`"]`);i&&(i.textContent=new Intl.NumberFormat(document.documentElement.lang).format(r))}t.hidden=!0}).catch(()=>{t.textContent=document.documentElement.lang===`zh`?`统计暂不可用`:`Statistics unavailable`});</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/zh/categories/">分类</a><a href="/zh/tags/">标签</a><a href="/zh/archives/">归档</a><a href="/zh/stats/">统计</a><a href="/zh/guestbook/">留言板</a><a href="/zh/privacy/">隐私</a><a href="/rss.xml">RSS</a><a href="https://github.com/yuanweize">GitHub</a><label class="theme-label">外观<select id="theme" aria-label="外观配色方案"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-label="搜索"><header><h2 id="quick-search-title">搜索</h2><form method="dialog"><button class="tag" autofocus>关闭</button></form></header><div id="quick-results" aria-live="polite"></div><a href="/zh/search/">打开搜索页</a></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-results`),r=window,i;function a(){return r.PagefindUI?Promise.resolve():new Promise((e,t)=>{let n=document.createElement(`link`);n.rel=`stylesheet`,n.href=`/pagefind/pagefind-ui.css`,document.head.append(n);let r=document.createElement(`script`);r.src=`/pagefind/pagefind-ui.js`,r.onload=()=>e(),r.onerror=()=>{r.remove(),n.remove(),t(Error(`Pagefind unavailable`))},document.head.append(r)})}async function o(){if(!e.open){e.showModal();try{i||=a().then(()=>{if(!r.PagefindUI)throw Error(`Pagefind unavailable`);new r.PagefindUI({element:`#quick-results`,showImages:!1,translations:{placeholder:e.dataset.label}})}).catch(e=>{throw i=void 0,e}),await i,e.open&&n.querySelector(`input`)?.focus()}catch{n.textContent=document.documentElement.lang===`zh`?`搜索索引暂不可用。`:document.documentElement.lang===`cs`?`Vyhledávání není dostupné.`:`Search index unavailable.`}}}t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),o())}),addEventListener(`keydown`,e=>{e.isComposing||e.repeat||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(e.preventDefault(),o())});</script><dialog id="image-viewer" aria-label="Image viewer"><button autofocus id="close-image">Close image</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#analytics-choice`);if(e){let t=document.documentElement.lang,n=()=>{try{return localStorage.getItem(`hexll-analytics`)===`yes`}catch{return!1}};function r(){if(!e?.dataset.src||!e.dataset.id||!n()||document.querySelector(`#hexll-analytics-script`))return;let r=document.createElement(`script`);r.id=`hexll-analytics-script`,r.src=e.dataset.src,r.dataset.websiteId=e.dataset.id,document.head.append(r),e.setAttribute(`aria-pressed`,`true`),e.textContent=t===`zh`?`停用访问统计`:t===`cs`?`Vypnout analytiku`:`Disable analytics`}e.addEventListener(`click`,()=>{try{n()?(localStorage.removeItem(`hexll-analytics`),location.reload()):(localStorage.setItem(`hexll-analytics`,`yes`),r())}catch{e.setAttribute(`aria-disabled`,`true`)}}),r()}var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}r(),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e;try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`);t.textContent=`Copy code`,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=`Copied`,setTimeout(()=>t.textContent=`Copy code`,1800)}catch{t.textContent=`Select code to copy`}}),e.prepend(t)}var i=document.querySelector(`#image-viewer`),a=i.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>i.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{a.src=e.currentSrc,a.alt=e.alt,i.showModal()})}</script></body></html>

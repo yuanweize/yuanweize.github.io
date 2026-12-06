@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yuanweize.github.io/sitemap-index.xml
