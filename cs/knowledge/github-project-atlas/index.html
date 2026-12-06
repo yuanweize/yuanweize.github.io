@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      try {
+        const v = localStorage.getItem("color-scheme");
+        if (v === "light" || v === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = v;
+      } catch {}
+    </script><title>Přehled projektů na GitHubu — Weize Yuan</title><meta name="description" content="Úplný přehled 211 veřejných repozitářů podle technických oblastí a odkazy na články o projektech."><link rel="canonical" href="https://yuanweize.github.io/cs/knowledge/github-project-atlas/"><link rel="alternate" hreflang="cs" href="https://yuanweize.github.io/cs/knowledge/github-project-atlas/"><link rel="alternate" hreflang="en" href="https://yuanweize.github.io/knowledge/github-project-atlas/"><link rel="alternate" hreflang="zh" href="https://yuanweize.github.io/zh/knowledge/github-project-atlas/"><meta property="og:title" content="Přehled projektů na GitHubu"><meta property="og:description" content="Úplný přehled 211 veřejných repozitářů podle technických oblastí a odkazy na články o projektech."><meta property="og:url" content="https://yuanweize.github.io/cs/knowledge/github-project-atlas/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"Přehled projektů na GitHubu","description":"Úplný přehled 211 veřejných repozitářů podle technických oblastí a odkazy na články o projektech.","url":"https://yuanweize.github.io/cs/knowledge/github-project-atlas/","datePublished":"2026-12-06","dateModified":"2026-12-06","author":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io","sameAs":["https://github.com/yuanweize"]}}</script><link rel="stylesheet" href="/_astro/Base.SntW0eW-.css"></head><body><a class="skip" href="#main">Přejít k obsahu</a><header class="site-header shell"><a class="wordmark" href="/cs/" aria-label="HExLL úvodní stránka"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav aria-label="Main navigation"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a></nav><div class="header-tools"><a href="/cs/search/" class="search-link"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Hledat</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="Změnit jazyk"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>Čeština</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>Jazyk čtení</p><a href="/zh/knowledge/github-project-atlas/" lang="zh"><span class="locale-option-main"><strong>简体中文</strong><small>Čínština</small></span></a><a href="/knowledge/github-project-atlas/" lang="en"><span class="locale-option-main"><strong>English</strong><small>Angličtina</small></span></a><a href="/cs/knowledge/github-project-atlas/" lang="cs" aria-current="true"><span class="locale-option-main"><strong>Čeština</strong><small>Čeština</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Změnit vzhled" title="Cycle light, dark and system"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="Appearance color scheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="Drobečková navigace" class="breadcrumbs"><a href="/cs/">Úvod</a><span aria-hidden="true">/</span><a href="/cs/knowledge/">Znalostní knihovna</a></nav><div class="article-topic"><span class="entry-cover entry-cover-reference entry-cover-small" aria-hidden="true" style="--angle:-14deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open-text" aria-hidden="true"><path d="M12 5v16"></path><path d="M16 13h2"></path><path d="M16 9h2"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path><path d="M6 13h2"></path><path d="M6 9h2"></path></svg></span><a href="/cs/categories/topic-49-6e-64-65-70-65-6e-64-65-6e-74-20-70-72-6f-6a-65-63-74-73/">Vlastní projekty</a></div><h1 data-pagefind-meta="title" lang="cs">Přehled projektů na GitHubu</h1><p class="description" lang="cs">Úplný přehled 211 veřejných repozitářů podle technických oblastí a odkazy na články o projektech.</p><div class="article-meta"><time datetime="2026-12-06">2026-12-06</time> · Weize Yuan· 5 min čtení<div class="tags" style="margin-top:14px"><a class="tag" href="/cs/tags/topic-47-69-74-48-75-62/">GitHub</a><a class="tag" href="/cs/tags/topic-4f-70-65-6e-20-73-6f-75-72-63-65/">Open source</a><a class="tag" href="/cs/tags/topic-45-6e-67-69-6e-65-65-72-69-6e-67/">Engineering</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="translation-note">Překlad · <a href="/zh/knowledge/github-project-atlas/">简体中文</a></p><p class="article-series"><a href="/cs/series/topic-4f-70-65-6e-2d-73-6f-75-72-63-65-20-65-6e-67-69-6e-65-65-72-69-6e-67/">Vývoj open-source softwaru</a></p><div data-reading-body lang="cs"><p>K 6. prosinci 2026 obsahuje můj účet GitHub 211 veřejných repozitářů: 38 samostatných repozitářů a 173 forků. Tento přehled člení samostatné repozitáře podle oblastí a odděleně uvádí projekty odvozené od upstreamu.</p>
+<h2 id="samostatné-repozitáře-38">Samostatné repozitáře (38)</h2>
+<h3 id="ai-a-automatizace">AI a automatizace</h3>
+<table>
+<thead>
+<tr>
+<th>Repozitář</th>
+<th>Hlavní jazyk</th>
+<th>Zaměření</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/yuanweize/ledgergate-erpnext">ledgergate-erpnext</a> · <a href="/cs/projects/ledgergate/">Článek</a></td>
+<td>Python</td>
+<td>Finanční MCP pro ERPNext s řízeným schvalováním</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/OverTo.AI">OverTo.AI</a> · <a href="/cs/projects/overto-ai/">Článek</a></td>
+<td>TypeScript</td>
+<td>Analýza podvodů založená na důkazech</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/paperclip-telegram-command-center">paperclip-telegram-command-center</a> · <a href="/cs/projects/paperclip-telegram/">Článek</a></td>
+<td>TypeScript</td>
+<td>Příkazy a oznámení Telegramu pro Paperclip</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/signal-ai-agent-platform">signal-ai-agent-platform</a> · <a href="/cs/projects/signal-ai/">Článek</a></td>
+<td>Python</td>
+<td>Zprávy Signal, multimodální podpora a orchestrace agentů</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Uni-OCR">Uni-OCR</a> · <a href="/cs/projects/uni-ocr/">Článek</a></td>
+<td>Python</td>
+<td>Vícejazyčné rozhraní OCR</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Bakalio">Bakalio</a> · <a href="/cs/projects/bakalio/">Článek</a></td>
+<td>TypeScript</td>
+<td>Psaní odborných prací a práce se zdroji</td>
+</tr>
+</tbody>
+</table>
+<h3 id="úložiště-a-infrastruktura">Úložiště a infrastruktura</h3>
+<table>
+<thead>
+<tr>
+<th>Repozitář</th>
+<th>Hlavní jazyk</th>
+<th>Zaměření</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/yuanweize/LazyMount-Mac">LazyMount-Mac</a> · <a href="/cs/projects/lazymount/">Článek</a></td>
+<td>Python</td>
+<td>Správa připojení úložišť a obnova v macOS</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Atomic-Sync">Atomic-Sync</a> · <a href="/cs/projects/atomic-sync/">Článek</a></td>
+<td>Go</td>
+<td>Řízení přenosu celých adresářů</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Vacua">Vacua</a> · <a href="/cs/projects/vacua/">Článek</a></td>
+<td>Rust</td>
+<td>Analýza úložiště a bezpečný úklid v macOS</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/homebrew-tap">homebrew-tap</a> · <a href="/cs/projects/homebrew-tap/">Článek</a></td>
+<td>Ruby</td>
+<td>Repozitář Homebrew pro Vacua</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/CdnOriginUpdater">CdnOriginUpdater</a> · <a href="/cs/projects/cdn-origin-updater/">Článek</a></td>
+<td>Shell</td>
+<td>Aktualizace rozsahů CDN ve firewallu</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Guetun-Pia-WatchDog">Guetun-Pia-WatchDog</a> · <a href="/cs/projects/vpn-watchdog/">Článek</a></td>
+<td>Shell</td>
+<td>Přesměrování portů VPN a kontrola sítě</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/CertDeliver">CertDeliver</a> · <a href="/cs/projects/certdeliver/">Článek</a></td>
+<td>Python</td>
+<td>Nasazení a distribuce certifikátů ACME</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Gitea-GitHub-Mirror">Gitea-GitHub-Mirror</a> · <a href="/cs/projects/git-mirror/">Článek</a></td>
+<td>Python</td>
+<td>Zrcadlení repozitářů GitHub a Gitea</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/BTtrackers-updater">BTtrackers-updater</a> · <a href="/cs/projects/tracker-updater/">Článek</a></td>
+<td>Python</td>
+<td>Správa seznamů trackerů BitTorrent</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Github_Actions_OpenWrt">Github_Actions_OpenWrt</a> · <a href="/cs/projects/openwrt-ci/">Článek</a></td>
+<td>Shell</td>
+<td>Sestavení firmwaru OpenWrt v CI</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sítě-a-vestavěné-systémy">Sítě a vestavěné systémy</h3>
+<table>
+<thead>
+<tr>
+<th>Repozitář</th>
+<th>Hlavní jazyk</th>
+<th>Zaměření</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/yuanweize/OptiKey-ET5-Plugin">OptiKey-ET5-Plugin</a> · <a href="/cs/projects/optikey-et5/">Článek</a></td>
+<td>C#</td>
+<td>Integrace asistivního ovládání pohledem Tobii</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/SmartHome_Server">SmartHome_Server</a> · <a href="/cs/projects/smart-home-server/">Článek</a></td>
+<td>Python</td>
+<td>Senzory MQTT, mTLS a simulace zařízení</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/RouteLens">RouteLens</a> · <a href="/cs/projects/routelens/">Článek</a></td>
+<td>Go</td>
+<td>Sledování síťových tras a latence</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Domain2IP">Domain2IP</a> · <a href="/cs/projects/dns-batch/">Článek</a></td>
+<td>Python</td>
+<td>Hromadné překlady DNS</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/XrayR_config_modif">XrayR_config_modif</a> · <a href="/cs/projects/yaml-config/">Článek</a></td>
+<td>Python</td>
+<td>Generování konfigurace XrayR</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/checkIP">checkIP</a> · <a href="/cs/projects/ip-log-diagnostics/">Článek</a></td>
+<td>Python</td>
+<td>Diagnostika IP adres a sítě</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/GFW_status">GFW_status</a> · <a href="/cs/projects/network-ping-history/">Článek</a></td>
+<td>Shell</td>
+<td>Měření latence a ztrát na přeshraničních trasách</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/BE5B35LSP-Logic-Systems-and-Processors">BE5B35LSP-Logic-Systems-and-Processors</a> · <a href="/cs/projects/logic-systems-course/">Článek</a></td>
+<td>VHDL</td>
+<td>Studijní úlohy ČVUT: digitální logika, VHDL a FPGA</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/IPTV-Manager">IPTV-Manager</a> · <a href="/cs/projects/iptv-playlists/">Článek</a></td>
+<td>Python</td>
+<td>Správa seznamů M3U a dostupnosti streamů</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aplikace-a-výzkum">Aplikace a výzkum</h3>
+<table>
+<thead>
+<tr>
+<th>Repozitář</th>
+<th>Hlavní jazyk</th>
+<th>Zaměření</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/yuanweize/ERPNext-Czech-Uctova-Osnova-COA-Converter">ERPNext-Czech-Uctova-Osnova-COA-Converter</a> · <a href="/cs/projects/czech-coa-converter/">Článek</a></td>
+<td>Python</td>
+<td>Převod české účtové osnovy</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/FormVault">FormVault</a> · <a href="/cs/projects/formvault/">Článek</a></td>
+<td>Python</td>
+<td>Pojistné žádosti a bezpečný příjem dokumentů</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/poly-contract-engine">poly-contract-engine</a> · <a href="/cs/projects/polycontract/">Článek</a></td>
+<td>TeX</td>
+<td>Generování smluv pomocí LaTeX, Jinja2 a YAML</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/DiabetesKit">DiabetesKit</a> · <a href="/cs/projects/diabeteskit/">Článek</a></td>
+<td>TeX</td>
+<td>Tisknutelné šablony pro záznam glykémie</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/VisaStatusMonitor">VisaStatusMonitor</a> · <a href="/cs/projects/visa-monitor-platform/">Článek</a></td>
+<td>Python</td>
+<td>Sledování stavu víz a pobytových žádostí</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Czech-Visa-Application-Status-Check">Czech-Visa-Application-Status-Check</a> · <a href="/cs/projects/cz-visa-status/">Článek</a></td>
+<td>Python</td>
+<td>Kontrola stavu českých pobytových žádostí</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/CVUT-SZZ-Survival-Kit">CVUT-SZZ-Survival-Kit</a> · <a href="/cs/projects/cvut-szz/">Článek</a></td>
+<td>TeX</td>
+<td>Studijní materiály ke státním závěrečným zkouškám ČVUT</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/PRG">PRG</a> · <a href="/cs/projects/prg-course/">Článek</a></td>
+<td>Python</td>
+<td>Studijní úlohy z programování a algoritmů</td>
+</tr>
+</tbody>
+</table>
+<h3 id="web-a-dokumentace">Web a dokumentace</h3>
+<table>
+<thead>
+<tr>
+<th>Repozitář</th>
+<th>Hlavní jazyk</th>
+<th>Zaměření</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/yuanweize/yuanweize.github.io">yuanweize.github.io</a></td>
+<td>HTML</td>
+<td>Statický osobní web HExLL</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/yuanweize">yuanweize</a></td>
+<td>Shell</td>
+<td>Konfigurace profilu GitHub</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/GitHub-Badges-Cheatsheet">GitHub-Badges-Cheatsheet</a> · <a href="/cs/projects/github-badges/">Článek</a></td>
+<td>—</td>
+<td>Přehled odznaků GitHub</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/Error-1402">Error-1402</a> · <a href="/cs/projects/http-error-template/">Článek</a></td>
+<td>HTML</td>
+<td>Šablona statické chybové stránky HTTP</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yuanweize/DownGuide">DownGuide</a> · <a href="/cs/projects/static-landing-pages/">Článek</a></td>
+<td>CSS</td>
+<td>Statická navigace a úvodní stránka prohlížeče</td>
+</tr>
+</tbody>
+</table>
+<h2 id="forky-a-upstream-projekty-173">Forky a upstream projekty (173)</h2>
+<p>Fork neznamená původní autorství. Konkrétní změny, historii commitů a příspěvky do upstreamu najdete v příslušném repozitáři.</p>
+<h3 id="a">A</h3>
+<p><a href="https://github.com/yuanweize/acmeDeliver">acmeDeliver</a> · <a href="https://github.com/yuanweize/agent">agent</a> · <a href="https://github.com/yuanweize/appleid_unlocker">appleid_unlocker</a> · <a href="https://github.com/yuanweize/autocut">autocut</a> · <a href="https://github.com/yuanweize/awesome-cheatsheets">awesome-cheatsheets</a> · <a href="https://github.com/yuanweize/Awesome-CV">Awesome-CV</a> · <a href="https://github.com/yuanweize/awesome-github-wechat-weapp">awesome-github-wechat-weapp</a> · <a href="https://github.com/yuanweize/awesome-mcp-servers">awesome-mcp-servers</a> · <a href="https://github.com/yuanweize/awesome-wechat-weapp">awesome-wechat-weapp</a> · <a href="https://github.com/yuanweize/AWS-Panel">AWS-Panel</a> · <a href="https://github.com/yuanweize/azpanel">azpanel</a> · <a href="https://github.com/yuanweize/azure-helper-bot">azure-helper-bot</a> · <a href="https://github.com/yuanweize/azure-manager">azure-manager</a></p>
+<h3 id="b">B</h3>
+<p><a href="https://github.com/yuanweize/better-cloudflare-ip">better-cloudflare-ip</a> · <a href="https://github.com/yuanweize/BetterChatGPT">BetterChatGPT</a> · <a href="https://github.com/yuanweize/BMW-XDFs">BMW-XDFs</a> · <a href="https://github.com/yuanweize/bob-plugin-openai-translator">bob-plugin-openai-translator</a></p>
+<h3 id="c">C</h3>
+<p><a href="https://github.com/yuanweize/cantools">cantools</a> · <a href="https://github.com/yuanweize/CC-attack">CC-attack</a> · <a href="https://github.com/yuanweize/cf2dns">cf2dns</a> · <a href="https://github.com/yuanweize/Chat-Vault">Chat-Vault</a> · <a href="https://github.com/yuanweize/chatbot-ui">chatbot-ui</a> · <a href="https://github.com/yuanweize/ChatGPT-Admin-Web">ChatGPT-Admin-Web</a> · <a href="https://github.com/yuanweize/ChatGPT-Next-Web">ChatGPT-Next-Web</a> · <a href="https://github.com/yuanweize/chatgpt-ui">chatgpt-ui</a> · <a href="https://github.com/yuanweize/chatgpt-ui-server">chatgpt-ui-server</a> · <a href="https://github.com/yuanweize/chatGPT-web">chatGPT-web</a> · <a href="https://github.com/yuanweize/chatgpt-web-1">chatgpt-web-1</a> · <a href="https://github.com/yuanweize/chatgpt-web-application">chatgpt-web-application</a> · <a href="https://github.com/yuanweize/chinese-programmer-wrong-pronunciation">chinese-programmer-wrong-pronunciation</a> · <a href="https://github.com/yuanweize/ChromeAppHeroes">ChromeAppHeroes</a> · <a href="https://github.com/yuanweize/chronus">chronus</a> · <a href="https://github.com/yuanweize/Clash-rule-from-Alice">Clash-rule-from-Alice</a> · <a href="https://github.com/yuanweize/clash-speedtest">clash-speedtest</a> · <a href="https://github.com/yuanweize/claude-for-legal-ZH">claude-for-legal-ZH</a> · <a href="https://github.com/yuanweize/Cloudflare-check-ip">Cloudflare-check-ip</a> · <a href="https://github.com/yuanweize/cloudflare-ip-ping">cloudflare-ip-ping</a> · <a href="https://github.com/yuanweize/cloudflare-ip-tester">cloudflare-ip-tester</a> · <a href="https://github.com/yuanweize/CloudflareIP-dnspod-ddns">CloudflareIP-dnspod-ddns</a> · <a href="https://github.com/yuanweize/cloudpanel">cloudpanel</a> · <a href="https://github.com/yuanweize/codex-relay">codex-relay</a> · <a href="https://github.com/yuanweize/ContractTemplate">ContractTemplate</a> · <a href="https://github.com/yuanweize/covidpass">covidpass</a> · <a href="https://github.com/yuanweize/cs-self-learning">cs-self-learning</a> · <a href="https://github.com/yuanweize/ctuthesis">ctuthesis</a></p>
+<h3 id="d">D</h3>
+<p><a href="https://github.com/yuanweize/dashy">dashy</a> · <a href="https://github.com/yuanweize/deployd">deployd</a> · <a href="https://github.com/yuanweize/dnsmgr">dnsmgr</a> · <a href="https://github.com/yuanweize/DSM.Customizations">DSM.Customizations</a> · <a href="https://github.com/yuanweize/dub">dub</a></p>
+<h3 id="e">E</h3>
+<p><a href="https://github.com/yuanweize/EcuBus-Pro">EcuBus-Pro</a> · <a href="https://github.com/yuanweize/eladmin">eladmin</a> · <a href="https://github.com/yuanweize/emqx">emqx</a> · <a href="https://github.com/yuanweize/Epay">Epay</a> · <a href="https://github.com/yuanweize/Epay-master">Epay-master</a> · <a href="https://github.com/yuanweize/examples-of-web-crawlers">examples-of-web-crawlers</a> · <a href="https://github.com/yuanweize/EY_Challenge_2026">EY_Challenge_2026</a> · <a href="https://github.com/yuanweize/EZ-Encrypt-Middleware">EZ-Encrypt-Middleware</a> · <a href="https://github.com/yuanweize/EZ-Theme">EZ-Theme</a></p>
+<h3 id="f">F</h3>
+<p><a href="https://github.com/yuanweize/fanqiang">fanqiang</a> · <a href="https://github.com/yuanweize/FinGenius">FinGenius</a> · <a href="https://github.com/yuanweize/flash-linux0.11-talk">flash-linux0.11-talk</a> · <a href="https://github.com/yuanweize/Free-LLM-Collection">Free-LLM-Collection</a> · <a href="https://github.com/yuanweize/free-programming-books-zh_CN">free-programming-books-zh_CN</a> · <a href="https://github.com/yuanweize/FullTclash">FullTclash</a></p>
+<h3 id="g">G</h3>
+<p><a href="https://github.com/yuanweize/gitea-mirror">gitea-mirror</a> · <a href="https://github.com/yuanweize/github-readme-stats">github-readme-stats</a></p>
+<h3 id="h">H</h3>
+<p><a href="https://github.com/yuanweize/handy-ollama">handy-ollama</a> · <a href="https://github.com/yuanweize/hocon">hocon</a> · <a href="https://github.com/yuanweize/How-To-Ask-Questions-The-Smart-Way">How-To-Ask-Questions-The-Smart-Way</a></p>
+<h3 id="k">K</h3>
+<p><a href="https://github.com/yuanweize/kmspro">kmspro</a> · <a href="https://github.com/yuanweize/kubernetes-handbook">kubernetes-handbook</a></p>
+<h3 id="l">L</h3>
+<p><a href="https://github.com/yuanweize/Learning-SICP">Learning-SICP</a> · <a href="https://github.com/yuanweize/lede">lede</a> · <a href="https://github.com/yuanweize/libpku">libpku</a> · <a href="https://github.com/yuanweize/libretv">libretv</a> · <a href="https://github.com/yuanweize/LilyGo-Modem-Series">LilyGo-Modem-Series</a> · <a href="https://github.com/yuanweize/linux-command">linux-command</a> · <a href="https://github.com/yuanweize/LSPLinuxGuide">LSPLinuxGuide</a> · <a href="https://github.com/yuanweize/luci-theme-argon">luci-theme-argon</a></p>
+<h3 id="m">M</h3>
+<p><a href="https://github.com/yuanweize/MANPADS-System-Launcher-and-Rocket">MANPADS-System-Launcher-and-Rocket</a> · <a href="https://github.com/yuanweize/mbedtls">mbedtls</a> · <a href="https://github.com/yuanweize/MediaQuickServer-Shortcuts">MediaQuickServer-Shortcuts</a> · <a href="https://github.com/yuanweize/microbin">microbin</a> · <a href="https://github.com/yuanweize/Migration-Page">Migration-Page</a> · <a href="https://github.com/yuanweize/MiniCPM-V">MiniCPM-V</a> · <a href="https://github.com/yuanweize/MiniTelegraph">MiniTelegraph</a> · <a href="https://github.com/yuanweize/moltbot">moltbot</a> · <a href="https://github.com/yuanweize/MoonTV">MoonTV</a> · <a href="https://github.com/yuanweize/mosquitto">mosquitto</a> · <a href="https://github.com/yuanweize/multi-v2ray">multi-v2ray</a></p>
+<h3 id="n">N</h3>
+<p><a href="https://github.com/yuanweize/netspy">netspy</a> · <a href="https://github.com/yuanweize/newzhuti">newzhuti</a> · <a href="https://github.com/yuanweize/nezha">nezha</a> · <a href="https://github.com/yuanweize/Notion-choose-ip">Notion-choose-ip</a></p>
+<h3 id="o">O</h3>
+<p><a href="https://github.com/yuanweize/ollama">ollama</a> · <a href="https://github.com/yuanweize/Open-Vehicle-Monitoring-System-3">Open-Vehicle-Monitoring-System-3</a> · <a href="https://github.com/yuanweize/Open_Duck_Mini">Open_Duck_Mini</a> · <a href="https://github.com/yuanweize/OpenBB">OpenBB</a> · <a href="https://github.com/yuanweize/OpenGpt">OpenGpt</a> · <a href="https://github.com/yuanweize/openpilot">openpilot</a> · <a href="https://github.com/yuanweize/OpenWrt_x86-r2s-r4s-r5s-N1">OpenWrt_x86-r2s-r4s-r5s-N1</a> · <a href="https://github.com/yuanweize/OrionTV">OrionTV</a></p>
+<h3 id="p">P</h3>
+<p><a href="https://github.com/yuanweize/PaddleOCR">PaddleOCR</a> · <a href="https://github.com/yuanweize/paperclip">paperclip</a> · <a href="https://github.com/yuanweize/paperclip-plugin-telegram">paperclip-plugin-telegram</a> · <a href="https://github.com/yuanweize/Personal-Dwz">Personal-Dwz</a> · <a href="https://github.com/yuanweize/PortForwardGo">PortForwardGo</a> · <a href="https://github.com/yuanweize/proxypool">proxypool</a> · <a href="https://github.com/yuanweize/public-apis">public-apis</a> · <a href="https://github.com/yuanweize/Python-100-Days">Python-100-Days</a> · <a href="https://github.com/yuanweize/PyTools">PyTools</a></p>
+<h3 id="q">Q</h3>
+<p><a href="https://github.com/yuanweize/qr">qr</a></p>
+<h3 id="r">R</h3>
+<p><a href="https://github.com/yuanweize/rea">rea</a> · <a href="https://github.com/yuanweize/README">README</a> · <a href="https://github.com/yuanweize/REKCARC-TSC-UHT">REKCARC-TSC-UHT</a> · <a href="https://github.com/yuanweize/RollToolsApi">RollToolsApi</a> · <a href="https://github.com/yuanweize/RW_Password">RW_Password</a></p>
+<h3 id="s">S</h3>
+<p><a href="https://github.com/yuanweize/sail">sail</a> · <a href="https://github.com/yuanweize/secured-signal-api">secured-signal-api</a> · <a href="https://github.com/yuanweize/ServerStatus-Toyo">ServerStatus-Toyo</a> · <a href="https://github.com/yuanweize/sesame-robot">sesame-robot</a> · <a href="https://github.com/yuanweize/share">share</a> · <a href="https://github.com/yuanweize/snapdrop">snapdrop</a> · <a href="https://github.com/yuanweize/social-media-report-automation">social-media-report-automation</a> · <a href="https://github.com/yuanweize/speechgpt">speechgpt</a> · <a href="https://github.com/yuanweize/speedtest-x">speedtest-x</a> · <a href="https://github.com/yuanweize/spleeter">spleeter</a> · <a href="https://github.com/yuanweize/SSPanel-Uim">SSPanel-Uim</a> · <a href="https://github.com/yuanweize/StatusPage">StatusPage</a> · <a href="https://github.com/yuanweize/StoveFireiOSMenu">StoveFireiOSMenu</a> · <a href="https://github.com/yuanweize/SystemdClash">SystemdClash</a></p>
+<h3 id="t">T</h3>
+<p><a href="https://github.com/yuanweize/TeachYourselfCS-CN">TeachYourselfCS-CN</a> · <a href="https://github.com/yuanweize/template">template</a> · <a href="https://github.com/yuanweize/TradingAgents-CN">TradingAgents-CN</a> · <a href="https://github.com/yuanweize/traefik">traefik</a> · <a href="https://github.com/yuanweize/TrCtrlProToc0l">TrCtrlProToc0l</a> · <a href="https://github.com/yuanweize/trypost">trypost</a></p>
+<h3 id="u">U</h3>
+<p><a href="https://github.com/yuanweize/uds">uds</a> · <a href="https://github.com/yuanweize/unblock-NetEaseMusic">unblock-NetEaseMusic</a> · <a href="https://github.com/yuanweize/Unlock-netease-cloud-music">Unlock-netease-cloud-music</a> · <a href="https://github.com/yuanweize/upp">upp</a> · <a href="https://github.com/yuanweize/uptime-kuma">uptime-kuma</a> · <a href="https://github.com/yuanweize/uptime-status">uptime-status</a> · <a href="https://github.com/yuanweize/Url-Shorten-Worker">Url-Shorten-Worker</a> · <a href="https://github.com/yuanweize/UrlShorting">UrlShorting</a> · <a href="https://github.com/yuanweize/usingcli-book">usingcli-book</a> · <a href="https://github.com/yuanweize/UUVPN">UUVPN</a></p>
+<h3 id="v">V</h3>
+<p><a href="https://github.com/yuanweize/v2board">v2board</a> · <a href="https://github.com/yuanweize/v2board-admin">v2board-admin</a> · <a href="https://github.com/yuanweize/v2board-android-client">v2board-android-client</a> · <a href="https://github.com/yuanweize/v2board-user">v2board-user</a> · <a href="https://github.com/yuanweize/V2board_Link">V2board_Link</a> · <a href="https://github.com/yuanweize/v2ray-poseidon">v2ray-poseidon</a> · <a href="https://github.com/yuanweize/V2ray.Fun">V2ray.Fun</a> · <a href="https://github.com/yuanweize/v2rayL">v2rayL</a> · <a href="https://github.com/yuanweize/vue-netease-music">vue-netease-music</a></p>
+<h3 id="w">W</h3>
+<p><a href="https://github.com/yuanweize/Waifu2x-Extension-GUI">Waifu2x-Extension-GUI</a> · <a href="https://github.com/yuanweize/Waikiki_ninja">Waikiki_ninja</a> · <a href="https://github.com/yuanweize/Wappalyzer">Wappalyzer</a> · <a href="https://github.com/yuanweize/WDScanner">WDScanner</a> · <a href="https://github.com/yuanweize/WeChat-Group-HuoMa">WeChat-Group-HuoMa</a> · <a href="https://github.com/yuanweize/WechatMomentScreenshot">WechatMomentScreenshot</a> · <a href="https://github.com/yuanweize/workers-graphql-server">workers-graphql-server</a> · <a href="https://github.com/yuanweize/workersproxy">workersproxy</a></p>
+<h3 id="x">X</h3>
+<p><a href="https://github.com/yuanweize/x-algorithm">x-algorithm</a> · <a href="https://github.com/yuanweize/Xboard">Xboard</a> · <a href="https://github.com/yuanweize/xray">xray</a> · <a href="https://github.com/yuanweize/Xray-core">Xray-core</a></p>
+<h3 id="y">Y</h3>
+<p><a href="https://github.com/yuanweize/you2php-heroku">you2php-heroku</a></p>
+<h3 id="z">Z</h3>
+<p><a href="https://github.com/yuanweize/ZBench">ZBench</a> · <a href="https://github.com/yuanweize/zju-icicles">zju-icicles</a> · <a href="https://github.com/yuanweize/zlib-searcher">zlib-searcher</a></p>
+<h2 id="další-čtení">Další čtení</h2>
+<ul>
+<li><a href="/cs/blog/github-development-log/">Vývojový deník veřejných projektů</a></li>
+<li><a href="https://github.com/yuanweize?tab=repositories">GitHub</a></li>
+</ul></div><button type="button" class="tag" data-share>Sdílet článek</button> <span data-share-status role="status"></span><div class="article-end"><p>Zdroje</p><ul><li><a href="https://github.com/yuanweize?tab=repositories">github.com / zdroj 1</a></li></ul><nav aria-label="Navigace mezi články" class="related"><a rel="prev" href="/cs/knowledge/evidence-record/">Předchozí: Návrh ověřitelných záznamů důkazů pro výzkumného asistenta</a><a rel="next" href="/cs/read/hexo-era-workflow/">Další: HExLL 旧版工作流原文摘录</a></nav><h3>Související články</h3><ul><li><a href="/cs/knowledge/evidence-record/">Návrh ověřitelných záznamů důkazů pro výzkumného asistenta</a></li><li><a href="/cs/knowledge/git-publication-boundary/">Git jako hranice publikování</a></li><li><a href="/cs/knowledge/probe-intervals/">Intervaly sond a zpoždění detekce</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>Zpětná vazba a diskuse</h2><p>Dotazy, opravy a návrhy můžete poslat přes GitHub.</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2Fdiscussion%2Fgithub-project-atlas%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fcs%2Fknowledge%2Fgithub-project-atlas%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Napsat na GitHubu<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">Procházet zpětnou vazbu</a></section></article><aside class="toc" aria-label="Na této stránce"><details data-article-toc open><summary>Na této stránce</summary><ol><li class="toc-depth-2"><a href="#samostatné-repozitáře-38">Samostatné repozitáře (38)</a></li><li class="toc-depth-3"><a href="#ai-a-automatizace">AI a automatizace</a></li><li class="toc-depth-3"><a href="#úložiště-a-infrastruktura">Úložiště a infrastruktura</a></li><li class="toc-depth-3"><a href="#sítě-a-vestavěné-systémy">Sítě a vestavěné systémy</a></li><li class="toc-depth-3"><a href="#aplikace-a-výzkum">Aplikace a výzkum</a></li><li class="toc-depth-3"><a href="#web-a-dokumentace">Web a dokumentace</a></li><li class="toc-depth-2"><a href="#forky-a-upstream-projekty-173">Forky a upstream projekty (173)</a></li><li class="toc-depth-3"><a href="#a">A</a></li><li class="toc-depth-3"><a href="#b">B</a></li><li class="toc-depth-3"><a href="#c">C</a></li><li class="toc-depth-3"><a href="#d">D</a></li><li class="toc-depth-3"><a href="#e">E</a></li><li class="toc-depth-3"><a href="#f">F</a></li><li class="toc-depth-3"><a href="#g">G</a></li><li class="toc-depth-3"><a href="#h">H</a></li><li class="toc-depth-3"><a href="#k">K</a></li><li class="toc-depth-3"><a href="#l">L</a></li><li class="toc-depth-3"><a href="#m">M</a></li><li class="toc-depth-3"><a href="#n">N</a></li><li class="toc-depth-3"><a href="#o">O</a></li><li class="toc-depth-3"><a href="#p">P</a></li><li class="toc-depth-3"><a href="#q">Q</a></li><li class="toc-depth-3"><a href="#r">R</a></li><li class="toc-depth-3"><a href="#s">S</a></li><li class="toc-depth-3"><a href="#t">T</a></li><li class="toc-depth-3"><a href="#u">U</a></li><li class="toc-depth-3"><a href="#v">V</a></li><li class="toc-depth-3"><a href="#w">W</a></li><li class="toc-depth-3"><a href="#x">X</a></li><li class="toc-depth-3"><a href="#y">Y</a></li><li class="toc-depth-3"><a href="#z">Z</a></li><li class="toc-depth-2"><a href="#další-čtení">Další čtení</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e&&t){matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);let n=[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)],r=[...t.querySelectorAll(`a`)],i=document.createElement(`div`);i.className=`article-progress`,i.setAttribute(`aria-hidden`,`true`),document.body.append(i);function a(){let t=e.getBoundingClientRect(),a=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));i.style.setProperty(`--read-progress`,String(a));let o=[...n].reverse().find(e=>e.getBoundingClientRect().top<=112);for(let e of r)o&&decodeURIComponent(e.hash.slice(1))===o.id?e.setAttribute(`aria-current`,`location`):e.removeAttribute(`aria-current`)}let o=!1;addEventListener(`scroll`,()=>{o||(o=!0,requestAnimationFrame(()=>{o=!1,a()}))},{passive:!0}),t.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(r.forEach(e=>e===n?e.setAttribute(`aria-current`,`location`):e.removeAttribute(`aria-current`)),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),a()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/cs/">Weize Yuan</a><p>Technologie, otevřený software a neustálé učení.</p></div><div class="footer-links"><a href="/cs/projects/">Projekty</a><a href="/cs/open-source/">Otevřený software</a><a href="/cs/lab/">Laboratoř</a><a href="/cs/about/">O webu</a><a href="/cs/experience/">Zkušenosti</a><a href="/cs/education/">Vzdělání</a><a href="/cs/publications/">Publikace</a><a href="/cs/certifications/">Certifikace</a><a href="/cs/notes/">Poznámky</a><a href="/cs/contact/">Kontakt</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>Celková zobrazení <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Návštěvníci (odhad) <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>Zobrazení článku <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="Zobrazit návštěvnost" data-disable="Vypnout analytiku" data-unavailable="Statistiky dočasně nedostupné"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>Zobrazit návštěvnost</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/cs/categories/">Kategorie</a><a href="/cs/tags/">Štítky</a><a href="/cs/archives/">Archiv</a><a href="/cs/stats/">Statistiky</a><a href="/cs/guestbook/">Kniha návštěv</a><a href="/cs/privacy/">Soukromí</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-label="Hledat"><header><h2 id="quick-search-title">Hledat</h2><form method="dialog"><button class="tag" autofocus>Zavřít</button></form></header><div id="quick-results" aria-live="polite"></div><a href="/cs/search/">Otevřít stránku vyhledávání</a></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-results`),r=window,i;function a(){return r.PagefindUI?Promise.resolve():new Promise((e,t)=>{let n=document.createElement(`link`);n.rel=`stylesheet`,n.href=`/pagefind/pagefind-ui.css`,document.head.append(n);let r=document.createElement(`script`);r.src=`/pagefind/pagefind-ui.js`,r.onload=()=>e(),r.onerror=()=>{r.remove(),n.remove(),t(Error(`Pagefind unavailable`))},document.head.append(r)})}async function o(){if(!e.open){e.showModal();try{i||=a().then(()=>{if(!r.PagefindUI)throw Error(`Pagefind unavailable`);new r.PagefindUI({element:`#quick-results`,showImages:!1,translations:document.documentElement.lang===`cs`?{placeholder:`Hledat`,clear_search:`Vymazat`,load_more:`Načíst další`,search_label:`Hledat na webu`,filters_label:`Filtry`,zero_results:`Nenalezeny žádné výsledky pro [SEARCH_TERM]`,many_results:`[COUNT] výsledků pro [SEARCH_TERM]`,one_result:`[COUNT] výsledek pro [SEARCH_TERM]`,searching:`Hledání…`}:document.documentElement.lang===`zh`?{placeholder:`搜索`,clear_search:`清除`,load_more:`加载更多`,search_label:`搜索本站`,filters_label:`筛选`,zero_results:`未找到 [SEARCH_TERM] 的结果`,many_results:`找到 [COUNT] 条结果：[SEARCH_TERM]`,one_result:`找到 [COUNT] 条结果：[SEARCH_TERM]`,searching:`正在搜索…`}:{placeholder:e.dataset.label}})}).catch(e=>{throw i=void 0,e}),await i,e.open&&n.querySelector(`input`)?.focus()}catch{n.textContent=document.documentElement.lang===`zh`?`搜索索引暂不可用。`:document.documentElement.lang===`cs`?`Vyhledávání není dostupné.`:`Search index unavailable.`}}}t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),o())}),addEventListener(`keydown`,e=>{e.isComposing||e.repeat||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(e.preventDefault(),o())});</script><dialog id="image-viewer" aria-label="Prohlížeč obrázků"><button autofocus id="close-image">Zavřít obrázek</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#theme`),t=document.querySelector(`meta[name="color-scheme"]`);function n(){e&&(e.value=t.content===`light dark`?`system`:t.content)}var r=document.querySelector(`#theme-toggle`);function i(){r&&(r.dataset.mode=e?.value||`system`,r.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(e?.value||`system`)))}n(),i(),r?.addEventListener(`click`,()=>{if(!e)return;let t=[`system`,`light`,`dark`];e.value=t[(t.indexOf(e.value)+1)%3],e.dispatchEvent(new Event(`change`))}),e?.addEventListener(`change`,()=>{let n=e.value;t.content=n===`system`?`light dark`:n,i();try{n===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,n)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(t.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,n(),i())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var a=document.querySelector(`#image-viewer`),o=a.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>a.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{o.src=e.currentSrc,o.alt=e.alt,a.showModal()})}</script></body></html>
