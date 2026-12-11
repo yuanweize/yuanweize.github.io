@@ -1,0 +1,34 @@
+# HExLL — Weize Yuan
+
+> Personal technical journal, open-source project archive, and trilingual engineering knowledge library (English at `/`, Simplified Chinese at `/zh/`, Czech at `/cs/`).
+
+## Site Structure
+- Home (English): https://yuanweize.github.io/
+- Home (Simplified Chinese): https://yuanweize.github.io/zh/
+- Home (Czech): https://yuanweize.github.io/cs/
+- Journal & Articles: https://yuanweize.github.io/blog/
+- Projects (38 original public repositories indexed separately from 174 forks): https://yuanweize.github.io/projects/
+- Knowledge Library (including 568 MIT-licensed Linux command references grouped into 8 operational domains): https://yuanweize.github.io/knowledge/
+- Technical Series: https://yuanweize.github.io/series/
+- Full GitHub Project Atlas: https://yuanweize.github.io/knowledge/github-project-atlas/
+- Engineering Development Log: https://yuanweize.github.io/blog/github-development-log/
+- RSS Feed: https://yuanweize.github.io/rss.xml
+- Sitemap: https://yuanweize.github.io/sitemap-index.xml
+
+## Flagship Original Projects
+- LazyMount-Mac: https://yuanweize.github.io/projects/lazymount/
+- RouteLens: https://yuanweize.github.io/projects/routelens/
+- Atomic-Sync: https://yuanweize.github.io/projects/atomic-sync/
+- Vacua: https://yuanweize.github.io/projects/vacua/
+- LedgerGate (ERPNext MCP): https://yuanweize.github.io/projects/ledgergate/
+- OverTo.AI: https://yuanweize.github.io/projects/overto-ai/
+- Uni-OCR: https://yuanweize.github.io/projects/uni-ocr/
+- SmartHome Server: https://yuanweize.github.io/projects/smart-home-server/
+- FormVault: https://yuanweize.github.io/projects/formvault/
+- Bakalio: https://yuanweize.github.io/projects/bakalio/
+- OptiKey-ET5-Plugin: https://yuanweize.github.io/projects/optikey-et5/
+
+## Editorial & Attribution Policy
+- Original articles and project write-ups are written by Weize Yuan and linked to verifiable repository commits and releases.
+- Linux command references are adapted under the MIT license from `jaywcjlove/linux-command` with explicit upstream attribution.
+- Unreleased hardware drafts and private archival materials are excluded from public static builds.

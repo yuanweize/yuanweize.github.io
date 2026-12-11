@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" role="img" aria-label="RouteLens single-binary multi-hop observability architecture">
+  <defs>
+    <style>
+      .bg{fill:#f8faf7}.card{fill:#ffffff;stroke:#cfd9cb;stroke-width:1.4}.accent{fill:#c8ef4d;stroke:#38591c;stroke-width:1.4}.soft{fill:#edf2ea;stroke:#cfd9cb;stroke-width:1.2}.t{font-family:system-ui,-apple-system,sans-serif;fill:#111812}.m{font-family:system-ui,-apple-system,sans-serif;fill:#4e5c4b;font-size:12px}.b{font-weight:700;font-size:14px}.k{font-size:11px;font-weight:700;fill:#1e5c2b;letter-spacing:.06em}.line{stroke:#38591c;stroke-width:1.6;fill:none}
+    </style>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#38591c"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="880" height="340" rx="14"/>
+  <text x="28" y="34" class="t b" font-size="16">HExLL / RouteLens v2.4.0 Single-Binary Observability Flow</text>
+  <text x="28" y="54" class="m">Agentless ICMP, MTR, and restricted SSH probes stored in SQLite and served via embedded React UI</text>
+
+  <rect x="28" y="82" width="248" height="188" rx="12" class="accent"/>
+  <text x="46" y="108" class="k">SINGLE GO BINARY</text>
+  <text x="46" y="132" class="t b">Scheduler &amp; API (cmd/ + internal/)</text>
+  <text x="46" y="152" class="m">• Scheduled probe execution</text>
+  <text x="46" y="172" class="m">• JWT-protected REST endpoints</text>
+  <rect x="46" y="190" width="212" height="62" rx="8" class="card"/>
+  <text x="58" y="213" class="t b">Embedded React UI (web/)</text>
+  <text x="58" y="233" class="m">Time-zone aligned history &amp; maps</text>
+
+  <rect x="330" y="82" width="214" height="54" rx="10" class="card"/>
+  <text x="346" y="105" class="t b">Endpoint ICMP Ping</text>
+  <text x="346" y="124" class="m">RTT, jitter, endpoint loss</text>
+
+  <rect x="330" y="149" width="214" height="54" rx="10" class="card"/>
+  <text x="346" y="172" class="t b">MTR Hop Trace</text>
+  <text x="346" y="191" class="m">Per-hop IP, ASN, local vs backbone</text>
+
+  <rect x="330" y="216" width="214" height="54" rx="10" class="card"/>
+  <text x="346" y="239" class="t b">Restricted SSH Probe</text>
+  <text x="346" y="258" class="m">Reverse path on authorized hosts</text>
+
+  <rect x="598" y="82" width="254" height="188" rx="12" class="soft"/>
+  <text x="616" y="108" class="k">STORAGE &amp; BASELINES</text>
+  <text x="616" y="134" class="t b">SQLite Time Series</text>
+  <text x="616" y="156" class="m">• Targets &amp; persisted pause state</text>
+  <text x="616" y="176" class="m">• Hop &amp; latency history windows</text>
+  <text x="616" y="196" class="m">• Separates route changes</text>
+  <text x="616" y="232" class="m">Zero external DB or remote agent</text>
+
+  <path class="line" d="M276 109 L328 109" marker-end="url(#arr2)"/>
+  <path class="line" d="M276 176 L328 176" marker-end="url(#arr2)"/>
+  <path class="line" d="M276 243 L328 243" marker-end="url(#arr2)"/>
+  <path class="line" d="M544 109 L596 140" marker-end="url(#arr2)"/>
+  <path class="line" d="M544 176 L596 176" marker-end="url(#arr2)"/>
+  <path class="line" d="M544 243 L596 212" marker-end="url(#arr2)"/>
+
+  <text x="28" y="314" class="m">Source architecture diagram derived from yuanweize/RouteLens v2.4.0 (cmd/, internal/, web/, SQLite).</text>
+</svg>

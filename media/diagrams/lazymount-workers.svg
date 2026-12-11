@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" role="img" aria-label="LazyMount-Mac isolated worker architecture">
+  <defs>
+    <style>
+      .bg{fill:#f8faf7}.card{fill:#ffffff;stroke:#cfd9cb;stroke-width:1.4}.accent{fill:#c8ef4d;stroke:#38591c;stroke-width:1.4}.soft{fill:#edf2ea;stroke:#cfd9cb;stroke-width:1.2}.t{font-family:system-ui,-apple-system,sans-serif;fill:#111812}.m{font-family:system-ui,-apple-system,sans-serif;fill:#4e5c4b;font-size:12px}.b{font-weight:700;font-size:14px}.k{font-size:11px;font-weight:700;fill:#1e5c2b;letter-spacing:.06em}.line{stroke:#38591c;stroke-width:1.6;fill:none}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#38591c"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="880" height="340" rx="14"/>
+  <text x="28" y="34" class="t b" font-size="16">HExLL / LazyMount-Mac v3 Supervision Architecture</text>
+  <text x="28" y="54" class="m">Per-user launchd agents isolate SMB, Rclone, and APFS sparsebundle failure domains</text>
+
+  <rect x="28" y="80" width="185" height="190" rx="12" class="soft"/>
+  <text x="44" y="106" class="k">PER-USER LAUNCHD</text>
+  <text x="44" y="130" class="t b">install.py / plist</text>
+  <text x="44" y="152" class="m">• ~/Library/LaunchAgents</text>
+  <text x="44" y="172" class="m">• Preserves local config</text>
+  <text x="44" y="192" class="m">• Preserves Keychain</text>
+  <text x="44" y="212" class="m">• Safe upgrade / rollback</text>
+  <text x="44" y="246" class="m">No root daemon required</text>
+
+  <rect x="262" y="80" width="230" height="54" rx="10" class="card"/>
+  <text x="278" y="103" class="t b">SMB Worker</text>
+  <text x="278" y="122" class="m">LAN NAS / Tailscale shares</text>
+
+  <rect x="262" y="148" width="230" height="54" rx="10" class="card"/>
+  <text x="278" y="171" class="t b">Rclone Worker</text>
+  <text x="278" y="190" class="m">Cloud / S3 / WebDAV mounts</text>
+
+  <rect x="262" y="216" width="230" height="54" rx="10" class="accent"/>
+  <text x="278" y="239" class="t b">APFS Runtime (Python)</text>
+  <text x="278" y="258" class="m">DiskImages2 / hdiutil ownership</text>
+
+  <rect x="546" y="80" width="306" height="190" rx="12" class="card"/>
+  <text x="564" y="106" class="k">CONSERVATIVE HEALTH GATE</text>
+  <text x="564" y="132" class="t b">1. Volume UUID &amp; Backing Identity</text>
+  <text x="564" y="150" class="m">Rejects stale empty local folders in /Volumes/</text>
+  <text x="564" y="178" class="t b">2. Exclusive 4 KiB Write + fsync + Readback</text>
+  <text x="564" y="196" class="m">Proves real writability before declaring healthy</text>
+  <text x="564" y="224" class="t b">3. Busy Check + Cooldown Backoff</text>
+  <text x="564" y="242" class="m">No auto fsck_apfs; human backup required</text>
+
+  <path class="line" d="M213 107 L260 107" marker-end="url(#arr)"/>
+  <path class="line" d="M213 175 L260 175" marker-end="url(#arr)"/>
+  <path class="line" d="M213 243 L260 243" marker-end="url(#arr)"/>
+  <path class="line" d="M492 107 L544 135" marker-end="url(#arr)"/>
+  <path class="line" d="M492 175 L544 175" marker-end="url(#arr)"/>
+  <path class="line" d="M492 243 L544 215" marker-end="url(#arr)"/>
+
+  <text x="28" y="314" class="m">Source architecture diagram derived from yuanweize/LazyMount-Mac (install.py, mount_manager.sh, lazymount_runtime.py).</text>
+</svg>
