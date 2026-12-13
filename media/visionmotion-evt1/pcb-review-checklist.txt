@@ -1,0 +1,27 @@
+# Revision-bound PCB review checklist
+
+A reusable starting point, not a certification standard. Adapt limits to the actual devices and board stack-up.
+
+1. Define power domains, motor/load envelopes, fault states, independent protection and safe defaults. Cite the applicable manufacturer datasheet revision.
+2. Freeze the candidate source hash. Keep the schematic, netlist, board, BOM and CPL coherent.
+3. Run native DRC/ERC, schematic parity and unconnected checks. Classify every remaining warning.
+4. Verify manufacturer pin functions and power-domain sequencing independently; include enable/reset/PG/watchdog behavior and unpowered inputs.
+5. Check pad geometry against the approved library; separately review manufacturer land patterns and connector mating.
+6. Measure pad-to-pad paths, return-plane continuity, return vias, differential geometry, switching-net proximity and decoupling distance. Treat unknown paths as failures. Document impedance estimates as estimates.
+7. Export Gerber and separate PTH/NPTH drill data. Independently compare IPC-D-356 connectivity, drills and assembly records.
+8. Check exact BOM/CPL/netlist identities, variant population, manual placements and orientation. Supplier stock/CAM is a separate gate.
+9. Inject wrong pins, disconnected nets, stale hashes, duplicate reports and missing paths; require each negative test to fail.
+10. Record explicit waiver bounds, reason and revalidation trigger. Keep simulation, calculation and measured results separate.
+11. Bind CAD renders and figures to the verified PCB hash. Never substitute AI-generated component geometry for engineering evidence.
+12. Define first-board inspection and controlled lab bring-up; record results separately. Do not equate static DRC with thermal, EMC, reliability or functional safety qualification.
+
+## Suggested evidence manifest fields
+revision, board_sha256, schematic_sha256, tool_versions, command, report_sha256, check_id, expected, actual, status, limitations, waiver_id, waiver_bound, negative_test_result, date.
+
+## Tools
+KiCad: https://www.kicad.org/
+Blender: https://www.blender.org/
+FreeCAD: https://www.freecad.org/
+Project source currently private.
+
+Author: Weize Yuan — reusable engineering planning reference.
