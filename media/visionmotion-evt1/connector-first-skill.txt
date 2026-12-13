@@ -1,0 +1,15 @@
+# Connector-first PCB layout — reusable agent skill
+Author: Weize Yuan. Adapted from the VisionMotion industrial-connector-layout project procedure. Original documentation: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). This is a general review workflow, not a hardware safety certification.
+
+Trigger: designing or revising connector placement, harness access, pin labels or industrial PCB integration.
+
+1. Establish the authoritative saved board and schematic revision. Define connector inventory: electrical pin roles, family, mating direction, plug geometry, drawing tolerances, tool access, wire exits, keep-outs and label zones.
+2. Compare mating families and pin roles, including offset insertion of smaller plugs. Prevent hazardous cross-mating mechanically; document lower-risk swaps and mitigations. Do not equate pitch with compatibility.
+3. Put service interfaces on accessible edges; reserve worst-case plug and cable envelopes, screw/hand access and antenna/standoff clearance. Verify all plugs simultaneously, not just individual footprints.
+4. Preserve connectivity during symbol/footprint changes. Compare netlists, including direction and pin mapping. Keep filtering and protection close to their associated connector; respect planes and locked critical nets.
+5. Perform native DRC/ERC, schematic parity, independent connector/harness checks, power paths and signal integrity. Use actual model heights and drawing tolerances when available. Missing evidence is not a pass.
+6. Inject failures on scratch copies: missing connector, wrong label, wrong pin role, duplicated label, moved connector, obstructed plug and swapped mating family. The old unsafe fixture must fail the acceptance gate.
+7. Generate harness and render data from the same saved inventory/board. Verify every modeled wire terminates at the intended pin; no wire on NC. Do not claim qualified harnesses from CAD alone.
+8. Bind reports to source hashes; log limits, tool versions, waivers and physical tests still required. Never relax a gate simply to make the prior layout pass.
+
+Reference tooling: https://github.com/drandyhaas/KiCadRoutingTools ; https://dev-docs.kicad.org/en/apis-and-binding/pcbnew/ ; https://github.com/studio-edul/pcb-layout-skill
