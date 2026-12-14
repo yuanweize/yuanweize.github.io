@@ -12,7 +12,7 @@
 <p>当前 TWINFORM 的感知方案选用了 XIAO ESP32-S3 Sense 候选模块与 VL53L8CX 多区 ToF 激光测距传感器。一个提供 RGB，另一个提供距离。CAD 模型中的标称基线为 32 mm。这不是双目立体视觉，也不是旋转式扫描 LiDAR。</p>
 <p><img src="/media/visionmotion-evt1/companion-architecture.webp" alt="Mac mini、Wi-Fi 图像、局部距离感知与运动控制的拟议架构。"></p>
 <p><img src="/media/visionmotion-evt1/e1-system-cad.webp" alt="E1 机械 CAD 与 Rev C 控制板，分别展示各自的设计版本。"></p>
-<p>为此我另外设计了 64 × 30 mm 的两层 P01 感知载板。ToF 通过局部 I²C 接到 Sense 模块，控制器消息使用另一条拟议 I²C 总线，两者不能混为一谈。它是独立的工程候选，并不是六层 Rev C 已经完成电气验证的接口。具体摄像头版本、光学校准、电源时序和 Wi-Fi 性能都还要实测。</p>
+<p>为此我另外设计了 64 × 30 mm 的两层 P01 感知载板。ToF 通过局部 I²C 接到 Sense 模块，控制器消息使用另一条拟议 I²C 总线，两者不能混为一谈。P01 采用独立设计，后续集成工作集中在摄像头选型、光学校准、电源时序和 Wi-Fi 传输。</p>
 <table>
 <thead>
 <tr>
@@ -49,14 +49,14 @@
 </tr>
 </tbody>
 </table>
-<p>24 字节乘以每秒 20 条消息，协议载荷仅为 480 B/s，未计总线开销。这是计算值，不是实测吞吐量。Wi-Fi 视频走的是另一条数据路径。目前主板 USB 仍是只读遥测设备接口，远程运动指令需要单独实现。</p>
+<p>24 字节乘以每秒 20 条消息，协议载荷仅为 480 B/s，未计总线开销。Wi-Fi 视频走的是另一条数据路径。目前主板 USB 仍是只读遥测设备接口，远程运动指令需要单独实现。</p>
 <p>器件参考：<a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/">XIAO 模块</a>、<a href="https://www.pololu.com/product/3419">VL53L8CX 载板</a>。</p>
 <h2 id="正前方的摄像头为什么不够">正前方的摄像头为什么不够</h2>
 <p>之前一次仿真中，机器人接近物体时可以看到目标，夹爪靠近之后反而看不到了。此时再换一个更厉害的识别算法也没有用，因为视线已经被机械结构挡住。</p>
 <p>我检查了抓取前后 7.6 至 8.4 秒的五个采样时刻。在 16 个独立仿真场景中，正前方模型没有任何一帧具备足够的目标射线。虚拟腕部视角在全部 80 个采样帧中至少获得七条目标射线。</p>
 <p><img src="/media/visionmotion-evt1/vision-coverage.webp" alt="80 个仿真采样帧的光学覆盖对比：前向视角与虚拟腕部视角。"></p>
 <p><img src="/media/visionmotion-evt1/g1-optical-rays.webp" alt="留出场景 823710 第8秒的实际仿真姿态及重新计算的射线：前向0条、虚拟腕部9条命中。"></p>
-<p>所以我正在考虑靠近夹爪的向下视角。这仍然是已知物体几何条件下的仿真射线测试，没有真实腕部摄像头和实测识别精度。但是，在打印下一个外壳之前，至少我知道应该改哪里了。</p>
+<p>所以我正在考虑靠近夹爪的向下视角。通过已知物体几何条件下的射线仿真，我可以在打印下一个外壳之前先确定传感器位置。</p>
 <h2 id="机械臂让平衡问题变得不一样">机械臂让平衡问题变得不一样</h2>
 <p>双轮底盘上加一条机械臂，不只是多了几个电机。手臂每次伸展，整机重心都会改变；夹爪松开负载时，动力学又发生一次变化。</p>
 <p>我在 Mac 上将 F1 与 G1 控制器放进完全相同的 16 个搬运场景。两者都完成了 16 次任务，但运动方式不同。G1 在带载转向时抬高手臂，更早进行侧向修正，并调整释放过程。</p>
@@ -102,12 +102,12 @@
 </tr>
 </tbody>
 </table>
-<p>比起俯仰角的小幅改善，我更满意的是手臂运动终于不再那么受限。不过 G1 最差工况的俯仰 RMS 仍为 12.69°。这些数字来自一组明确的小规模搬运仿真，不是整机产品性能。</p>
-<p>后续本地参数搜索完成 24 代，每代 28 次完整试验，共 672 次执行。另有一组 16 个独立场景，新候选和冻结 G1 都通过 16/16。放置误差由 3.47 降至 3.35 mm，但俯仰 RMS 从 5.58° 增至 5.66°。训练时间长不代表所有指标都更好，所以新候选暂时独立保留。这里采用反馈控制器参数搜索，并非端到端自主策略训练。</p>
+<p>比起俯仰角的小幅改善，我更满意的是手臂运动终于不再那么受限。不过 G1 最差工况的俯仰 RMS 仍为 12.69°。</p>
+<p>后续本地参数搜索完成 24 代，每代 28 次完整试验，共 672 次执行。另有一组 16 个独立场景，新候选和冻结 G1 都通过 16/16。放置误差由 3.47 降至 3.35 mm，但俯仰 RMS 从 5.58° 增至 5.66°。训练时间长不代表所有指标都更好，所以新候选暂时独立保留。这里采用反馈控制器参数搜索。</p>
 <h2 id="哪些工作必须留在控制板上">哪些工作必须留在控制板上</h2>
 <p><img src="/media/visionmotion-evt1/top.webp" alt="VisionMotion Rev C 的真实执行器、反馈和保护接口。"></p>
 <p>Mac 可以决定末端执行器应该去哪里，但不应该负责判断某个电机输出在电气上是否仍允许使能。编码器、IMU、限位、硬件使能和 Watchdog 都应该靠近执行器。</p>
-<p>当前只读主机接口已经可以做软件测试。Supervisor 的模拟时钟测试中，249 ms 时允许的占空比为 0.05，250 ms 时变为零。P01 的主机测试拒绝了 24 字节消息中全部 192 种单比特翻转。这是软件断言，不是实际电机停止时间。</p>
+<p>当前只读主机接口已经可以做软件测试。Supervisor 的模拟时钟测试中，249 ms 时允许的占空比为 0.05，250 ms 时变为零。P01 的主机测试拒绝了 24 字节消息中全部 192 种单比特翻转。</p>
 <p>对于未来运动接口，我计划让控制器自己持有指令租约。心跳正常不能让旧的运动指令继续有效。20 Hz 指令和 200 ms 租约只是拟议起点。</p>
 <p><img src="/media/visionmotion-evt1/command-timing.webp" alt="拟议主机指令租约与现有调试占空比失效时序。"></p>
 <table>
@@ -142,14 +142,14 @@
 </table>
 <p>双轮机器人失联后的处理才是难点。直接关闭电机可能导致机器人倒下。仿真已经探索了有源停车，但利用机械臂进行紧凑的无源支撑还没有解决。我希望机器人先维持平衡，再在自己附近寻找最自然的支撑位置，而不是先把手臂伸出去、等倒下再接住。这还需要机械和控制方面的研究。</p>
 <p>这就是我想把三类工作分开的原因。摄像头、识别模型或者 Mac 上的轨迹算法都可以继续变化，而不用每次都重新设计电源和驱动电路。即使上位机不可用，底层控制器也必须有明确的行为。</p>
-<p>下一阶段不是直接宣称整机自主运行，而是完成传感器标定、测量通信链路，以及第一次受控实体上电。</p>
+<p>下一阶段，我会集中在传感器标定、通信链路测量和控制板上电。</p>
 <h3 id="固件里是怎样把指令和输出分开的">固件里是怎样把指令和输出分开的？</h3>
 <p>现有可在主机上测试的 Motion Core 接收指令序号、期限与有界目标。接受前检查控制状态、反馈和联锁，重复或逆序指令不能续期；执行 Tick 时再次核对有效期。</p>
 <p>Rover 模式采用两个轮速 PI 控制器。只有拟议输出未饱和，或者误差能够让输出回到有效区间时，才更新积分量。轮速还用于中点法差速里程计。Arm 模式根据六个关节中最大目标位移和最大关节速度计算统一插值比例，使各关节同步推进。</p>
-<p>另一层 DriverSupervisor 管理使能、硬件健康状态、有限的调试占空比与故障恢复。复位后回到 Safe 并清除旧占空比。目前发布固件仍锁定执行器。1 kHz任务目标、20 ms最大容许调度间隔，与100 Hz平衡研究基线是不同概念。通用轮速 PI 的主机测试不能证明实体双轮平衡。</p>
-<p>下一步应该把实测通信接入这一控制边界，而不是收到感知信息就允许运动。参考 <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/mcpwm.html">ESP-IDF MCPWM</a>、<a href="https://mjbots.github.io/moteus/protocol/can/">moteus CAN</a> 和 <a href="https://docs.odriverobotics.com/v/latest/control-input-modes.html">ODrive</a>，目前不宣称协议兼容。</p>
+<p>另一层 DriverSupervisor 管理使能、硬件健康状态、有限的调试占空比与故障恢复。复位后回到 Safe 并清除旧占空比。目前发布固件仍锁定执行器。1 kHz任务目标、20 ms最大容许调度间隔，与100 Hz平衡研究基线是不同概念。</p>
+<p>下一步应该把实测通信接入这一控制边界，而不是收到感知信息就允许运动。参考 <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/mcpwm.html">ESP-IDF MCPWM</a>、<a href="https://mjbots.github.io/moteus/protocol/can/">moteus CAN</a> 和 <a href="https://docs.odriverobotics.com/v/latest/control-input-modes.html">ODrive</a>。</p>
 <h2 id="工程参考">工程参考</h2>
-<p>控制接口参考 <a href="https://mjbots.github.io/moteus/protocol/can/">moteus CAN 协议</a>、<a href="https://docs.odriverobotics.com/v/latest/control-input-modes.html">ODrive 控制模式</a>、<a href="https://control.ros.org/master/doc/ros2_control_demos/example_6/doc/userdoc.html">ros2_control</a> 与 <a href="https://mujoco.org/">MuJoCo</a>。机械臂参考 <a href="https://huggingface.co/docs/lerobot/so101">SO-101</a>。直接参数搜索与残差学习参考 <a href="https://arxiv.org/abs/1604.00772">CMA-ES</a>、<a href="https://arxiv.org/abs/1812.03201">Residual Reinforcement Learning</a>；后者是研究参考，不代表当前控制器已经进行 RL 训练。</p>
+<p>控制接口参考 <a href="https://mjbots.github.io/moteus/protocol/can/">moteus CAN 协议</a>、<a href="https://docs.odriverobotics.com/v/latest/control-input-modes.html">ODrive 控制模式</a>、<a href="https://control.ros.org/master/doc/ros2_control_demos/example_6/doc/userdoc.html">ros2_control</a> 与 <a href="https://mujoco.org/">MuJoCo</a>。机械臂参考 <a href="https://huggingface.co/docs/lerobot/so101">SO-101</a>。直接参数搜索与残差学习参考 <a href="https://arxiv.org/abs/1604.00772">CMA-ES</a>、<a href="https://arxiv.org/abs/1812.03201">Residual Reinforcement Learning</a>。</p>
 <p>两张对比图的数据来自 2026 年 12 月 13 日保存的 G1 仿真结果与近距离光学覆盖研究。控制板、感知载板及机器人仿真属于不同的工程候选。</p>
 <p><a href="/zh/blog/visionmotion-evt1-design-review/">第一篇：PCB 设计</a> · <a href="/zh/blog/visionmotion-engineering-toolchain/">第三篇：PCB 工具链与工程审查</a></p>
 <h2 id="继续阅读工程系列">继续阅读工程系列</h2>

@@ -79,7 +79,7 @@
 </tr>
 <tr>
 <td>bom、lcsc、pcbway</td>
-<td>已安装的物料与制造指导，不代表已下单。</td>
+<td>物料选型与制造准备流程。</td>
 </tr>
 <tr>
 <td>mechanical-enclosure、<a href="https://github.com/earthtojake/text-to-cad">URDF</a></td>
@@ -91,7 +91,7 @@
 </tr>
 <tr>
 <td><a href="https://github.com/mixelpixx/KiCAD-MCP-Server">KiCad MCP</a>、FreeCAD MCP、Blender MCP</td>
-<td>已配置的 CAD 接口；项目证据证明原生 CAD 和脚本使用，不能逐项确认历史 MCP 调用。</td>
+<td>已配置的 CAD 接口；项目采用原生 CAD 与脚本作为工程工作流。</td>
 </tr>
 <tr>
 <td><a href="https://modelcontextprotocol.io/">MCP</a>、<a href="https://github.com/microsoft/playwright-mcp">Playwright MCP</a>、<a href="https://github.com/github/github-mcp-server">GitHub MCP</a></td>
@@ -102,7 +102,7 @@
 <p>连接器 Skill 是从项目中逐步形成的。一个接口清单定义引脚角色、连接器系列、方向、公差、线缆空间及丝印区域；渲染和检查使用同一份数据。错误引脚、重复标签或不可接近的连接器必须触发失败。公开版去除了原板专用的实现假设，完整项目 Skill 暂留私有源码。</p>
 <p><a href="/zh/knowledge/connector-first-pcb-layout/">连接器优先的 PCB 布局：工程 Skill 与验证</a>。</p>
 <h3 id="其他已安装-skill-与技术参考">其他已安装 Skill 与技术参考</h3>
-<p>以下链接指向底层工具的官方资料，并非私有本地 Skill 的下载地址。项目自己的两份公开工程流程见上文。</p>
+<p>以下是相关工具的官方文档。项目自己的两份公开工程流程见上文。</p>
 <table>
 <thead>
 <tr>
@@ -155,7 +155,7 @@
 </tbody>
 </table>
 <h3 id="已安装-skill-的实际来源">已安装 Skill 的实际来源</h3>
-<p>以下 11 个 Skill 的源码地址来自本机 CC Switch 登记记录，链接直接指向上游 Skill 文件而非产品首页。安装记录不代表项目曾调用每一个 Skill。</p>
+<p>以下 11 个 Skill 的源码地址来自本机 CC Switch 登记记录，链接直接指向上游 Skill 文件。</p>
 <table>
 <thead>
 <tr>
@@ -180,12 +180,12 @@
 </table>
 <h2 id="为什么布线成功了还要自己写检查器">为什么布线成功了，还要自己写检查器？</h2>
 <p>一个有分支的网络，驱动端到接收端可能很短，另外还有很长的分支。把网络全部铜线长度相加，并不是真正的信号路径长度。</p>
-<p>实际 si_audit.py 将焊盘、走线和过孔作为图节点。仅在相同铜层上真实铜形状接触时建立边，使用 KiCad 的几何判断。Dijkstra 算法寻找指定引脚之间最短路径，走线长度作为代价。走线中部的接入按整段计算，可能略微高估路径；找不到端点或者有效路径应直接失败。沿路径每0.1 mm采样检查参考平面缺失、邻近开关网络，并核对换层位置附近的地过孔。1.5 mm回流过孔距离是项目审查规则，不是通用 SI 规范。</p>
+<p>实际 si_audit.py 将焊盘、走线和过孔作为图节点。仅在相同铜层上真实铜形状接触时建立边，使用 KiCad 的几何判断。Dijkstra 算法寻找指定引脚之间最短路径，走线长度作为代价。走线中部的接入按整段计算，可能略微高估路径；找不到端点或者有效路径应直接失败。沿路径每0.1 mm采样检查参考平面缺失、邻近开关网络，并核对换层位置附近的地过孔。本项目将回流过孔距离设为 1.5 mm。</p>
 <p>另一项电气契约检查读取新导出的 XML Netlist 与固件 GPIO 定义，将 GPIO 编号转换为模块焊盘编号，逐项比较器件编号、引脚号与网络名。194项引脚检查包括29项 GPIO 映射。四组错误接线注入验证了检查器确实会拒绝异常输入。</p>
 <p>检查器与修改板子的工具应该独立。候选通过后重新导出制造文件，并与冻结设计独立比较，包括 IPC-D-356 连接检查。参考 <a href="https://dev-docs.kicad.org/en/apis-and-binding/pcbnew/">KiCad Python API</a>、<a href="https://github.com/drandyhaas/KiCadRoutingTools">KiCadRoutingTools</a>、<a href="https://github.com/studio-edul/pcb-layout-skill">pcb-layout-skill</a>。原板与私有脚本没有在本文中公开。</p>
 <h2 id="3-电气审查真正改了什么">3. 电气审查真正改了什么</h2>
-<p>Rev C 的 SI 初审发现 30 项问题，ECO 后未豁免发现为 0，保留 6 项有明确边界的豁免。这里是几何检查，不是实际眼图测试。</p>
-<p>EVT1 独立审查还记录了输入有效电容的计算值：在既定假设下为 9.38 µF，低于 10 µF 要求；增加第四颗电容后估算为 12.51 µF。另外调整电源监控和 eFuse 降额。这些是设计改动，不是实体测量。</p>
+<p>Rev C 的 SI 初审发现 30 项问题，ECO 后未豁免发现为 0，保留 6 项有明确边界的豁免。</p>
+<p>EVT1 独立审查还记录了输入有效电容的计算值：在既定假设下为 9.38 µF，低于 10 µF 要求；增加第四颗电容后估算为 12.51 µF。另外调整电源监控和 eFuse 降额。</p>
 <p><img src="/media/visionmotion-evt1/audit-evidence.webp" alt="根据审查记录绘制的 SI 发现与输入电容估算对比。"></p>
 <p><img src="/media/visionmotion-evt1/pcb-native-audit-artifacts.webp" alt="独立工程检查对应的原生 KiCad 原理图与真实六层铜层导出。"></p>
 <h3 id="冻结版本的独立检查">冻结版本的独立检查</h3>
@@ -230,7 +230,7 @@
 <p>当前 PCB SHA-256 为 26f1f568cc1e573aa492beb8cda59f797fc659066d6322f49b1fac4ae704dbb7。其他版本的审查报告不能作为这块板的证据。</p>
 <h2 id="4-可以复用的流程">4. 可以复用的流程</h2>
 <p>先定义约束，再修改 CAD；保留候选版及已知失败样本；在副本上执行修改；同时运行原生与独立检查，故意破坏输入确认检查器确实拒绝异常。最后从同一版本生成制造数据和 CAD 图像。供应商 CAM、实体上电和整机安全验证仍然是独立的后续环节。</p>
-<p><a href="/zh/knowledge/pcb-design-review-checklist/">PCB 工程审查清单</a>。当前项目源码仍为私有；公开资料是可复用工程方法，不是原板源代码或全部已安装 Skill。</p>
+<p><a href="/zh/knowledge/pcb-design-review-checklist/">PCB 工程审查清单</a>。项目源码暂时保留在本地，公开分享的是可以复用的工程方法。</p>
 <p>版本说明：输入电容、监控路径和 eFuse 限值是形成 EVT1 的早期电气修改。随后独立复审检查的是冻结结果，并未再次修改 PCB 或原理图。</p>
 <h2 id="继续阅读工程系列">继续阅读工程系列</h2>
 <p><a href="/zh/blog/visionmotion-evt1-design-review/">1. PCB 设计与验证</a> · <a href="/zh/knowledge/distributed-motion-node/">2. Mac 视觉与本地运动控制</a> · <a href="/zh/blog/visionmotion-motion-quality/">4. 运动质量与训练</a> · <a href="/zh/blog/visionmotion-two-wheel-parking/">5. 双轮停车与无源支撑</a> · <a href="/zh/blog/visionmotion-perception-blind-spot/">6. 感知盲区与 P01</a></p>

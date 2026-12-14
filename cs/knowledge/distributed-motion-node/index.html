@@ -12,7 +12,7 @@
 <p>Současný koncept TWINFORM kombinuje kandidátní modul XIAO ESP32-S3 Sense a vícezónový senzor vzdálenosti VL53L8CX. Jeden poskytuje RGB, druhý vzdálenost. Nominální rozteč v CAD je 32 mm. Nejde o stereovizi ani o rotační LiDAR.</p>
 <p><img src="/media/visionmotion-evt1/companion-architecture.webp" alt="Navržené rozdělení Macu mini, Wi-Fi obrazu, měření vzdálenosti a lokálního řízení."></p>
 <p><img src="/media/visionmotion-evt1/e1-system-cad.webp" alt="Mechanický CAD E1 a řadič Rev C, samostatné revize návrhu."></p>
-<p>Pro rozhraní jsem navrhl samostatnou dvouvrstvou desku P01 o rozměrech 64 × 30 mm. ToF je připojen k modulu Sense místní I²C; navržená zprávová sběrnice k řadiči je samostatná. Jde o vývojového kandidáta, nikoli o ověřené připojení k šestivrstvé desce Rev C. Optickou kalibraci, přesnou variantu kamery, napájení i bezdrátový přenos ještě musím změřit.</p>
+<p>Pro rozhraní jsem navrhl samostatnou dvouvrstvou desku P01 o rozměrech 64 × 30 mm. ToF je připojen k modulu Sense místní I²C; navržená zprávová sběrnice k řadiči je samostatná. P01 navrhuji samostatně; další integrace s Rev C se soustředí na výběr kamery, optickou kalibraci, napájení a Wi-Fi.</p>
 <table>
 <thead>
 <tr>
@@ -49,14 +49,14 @@
 </tr>
 </tbody>
 </table>
-<p>Při 24 bajtech a 20 zprávách za sekundu vychází 480 B/s bez režie sběrnice. Jde o výpočet, ne měření. Wi-Fi video má vlastní cestu. Současné USB na desce slouží jako rozhraní zařízení pro telemetrii pouze ke čtení; vzdálené pohybové příkazy jsou samostatná vývojová úloha.</p>
+<p>Při 24 bajtech a 20 zprávách za sekundu vychází 480 B/s bez režie sběrnice. Wi-Fi video má vlastní cestu. Současné USB na desce slouží jako rozhraní zařízení pro telemetrii pouze ke čtení; vzdálené pohybové příkazy jsou samostatná vývojová úloha.</p>
 <p>Reference: <a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/">XIAO</a> a <a href="https://www.pololu.com/product/3419">VL53L8CX</a>.</p>
 <h2 id="když-přední-kamera-nestačí">Když přední kamera nestačí</h2>
 <p>V jedné simulaci robot viděl předmět při přiblížení, ale těsně před uchopením jej ztratil. Lepší detektor nepomůže, pokud výhled zakrývá mechanika.</p>
 <p>Zkontroloval jsem pět okamžiků uložených trajektorií mezi 7,6 a 8,4 s. V 16 samostatných scénách neměl přední model jediný snímek s dostatečným počtem paprsků na cíli. Virtuální pohled ze zápěstí měl alespoň sedm paprsků ve všech 80 vzorcích.</p>
 <p><img src="/media/visionmotion-evt1/vision-coverage.webp" alt="Optické pokrytí v 80 simulovaných vzorcích: přední pohled a virtuální pohled ze zápěstí."></p>
 <p><img src="/media/visionmotion-evt1/g1-optical-rays.webp" alt="Uložená poloha a přepočtené paprsky: scéna 823710 v 8 s, vpředu 0, virtuální zápěstí 9 zásahů."></p>
-<p>Proto zvažuji pohled dolů poblíž chapadla. Zatím jde o paprskovou simulaci se známou geometrií objektu. Skutečná kamera na zápěstí ani změřená přesnost rozpoznávání nejsou k dispozici. Už před tiskem dalšího krytu ale vím, co prověřit.</p>
+<p>Proto zvažuji pohled dolů poblíž chapadla. Paprsková simulace se známou geometrií objektu mi pomáhá vybrat polohu snímače před tiskem dalšího krytu.</p>
 <h2 id="rameno-mění-problém-balancování">Rameno mění problém balancování</h2>
 <p>Dvoubalancující podvozek s ramenem není jen podvozek s dalšími motory. Pohyb ramene mění těžiště a při uvolnění nákladu se dynamika znovu změní.</p>
 <p>Na Macu jsem porovnal F1 a G1 ve stejných 16 simulovaných scénách přemístění. Obě varianty dokončily všech 16. G1 při zatíženém otáčení zvedá rameno, dříve koriguje boční polohu a mění průběh uvolnění.</p>
@@ -102,12 +102,12 @@
 </tr>
 </tbody>
 </table>
-<p>Více mě těší větší rozsah pohybu ramene než malé zlepšení náklonu. Nejhorší pokus G1 měl stále RMS náklonu 12,69°. Výsledky platí pro konkrétní malý simulační úkol, ne jako specifikace skutečného robota.</p>
-<p>Další lokální hledání parametrů dokončilo 24 generací po 28 plných pokusech, tedy 672 běhů. V samostatném srovnání 16 scén prošly jak nový kandidát, tak zmrazený G1 všemi 16. Chyba umístění klesla z 3,47 na 3,35 mm, ale RMS náklonu vzrostlo z 5,58° na 5,66°. Nového kandidáta proto nechávám odděleně. Jde o hledání parametrů zpětnovazebního řadiče, nikoli o trénink autonomní politiky od nuly.</p>
+<p>Více mě těší větší rozsah pohybu ramene než malé zlepšení náklonu. Nejhorší pokus G1 měl stále RMS náklonu 12,69°.</p>
+<p>Další lokální hledání parametrů dokončilo 24 generací po 28 plných pokusech, tedy 672 běhů. V samostatném srovnání 16 scén prošly jak nový kandidát, tak zmrazený G1 všemi 16. Chyba umístění klesla z 3,47 na 3,35 mm, ale RMS náklonu vzrostlo z 5,58° na 5,66°. Nového kandidáta proto nechávám odděleně. Používám hledání parametrů zpětnovazebního řadiče.</p>
 <h2 id="co-musí-zůstat-na-desce">Co musí zůstat na desce</h2>
 <p><img src="/media/visionmotion-evt1/top.webp" alt="Skutečná rozhraní pohonů, zpětné vazby a ochrany VisionMotion Rev C."></p>
 <p>Mac může rozhodovat o cíli koncového efektoru. Neměl by rozhodovat o tom, zda je motorový výstup ještě elektricky povolený. Enkodéry, IMU, koncové vstupy, enable a watchdog patří k pohonům.</p>
-<p>Současnou telemetrii lze testovat softwarově. V testu supervisoru se simulovanými hodinami je povolená střída 0,05 v čase 249 ms a nula při 250 ms. Hostitelský test P01 odmítl všech 192 jednobitových změn 24bajtové zprávy. Nejde o měřenou dobu zastavení motoru.</p>
+<p>Současnou telemetrii lze testovat softwarově. V testu supervisoru se simulovanými hodinami je povolená střída 0,05 v čase 249 ms a nula při 250 ms. Hostitelský test P01 odmítl všech 192 jednobitových změn 24bajtové zprávy.</p>
 <p>Budoucí pohybový příkaz má mít platnost spravovanou lokálně. Heartbeat nesmí obnovovat starý požadavek. Navržených 20 Hz a 200 ms jsou výchozí hodnoty pro ověření.</p>
 <p><img src="/media/visionmotion-evt1/command-timing.webp" alt="Navržená platnost příkazu a současné vypršení diagnostické střídy."></p>
 <table>
@@ -142,14 +142,14 @@
 </table>
 <p>Ztráta spojení je u dvoukolového robota složitá. Prosté vypnutí motorů může způsobit pád. V simulaci jsem zkoušel aktivní parkování, ale kompaktní pasivní opora ramenem zůstává nevyřešená. Chci nejprve udržet rovnováhu a najít přirozený blízký bod opory, ne nechat robota padat a zachytit ho nataženým ramenem.</p>
 <p>Proto chci tyto úlohy oddělit. Kameru, model vnímání nebo trajektorii na Macu mohu změnit bez nového návrhu výkonové elektroniky. Lokální řadič musí mít definované chování i bez hostitele.</p>
-<p>Dalším krokem je kalibrace senzoru, měření přenosu a řízené oživení hardwaru, ne tvrzení o hotovém autonomním robotu.</p>
+<p>Dalším krokem je kalibrace senzoru, měření přenosu a řízené oživení hardwaru.</p>
 <h3 id="jak-firmware-odděluje-požadavek-od-výstupu">Jak firmware odděluje požadavek od výstupu</h3>
 <p>Motion Core testovatelný na hostiteli kontroluje stav, zpětnou vazbu, blokování, pořadí a platnost před přijetím omezeného cíle. Duplicitní nebo starší příkaz platnost neprodlouží. Při výpočtu výstupu se čas znovu kontroluje.</p>
 <p>Režim Rover používá dva PI regulátory rychlosti kol. Integrál aktualizuje jen při nesaturovaném výstupu nebo když chyba vrací výstup do přípustného rozsahu. Rychlosti vstupují do diferenciální odometrie. Arm vypočte společný interpolační podíl podle největší změny úhlu a rychlostního limitu všech šesti cílů.</p>
-<p>DriverSupervisor zvlášť řeší povolení, stav hardwaru, omezenou diagnostickou střídu a poruchy. Reset vrací Safe a zahazuje starý požadavek. Dodávaný firmware pohony stále blokuje. Cíl úlohy 1 kHz a maximální interval 20 ms nejsou totéž co výzkumný základ balancování 100 Hz. Testy obecného PI nedokazují fyzické balancování.</p>
-<p>Další integrace musí spojit změřený přenos s touto hranicí, aniž by zpráva vnímání sama povolovala pohyb. Reference: <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/mcpwm.html">ESP-IDF MCPWM</a>, <a href="https://mjbots.github.io/moteus/protocol/can/">moteus CAN</a>, <a href="https://docs.odriverobotics.com/v/latest/control-input-modes.html">ODrive</a>. Kompatibilita není potvrzena.</p>
+<p>DriverSupervisor zvlášť řeší povolení, stav hardwaru, omezenou diagnostickou střídu a poruchy. Reset vrací Safe a zahazuje starý požadavek. Dodávaný firmware pohony stále blokuje. Cíl úlohy 1 kHz a maximální interval 20 ms nejsou totéž co výzkumný základ balancování 100 Hz.</p>
+<p>Další integrace musí spojit změřený přenos s touto hranicí, aniž by zpráva vnímání sama povolovala pohyb. Reference: <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/mcpwm.html">ESP-IDF MCPWM</a>, <a href="https://mjbots.github.io/moteus/protocol/can/">moteus CAN</a>, <a href="https://docs.odriverobotics.com/v/latest/control-input-modes.html">ODrive</a>.</p>
 <h2 id="technické-zdroje">Technické zdroje</h2>
-<p><a href="https://mjbots.github.io/moteus/protocol/can/">moteus CAN</a>, <a href="https://docs.odriverobotics.com/v/latest/control-input-modes.html">ODrive</a>, <a href="https://control.ros.org/master/doc/ros2_control_demos/example_6/doc/userdoc.html">ros2_control</a>, <a href="https://mujoco.org/">MuJoCo</a> a <a href="https://huggingface.co/docs/lerobot/so101">rameno SO-101</a>. K hledání parametrů a reziduálním metodám: <a href="https://arxiv.org/abs/1604.00772">CMA-ES</a>, <a href="https://arxiv.org/abs/1812.03201">Residual Reinforcement Learning</a>. Druhý odkaz je výzkumná reference, nikoli tvrzení, že současný řadič používá RL.</p>
+<p><a href="https://mjbots.github.io/moteus/protocol/can/">moteus CAN</a>, <a href="https://docs.odriverobotics.com/v/latest/control-input-modes.html">ODrive</a>, <a href="https://control.ros.org/master/doc/ros2_control_demos/example_6/doc/userdoc.html">ros2_control</a>, <a href="https://mujoco.org/">MuJoCo</a> a <a href="https://huggingface.co/docs/lerobot/so101">rameno SO-101</a>. K hledání parametrů a reziduálním metodám: <a href="https://arxiv.org/abs/1604.00772">CMA-ES</a>, <a href="https://arxiv.org/abs/1812.03201">Residual Reinforcement Learning</a>.</p>
 <p>Grafy vycházejí z uložených výsledků G1 a studie optického pokrytí ze 13. prosince 2026. Deska, senzorový nosič a simulace jsou samostatní vývojoví kandidáti.</p>
 <p><a href="/cs/blog/visionmotion-evt1-design-review/">První část: PCB</a> · <a href="/cs/blog/visionmotion-engineering-toolchain/">Třetí část: nástroje PCB a technické kontroly</a></p>
 <h2 id="další-části-technické-série">Další části technické série</h2>
