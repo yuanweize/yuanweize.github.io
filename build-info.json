@@ -1,7 +1,7 @@
 {
   "schema": "personal-website.release.v1",
-  "source_commit": "5923178d52305d44a3e6a47d65cb9bbcae2836ce",
-  "artifact_sha256": "cad2863a4ec61e12fe676e2f6b207acd539ba4f7affdf442898eceafe19de157",
+  "source_commit": "78e8e43aff74e20626774ab881d48865d5103e22",
+  "artifact_sha256": "d13c0794abb011395bd7e3575c4919353722b12ee253489aebd5158442b44d02",
   "target_repository": "yuanweize/yuanweize.github.io",
   "target_branch": "gh-pages",
   "candidate": true
