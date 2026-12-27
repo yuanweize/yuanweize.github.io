@@ -1,0 +1,595 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      try {
+        const v = localStorage.getItem("color-scheme");
+        if (v === "light" || v === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = v;
+      } catch {}
+    </script><title>Linux ps — Weize Yuan</title><meta name="description" content="Systematická příručka k příkazu ps v Linuxu: podrobný přehled tří stylů voleb (UNIX, BSD a GNU), kódů stavu procesu (R/S/D/T/Z), běžných kombinací a vlastních výstupních polí, častých úskalí při diagnostice, oprávnění v /proc a rozdílů mezi GNU procps-ng, macOS a BusyBoxem."><link rel="canonical" href="https://yuanweize.github.io/cs/knowledge/linux-ps/"><link rel="alternate" hreflang="cs" href="https://yuanweize.github.io/cs/knowledge/linux-ps/"><link rel="alternate" hreflang="zh" href="https://yuanweize.github.io/zh/knowledge/linux-ps/"><link rel="alternate" hreflang="en" href="https://yuanweize.github.io/knowledge/linux-ps/"><link rel="alternate" hreflang="x-default" href="https://yuanweize.github.io/knowledge/linux-ps/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="cs_CZ"><meta property="og:title" content="Linux ps"><meta property="og:description" content="Systematická příručka k příkazu ps v Linuxu: podrobný přehled tří stylů voleb (UNIX, BSD a GNU), kódů stavu procesu (R/S/D/T/Z), běžných kombinací a vlastních výstupních polí, častých úskalí při diagnostice, oprávnění v /proc a rozdílů mezi GNU procps-ng, macOS a BusyBoxem."><meta property="og:url" content="https://yuanweize.github.io/cs/knowledge/linux-ps/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"Linux ps","name":"Linux ps","description":"Systematická příručka k příkazu ps v Linuxu: podrobný přehled tří stylů voleb (UNIX, BSD a GNU), kódů stavu procesu (R/S/D/T/Z), běžných kombinací a vlastních výstupních polí, častých úskalí při diagnostice, oprávnění v /proc a rozdílů mezi GNU procps-ng, macOS a BusyBoxem.","inLanguage":"cs","url":"https://yuanweize.github.io/cs/knowledge/linux-ps/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/cs/knowledge/linux-ps/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2026-12-12","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Úvod","item":"https://yuanweize.github.io/cs/"},{"@type":"ListItem","position":2,"name":"Znalostní knihovna","item":"https://yuanweize.github.io/cs/knowledge/"},{"@type":"ListItem","position":3,"name":"Linux ps","item":"https://yuanweize.github.io/cs/knowledge/linux-ps/"}]}]</script><link rel="stylesheet" href="/_astro/Base.AIKX0HDa.css"></head><body><a class="skip" href="#main">Přejít k obsahu</a><header class="site-header shell"><a class="wordmark" href="/cs/" aria-label="HExLL úvodní stránka"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="Hlavní navigace"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a></nav><div class="header-tools"><a href="/cs/search/" class="search-link" aria-label="Hledat"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Hledat</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="Změnit jazyk"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>Čeština</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>Jazyk čtení</p><a href="/zh/knowledge/linux-ps/" lang="zh"><span class="locale-option-main"><strong>简体中文</strong><small>Čínština</small></span></a><a href="/knowledge/linux-ps/" lang="en"><span class="locale-option-main"><strong>English</strong><small>Angličtina</small></span></a><a href="/cs/knowledge/linux-ps/" lang="cs" aria-current="true"><span class="locale-option-main"><strong>Čeština</strong><small>Čeština</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Změnit vzhled" title="Cycle light, dark and system"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="Appearance color scheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="Otevřít nabídku"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="Mobilní navigace"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a><hr><a href="/cs/series/">Série</a><a href="/cs/categories/">Kategorie</a><a href="/cs/archives/">Archiv</a><a href="/cs/guestbook/">Kniha návštěv</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="Drobečková navigace" class="breadcrumbs"><a href="/cs/">Úvod</a><span aria-hidden="true">/</span><a href="/cs/knowledge/">Znalostní knihovna</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:12deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/cs/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Příkazy Linuxu</a></div><h1 data-pagefind-meta="title" lang="cs">Linux ps</h1><p class="description" lang="cs">Systematická příručka k příkazu ps v Linuxu: podrobný přehled tří stylů voleb (UNIX, BSD a GNU), kódů stavu procesu (R/S/D/T/Z), běžných kombinací a vlastních výstupních polí, častých úskalí při diagnostice, oprávnění v /proc a rozdílů mezi GNU procps-ng, macOS a BusyBoxem.</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 17 min čtení<div class="tags" style="margin-top:14px"><a class="tag" href="/cs/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/cs/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Příkazy Linuxu</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="translation-note">Překlad · <a href="/zh/knowledge/linux-ps/">简体中文</a></p><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/cs/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Referenční příručka příkazů Linuxu</a></p><div data-reading-body lang="cs"><blockquote>
+<p>Zdroj: <a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/ps.md">přispěvatelé linux-command</a> · <a href="/licenses/linux-command.txt">licence MIT</a>.</p>
+</blockquote>
+<h1 id="ps">ps</h1>
+<p>Příkaz <code>ps</code> (Process Status) vypisuje aktuální snímek stavu procesů v systému. V Linuxu čte virtuální souborový systém <code>/proc</code> (na systémech BSD a macOS využívá rozhraní jádra <code>sysctl</code>) a k okamžiku spuštění získává údaje o jednotlivých procesech, jako jsou PID, vlastník procesu, využití CPU a paměti, stav procesu, připojený terminál a spouštěcí příkazový řádek.</p>
+<p>Na rozdíl od interaktivních monitorovacích nástrojů, jako jsou <code>top</code> nebo <code>htop</code>, které výstup průběžně obnovují, poskytuje <code>ps</code> jednorázový statický snímek. Díky tomu se skvěle hodí do rour s příkazy <code>grep</code>, <code>sort</code> nebo <code>awk</code> pro filtrování a statistické zpracování a často se kombinuje s příkazem <code>kill</code> k vyhledání a ukončení problematických procesů.</p>
+<hr>
+<h2 id="syntaxe-a-tři-styly-voleb">Syntaxe a tři styly voleb</h2>
+<p>Protože <code>ps</code> historicky navazuje na různé větve Unixu, podporuje v Linuxu běžná implementace <code>procps-ng</code> současně tři na sobě nezávislé, avšak občas zaměňované styly zápisu voleb:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [volby]</span></span></code></pre>
+<ol>
+<li><strong>Styl UNIX (POSIX)</strong>: před volbou se uvádí jedna pomlčka <code>-</code> a volby lze sdružovat, například <code>ps -ef</code> nebo <code>ps -e -o pid,comm</code>.</li>
+<li><strong>Styl BSD</strong>: před volbou se <strong>neuvádí žádná pomlčka</strong> a volby lze rovněž sdružovat, například <code>ps aux</code> nebo <code>ps axjf</code>.</li>
+<li><strong>Dlouhé volby GNU</strong>: před volbou se uvádějí dvě pomlčky <code>--</code>, například <code>ps --forest</code> nebo <code>ps aux --sort=-pcpu</code>.</li>
+</ol>
+<p>Ve výchozím nastavení vypíše <code>ps</code> bez argumentů pouze procesy navázané na aktuální řídicí terminál (například na právě aktivní relaci v Bashi nebo Zsh), takže obvykle uvidíte jen samotný shell a proces <code>ps</code>. Chcete-li zobrazit procesy v celém systému, musíte explicitně předat volby <code>-e</code>/<code>-A</code> nebo <code>ax</code>/<code>aux</code>.</p>
+<hr>
+<h2 id="přehled-voleb-a-parametrů">Přehled voleb a parametrů</h2>
+<h3 id="rozsah-a-filtrování-procesů">Rozsah a filtrování procesů</h3>
+<table>
+<thead>
+<tr>
+<th>Volba</th>
+<th>Styl</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-A</code>, <code>-e</code></td>
+<td>UNIX</td>
+<td>Zobrazí všechny procesy v systému (obě volby jsou ekvivalentní).</td>
+</tr>
+<tr>
+<td><code>-a</code></td>
+<td>UNIX</td>
+<td>Zobrazí všechny procesy s řídicím terminálem kromě vedoucích relace (session leader).</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>BSD</td>
+<td>Zobrazí všechny procesy v aktuálním terminálu včetně procesů ostatních uživatelů; v kombinaci s <code>x</code> vypíše všechny procesy v systému.</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>BSD</td>
+<td>Zobrazí i démony na pozadí a jaderná vlákna bez řídicího terminálu (ve sloupci <code>TTY</code> mají <code>?</code>).</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>UNIX</td>
+<td>Zobrazí všechny procesy kromě vedoucích relace.</td>
+</tr>
+<tr>
+<td><code>-N</code>, <code>--deselect</code></td>
+<td>UNIX / GNU</td>
+<td>Obrátí výběr a zobrazí procesy, které nesplňují ostatní filtrovací kritéria.</td>
+</tr>
+<tr>
+<td><code>-C &#x3C;název_příkazu></code></td>
+<td>UNIX</td>
+<td>Vyfiltruje procesy podle přesného názvu spustitelného souboru (bez cesty a argumentů), například <code>-C nginx</code>.</td>
+</tr>
+<tr>
+<td><code>-p &#x3C;PID></code>, <code>p &#x3C;PID></code>, <code>--pid &#x3C;PID></code></td>
+<td>UNIX / BSD / GNU</td>
+<td>Vyfiltruje konkrétní procesy podle jejich ID (PID); více PID lze oddělit čárkou (některé starší verze podporují i zápis <code>-&#x3C;PID></code>, v moderních verzích se však nedoporučuje).</td>
+</tr>
+<tr>
+<td><code>-s &#x3C;SID></code>, <code>--sid &#x3C;SID></code></td>
+<td>UNIX / GNU</td>
+<td>Vyfiltruje procesy patřící do dané relace podle jejího ID (Session ID).</td>
+</tr>
+<tr>
+<td><code>-t &#x3C;terminál></code>, <code>t &#x3C;terminál></code>, <code>--tty &#x3C;terminál></code></td>
+<td>UNIX / BSD / GNU</td>
+<td>Vyfiltruje procesy podle terminálového zařízení (např. <code>pts/0</code>, <code>tty1</code>); zápisy BSD (<code>p</code>, <code>t</code>) se od <code>-p</code>/<code>-t</code> liší pouze drobnými rozdíly ve výchozím formátu výstupu.</td>
+</tr>
+<tr>
+<td><code>-u &#x3C;uživatel></code>, <code>--user &#x3C;uživatel></code></td>
+<td>UNIX / GNU</td>
+<td>Vyfiltruje procesy podle efektivního uživatele (efektivní UID nebo uživatelské jméno).</td>
+</tr>
+<tr>
+<td><code>-U &#x3C;uživatel></code>, <code>U &#x3C;uživatel></code>, <code>--User &#x3C;uživatel></code></td>
+<td>UNIX / BSD / GNU</td>
+<td>Vyfiltruje procesy podle skutečného uživatele (reálné UID nebo uživatelské jméno).</td>
+</tr>
+<tr>
+<td><code>-g &#x3C;relace_nebo_skupina></code>, <code>--group &#x3C;název_skupiny></code></td>
+<td>UNIX / GNU</td>
+<td>Při zadání čísla filtruje podle PID vedoucího relace, při zadání názvu podle efektivního názvu skupiny.</td>
+</tr>
+<tr>
+<td><code>g</code></td>
+<td>BSD</td>
+<td>Volba pro zpětnou kompatibilitu; zobrazí všechny procesy v aktuálním terminálu (včetně vedoucích relace).</td>
+</tr>
+<tr>
+<td><code>-G &#x3C;skupina></code>, <code>--Group &#x3C;skupina></code></td>
+<td>UNIX / GNU</td>
+<td>Vyfiltruje procesy podle skutečného ID skupiny (RGID) nebo jejího názvu.</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>BSD</td>
+<td>Zobrazí pouze procesy, které právě běží nebo čekají ve frontě spustitelných procesů (stav <code>R</code>).</td>
+</tr>
+<tr>
+<td><code>-T</code></td>
+<td>UNIX</td>
+<td>V implementaci <code>procps-ng</code> zobrazí vlákna (přidá sloupec <code>SPID</code>); v některých starších materiálech bývá uváděna jako volba pro zobrazení procesů v aktuálním terminálu (viz rozdíly mezi platformami níže).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="formát-výstupu-a-řízení-sloupců">Formát výstupu a řízení sloupců</h3>
+<table>
+<thead>
+<tr>
+<th>Volba</th>
+<th>Styl</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f</code></td>
+<td>UNIX</td>
+<td>Plný formát (full-format); zobrazuje sloupce <code>UID</code>, <code>PID</code>, <code>PPID</code>, <code>C</code>, <code>STIME</code>, <code>TTY</code>, <code>TIME</code> a <code>CMD</code>.</td>
+</tr>
+<tr>
+<td><code>-F</code></td>
+<td>UNIX</td>
+<td>Rozšířený plný formát (extra full); k volbě <code>-f</code> přidává sloupce <code>SZ</code>, <code>RSS</code> a <code>PSR</code> (číslo jádra CPU, na kterém proces právě běží).</td>
+</tr>
+<tr>
+<td><code>-l</code>, <code>l</code></td>
+<td>UNIX / BSD</td>
+<td>Dlouhý formát (long format); zobrazuje údaje o plánování jádra a paměti včetně sloupců <code>F</code>, <code>S</code>, <code>UID</code>, <code>PID</code>, <code>PPID</code>, <code>C</code>, <code>PRI</code>, <code>NI</code>, <code>ADDR</code>, <code>SZ</code> a <code>WCHAN</code>.</td>
+</tr>
+<tr>
+<td><code>-j</code>, <code>j</code></td>
+<td>UNIX / BSD</td>
+<td>Formát řízení úloh (jobs); zobrazuje sloupce skupin procesů a relací, jako jsou <code>PGID</code> a <code>SID</code>.</td>
+</tr>
+<tr>
+<td><code>u</code></td>
+<td>BSD</td>
+<td>Uživatelsky orientovaný formát (např. <code>u</code> v příkazu <code>ps aux</code>); obsahuje sloupce <code>USER</code>, <code>%CPU</code>, <code>%MEM</code>, <code>VSZ</code>, <code>RSS</code>, <code>STAT</code>, <code>START</code> a další.</td>
+</tr>
+<tr>
+<td><code>v</code></td>
+<td>BSD</td>
+<td>Formát virtuální paměti; zaměřuje se na výpadky stránek a statistiky paměti.</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>BSD</td>
+<td>Formát signálů; zobrazuje masky čekajících, blokovaných a ignorovaných signálů.</td>
+</tr>
+<tr>
+<td><code>-c</code></td>
+<td>UNIX</td>
+<td>Ve formátech jako <code>-l</code> zobrazí sloupce třídy plánovače (<code>CLS</code>) a priority (<code>PRI</code>).</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>BSD</td>
+<td>Zobrazí pouze skutečný název příkazu (<code>comm</code>) bez úplné cesty, argumentů příkazového řádku či identifikátorů rezidentních služeb.</td>
+</tr>
+<tr>
+<td><code>e</code></td>
+<td>BSD</td>
+<td>Za příkazový řádek připojí proměnné prostředí zděděné daným procesem (čitelné pouze pro vlastní procesy aktuálního uživatele nebo pod účtem <code>root</code>).</td>
+</tr>
+<tr>
+<td><code>-y</code></td>
+<td>UNIX</td>
+<td>Používá se společně s <code>-l</code>; skryje sloupec <code>F</code> (příznaky) a nahradí sloupec <code>ADDR</code> skutečnou fyzickou pamětí <code>RSS</code>.</td>
+</tr>
+<tr>
+<td><code>-o &#x3C;formát></code>, <code>o &#x3C;formát></code>, <code>--format &#x3C;formát></code></td>
+<td>UNIX / BSD / GNU</td>
+<td>Vlastní výběr výstupních sloupců; názvy polí lze oddělit čárkou nebo mezerou a záhlaví přejmenovat zápisem <code>pole=nový_nadpis</code> (zápis <code>pole=</code> skryje nadpis daného sloupce).</td>
+</tr>
+<tr>
+<td><code>L</code></td>
+<td>BSD</td>
+<td>Vypíše všechna klíčová slova formátu výstupu podporovaná touto verzí <code>ps</code> (např. <code>pid</code>, <code>pcpu</code>, <code>pmem</code>, <code>etime</code>, <code>cgroup</code> aj.).</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>BSD</td>
+<td>Zobrazí <code>USER</code> (UID) a <code>WCHAN</code> (adresu v jádru) v číselné podobě bez překladu na jména či symboly.</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>BSD</td>
+<td>Výstup ve starém formátu registrů/přihlášení pro Linux i386 (volba pro zpětnou kompatibilitu).</td>
+</tr>
+<tr>
+<td><code>S</code>, <code>--cumulative</code></td>
+<td>BSD / GNU</td>
+<td>Přičte čas CPU spotřebovaný již ukončenými dceřinými procesy do hodnoty <code>TIME</code> rodičovského procesu.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stromová-struktura-vlákna-a-úprava-rozvržení">Stromová struktura, vlákna a úprava rozvržení</h3>
+<table>
+<thead>
+<tr>
+<th>Volba</th>
+<th>Styl</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-H</code></td>
+<td>UNIX</td>
+<td>Znázorní hierarchii rodičovských a dceřiných procesů pomocí odsazení.</td>
+</tr>
+<tr>
+<td><code>f</code>, <code>--forest</code></td>
+<td>BSD / GNU</td>
+<td>Vykreslí stromové vztahy mezi procesy pomocí znaků ASCII.</td>
+</tr>
+<tr>
+<td><code>-m</code>, <code>m</code></td>
+<td>UNIX / BSD</td>
+<td>Zobrazí všechna vlákna (LWP) patřící pod dané procesy.</td>
+</tr>
+<tr>
+<td><code>-L</code></td>
+<td>UNIX</td>
+<td>Zobrazí informace o vláknech (přidá sloupce <code>LWP</code> a celkový počet vláken <code>NLWP</code>).</td>
+</tr>
+<tr>
+<td><code>h</code>, <code>--no-headers</code></td>
+<td>BSD / GNU</td>
+<td>Skryje úvodní řádek se záhlavím sloupců (volby <code>h</code> a <code>--no-headers</code> se v detailech zarovnání šířky jednotlivých sloupců mírně liší).</td>
+</tr>
+<tr>
+<td><code>--headers</code></td>
+<td>GNU</td>
+<td>Opakovaně vypisuje záhlaví podle výšky stránky výstupu pro snazší čtení dlouhých seznamů.</td>
+</tr>
+<tr>
+<td><code>--sort &#x3C;klíč></code></td>
+<td>GNU</td>
+<td>Seřadí výstup podle zadaného pole; předpona <code>-</code> určuje sestupné řazení a <code>+</code> vzestupné řazení (např. <code>--sort=-pcpu,+pmem</code>).</td>
+</tr>
+<tr>
+<td><code>-w</code>, <code>w</code></td>
+<td>UNIX / BSD</td>
+<td>Široký výstup; dvojité použití (<code>-ww</code> nebo <code>ww</code>) zruší omezení šířky řádku a vypíše i velmi dlouhé příkazové řádky v celém rozsahu.</td>
+</tr>
+<tr>
+<td><code>--cols &#x3C;počet></code>, <code>--columns &#x3C;počet></code>, <code>--width &#x3C;počet></code></td>
+<td>GNU</td>
+<td>Explicitně nastaví maximální šířku řádku ve znacích (pozn.: v některých starších čínských materiálech se omylem uvádí zápis <code>--widty</code>, skutečně platný parametr je však <code>--width</code>).</td>
+</tr>
+<tr>
+<td><code>--lines &#x3C;počet></code>, <code>--rows &#x3C;počet></code></td>
+<td>GNU</td>
+<td>Nastaví počet řádků na stránku (v kombinaci s <code>--headers</code> řídí interval opakování záhlaví).</td>
+</tr>
+<tr>
+<td><code>-V</code>, <code>V</code>, <code>--version</code></td>
+<td>UNIX / BSD / GNU</td>
+<td>Vypíše informace o verzi nástroje <code>ps</code> (např. <code>procps-ng</code>).</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>GNU</td>
+<td>Zobrazí nápovědu (podporuje i filtrování podle kategorií, např. <code>--help all</code>).</td>
+</tr>
+<tr>
+<td><code>--info</code></td>
+<td>GNU</td>
+<td>Vypíše ladicí a diagnostické informace pro řešení potíží.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="výstupní-pole-a-rozbor-stavu-procesu-stat">Výstupní pole a rozbor stavu procesu (STAT)</h2>
+<h3 id="přehled-běžných-polí">Přehled běžných polí</h3>
+<p>Ve výstupech <code>ps -l</code> a <code>ps aux</code> jednotlivá pole odpovídají různým údajům z plánovače jádra a evidence prostředků:</p>
+<table>
+<thead>
+<tr>
+<th>Pole</th>
+<th>Význam a popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F</code></td>
+<td>Příznaky procesu (Flags); například <code>4</code> znamená použití oprávnění superuživatele (<code>root</code>) a <code>1</code> proces vytvořený pomocí <code>fork</code> bez následného volání <code>exec</code>.</td>
+</tr>
+<tr>
+<td><code>S</code> / <code>STAT</code></td>
+<td>Aktuální stav procesu v plánovači jádra a doplňující modifikátory (viz tabulka níže).</td>
+</tr>
+<tr>
+<td><code>UID</code> / <code>USER</code></td>
+<td>Číselné ID nebo uživatelské jméno efektivního vlastníka procesu.</td>
+</tr>
+<tr>
+<td><code>PID</code> / <code>PPID</code></td>
+<td>ID aktuálního procesu (Process ID) a ID jeho rodičovského procesu (Parent PID).</td>
+</tr>
+<tr>
+<td><code>PGID</code> / <code>SID</code></td>
+<td>ID skupiny procesů a ID relace (běžné ve formátu řízení úloh <code>-j</code>/<code>j</code>).</td>
+</tr>
+<tr>
+<td><code>C</code> / <code>%CPU</code></td>
+<td>Využití CPU (viz úskalí níže: <code>ps</code> udává průměrné zatížení od spuštění procesu, nikoli okamžitou aktuální hodnotu).</td>
+</tr>
+<tr>
+<td><code>%MEM</code></td>
+<td>Procentuální podíl rezidentní paměti procesu na celkové fyzické paměti stroje.</td>
+</tr>
+<tr>
+<td><code>PRI</code> / <code>NI</code></td>
+<td>Priorita plánování v jádru (Priority) a hodnota nice nastavitelná z uživatelského prostoru (rozsah <code>-20</code> až <code>19</code>, nižší číslo znamená vyšší prioritu).</td>
+</tr>
+<tr>
+<td><code>ADDR</code></td>
+<td>Paměťová adresa funkce v jádru (u běžících procesů se obvykle zobrazuje jako <code>-</code>).</td>
+</tr>
+<tr>
+<td><code>SZ</code> / <code>VSZ</code></td>
+<td><code>SZ</code> udává počet stránek nebo velikost paměťového obrazu procesu; <code>VSZ</code> představuje celkovou <strong>virtuální paměť</strong> procesu (v KiB) včetně mapovaných sdílených knihoven a rezervovaného adresního prostoru bez dosud alokovaných fyzických stránek.</td>
+</tr>
+<tr>
+<td><code>RSS</code></td>
+<td>Rezidentní paměť (Resident Set Size, v KiB), tedy objem paměti skutečně uložený ve fyzické RAM a neodložený do odkládacího prostoru (swap).</td>
+</tr>
+<tr>
+<td><code>WCHAN</code></td>
+<td>Název funkce jádra, na které proces ve spánku čeká; pokud proces právě běží, zobrazuje se <code>-</code>.</td>
+</tr>
+<tr>
+<td><code>TTY</code> / <code>TT</code></td>
+<td>Připojený terminál: <code>tty1</code>–<code>tty6</code> označují lokální virtuální konzole, <code>pts/0</code> apod. pseudoterminály (SSH nebo grafický terminál) a <code>?</code> či <code>??</code> démona bez řídicího terminálu.</td>
+</tr>
+<tr>
+<td><code>STIME</code> / <code>START</code> / <code>STARTED</code></td>
+<td>Okamžik spuštění procesu.</td>
+</tr>
+<tr>
+<td><code>TIME</code></td>
+<td>Celkový kumulativní čas CPU skutečně spotřebovaný procesem (nikoli celková doba běhu podle hodin).</td>
+</tr>
+<tr>
+<td><code>CMD</code> / <code>COMMAND</code></td>
+<td>Příkaz a argumenty použité ke spuštění procesu.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="kódy-stavu-procesu-stat">Kódy stavu procesu (STAT)</h3>
+<p>První znak v poli <code>STAT</code> určuje hlavní stav procesu a za ním mohou následovat upřesňující modifikátory chování plánovače:</p>
+<table>
+<thead>
+<tr>
+<th>Stavový kód</th>
+<th>Význam</th>
+<th>Běžné situace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R</code></td>
+<td>Běží nebo připraven k běhu (Running / Runnable)</td>
+<td>Právě se vykonává na CPU, nebo čeká ve frontě připravených procesů na přidělení časového kvanta.</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>Přerušitelný spánek (Interruptible Sleep)</td>
+<td>Čeká na síťový paket, vstup uživatele nebo časovač; lze jej probudit nebo ukončit signálem.</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>Nepřerušitelný spánek (Uninterruptible Sleep)</td>
+<td>Obvykle čeká na diskové I/O operace nebo zaseknuté připojení NFS; během tohoto stavu nereaguje na žádný signál.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>Pozastaven (Stopped)</td>
+<td>Pozastaven po přijetí signálu <code>SIGSTOP</code> nebo <code>SIGTSTP</code> (např. stiskem <code>Ctrl+Z</code> v terminálu).</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>Zastaven debuggerem (Tracing Stop)</td>
+<td>Nachází se v režimu krokování nebo zarážky nástrojem <code>ptrace</code>, <code>gdb</code> či <code>strace</code>.</td>
+</tr>
+<tr>
+<td><code>Z</code></td>
+<td>Zombie proces (Zombie / Defunct)</td>
+<td>Dceřiný proces již skončil, ale rodičovský proces dosud nezavolal <code>wait()</code> k převzetí jeho návratového kódu.</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>Mrtvý (Dead)</td>
+<td>Krátkodobý přechodný stav při odstraňování procesu; v běžném výstupu se téměř nevyskytuje.</td>
+</tr>
+</tbody>
+</table>
+<p>Mezi běžné doplňkové příznaky za hlavním znakem <code>STAT</code> patří: <code>&#x3C;</code> (vysoká priorita), <code>N</code> (nízká priorita), <code>L</code> (stránky paměti zamčené v RAM, typické pro real-time nebo šifrovací procesy), <code>s</code> (vedoucí relace), <code>l</code> (vícevláknový proces) a <code>+</code> (proces ve skupině procesů na popředí).</p>
+<hr>
+<h2 id="praktické-příklady-a-scénáře-provozní-diagnostiky">Praktické příklady a scénáře provozní diagnostiky</h2>
+<h3 id="1-základní-globální-přehled-a-filtrování-procesů">1. Základní globální přehled a filtrování procesů</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Zobrazení všech procesů v systému (plný formát UNIX / uživatelský formát BSD)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -ef</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -A</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Detailní stav vlastních procesů v aktuální přihlašovací relaci (dlouhý formát)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Ukázkový výstup (orientační z terminálu macOS):</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#  UID   PID  PPID        F CPU PRI NI       SZ    RSS WCHAN     S             ADDR TTY           TIME CMD</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#  501   566   559     4006   0  31  0  4317620    228 -      Ss                  0 ttys001    0:00.05 /App...cOS/iTerm2 --server /usr/bin/login -fpl kenny /Ap...s/MacOS/iTerm2 --launch_shel</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#  501   592   577     4006   0  31  0  4297048     52 -      S                   0 ttys001    0:00.63 -zsh</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výpis procesů uživatele root nebo filtrování podle přesného názvu programu nginx</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -u</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> root</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Vyhledání konkrétní služby pomocí grep nebo regulárního výrazu (zápis [] zabrání nalezení samotného procesu grep)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -ef</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '[s]sh'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '(cron|syslog)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Export úplného snímku procesů do souboru (doporučuje se přidat ww, aby se řádky nezkrátily na 80 znaků)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> auxww</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ps001.txt</span></span></code></pre>
+<p>Typický formát výstupu příkazu <code>ps aux</code> na desktopu nebo serveru vypadá takto:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>USER               PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND</span></span>
+<span class="line"><span>kenny             6155  21.3  1.7  7969944 284912   ??  S    Tue03PM 199:14.14 /Appl...OS/WeChat</span></span>
+<span class="line"><span>kenny              559  20.4  0.8  4963740 138176   ??  S    Tue03PM  33:28.27 /Appl...S/iTerm2</span></span>
+<span class="line"><span>_windowserver      187  18.0  0.6  7005748  95884   ??  Ss   Tue03PM 288:44.97 /Syst...Light.WindowServer -daemon</span></span></code></pre>
+<h3 id="2-řazení-podle-prostředků-hledání-úzkých-hrdel-cpu-a-paměti">2. Řazení podle prostředků (hledání úzkých hrdel CPU a paměti)</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Nativní řazení GNU pomocí --sort (nerozhodí hlavičku): sestupně podle CPU, vzestupně podle paměti</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --sort=-pcpu,+pmem</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Vlastní sloupce ve stylu BSD pro zobrazení PID, názvu příkazu a využití CPU</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> axo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,comm,pcpu</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Řazení rourou přes sort: sestupně podle paměti (4. sloupec), vzestupně podle CPU (3. sloupec)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -rnk</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 4</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -nk</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Export s vlastními specifikátory formátu a sestupné řazení podle paměti (VSZ)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "%C : %p :%z : %a"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -k5</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -nr</span></span></code></pre>
+<h3 id="3-strom-procesů-vlákna-a-dohledání-služeb">3. Strom procesů, vlákna a dohledání služeb</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Zobrazení celkového počtu vláken v systému a podrobností o každém vláknu (LWP)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -efL</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Stromová hierarchie rodičovských a dceřiných procesů nginx včetně vlastníka</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --forest</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,uname,comm</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Formát řízení úloh se stromovou strukturou pro zobrazení skupin procesů a relací</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -axjf</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Ukázkový výstup:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># USER               PID  PPID  PGID   SESS JOBC STAT   TT       TIME COMMAND            UID   C STIME   TTY</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># root                 1     0     1      0    0 Ss     ??   10:51.90 /sbin/launchd        0   0 Tue03PM ??</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># root                50     1    50      0    0 Ss     ??    0:10.07 /usr/sbin/syslog     0   0 Tue03PM ??</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Získání úplného spouštěcího příkazu podle známého PID (dva způsoby zápisu)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> command</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 91730</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 2p</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> command=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 91730</span></span></code></pre>
+<h3 id="4-vlastní-výstupní-pole--o----format">4. Vlastní výstupní pole (<code>-o</code> / <code>--format</code>)</h3>
+<p>Přesný výběr výstupních sloupců pomocí <code>-o</code> je v kontrolních skriptech i při ostré diagnostice na produkci nejspolehlivější přístup – vyhnete se tak ořezání výchozí šířky i zbytečným hlavičkám:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Přejmenování záhlaví sloupců: uživatel, využití CPU, využití paměti a příkaz</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,uname=USERNAME,pcpu=CPU_USAGE,pmem,comm</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Zobrazení celkového času běhu procesu (etime ve formátu [[dd-]hh:]mm:ss, etimes v sekundách)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,comm,etime,etimes</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Vyhledání zombie procesů (Z) a přímé zjištění rodičovského procesu (PPID), který je neuvolnil, včetně času spuštění</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -eo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,ppid,stat,user,lstart,comm</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> awk</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '$3 ~ /^Z/'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Vyhledání I/O blokovaných procesů v nepřerušitelném spánku (stav D) a funkce jádra, na kterou čekají (wchan)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -eo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,stat,wchan:24,comm</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> awk</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '$2 ~ /^D/'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výpis cgroup a přiřazeného jádra CPU (psr) pro procesy na hostiteli kontejnerů</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -eo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,psr,nlwp,cgroup:40,args</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -ww</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 20</span></span></code></pre>
+<hr>
+<h2 id="časté-nástrahy-a-diagnostika-problémů">Časté nástrahy a diagnostika problémů</h2>
+<ol>
+<li>
+<p><strong>Varování u nejednoznačné syntaxe <code>ps -aux</code></strong>:
+V linuxovém <code>procps-ng</code>, který dodržuje standard POSIX, způsobí pomlčka <code>-</code> v zápisu <code>ps -aux</code>, že se přepínače <code>u</code> a <code>x</code> vyhodnotí jako „zobraz procesy uživatele jménem <code>x</code>“. Přestože <code>ps</code> vypíše <code>warning: bad ps syntax, perhaps a bogus '-'?</code> a přepne se zpět na chování <code>ps aux</code>, v případě existence uživatele se jménem <code>x</code> se výstup zcela odchýlí od očekávání. Vždy proto používejte buď <code>ps aux</code> bez pomlčky, nebo čistě unixový styl <code>ps -ef</code>.</p>
+</li>
+<li>
+<p><strong>Zachycení samotného procesu <code>grep</code> v kombinaci <code>ps | grep</code></strong>:
+Při spuštění <code>ps -ef | grep nginx</code> se ve snímku <code>ps</code> objeví i samotný proces <code>grep nginx</code>, takže výstup obsahuje jeden rušivý řádek navíc. Kromě triku s <code>grep '[n]ginx'</code> je však čistším řešením použít přímo <code>ps -C nginx</code> nebo <code>pgrep -a nginx</code>.</p>
+</li>
+<li>
+<p><strong><code>%CPU</code> není okamžité aktuální vytížení</strong>:
+Sloupec <code>%CPU</code> v nástroji <code>ps</code> je definován jako „celkový čas CPU spotřebovaný od spuštění procesu / celková doba existence procesu v reálném čase“. Proces, který běží tři dny, první dva dny zahálel a posledních 10 sekund vytěžuje jádro naplno, může v <code>ps</code> ukazovat <code>%CPU</code> jen kolem <code>0.3%</code> – a opačně to platí stejně. K odhalení aktuálních špiček ve využití CPU použijte raději <code>top -H</code> nebo <code>pidstat 1</code>.</p>
+</li>
+<li>
+<p><strong>Ořezání příkazového řádku při přesměrování nebo předání do roury</strong>:
+Pokud výstup <code>ps</code> přesměrujete do souboru nebo pošlete rourou do <code>grep</code> bez připojeného interaktivního terminálu, <code>ps</code> často ve výchozím nastavení ořízne sloupec <code>COMMAND</code> na 80 znaků. Dlouhé argumenty (například parametry <code>-D</code> v Javě nebo cesty k pythonovým skriptům) se pak ztratí a vyhledávání selže. Při práci s dlouhými příkazy vždy přidejte <code>-ww</code> (například <code>ps -efww</code> nebo <code>ps auxww</code>).</p>
+</li>
+<li>
+<p><strong>Zombie procesy (<code>Z</code>) a procesy ve stavu <code>D</code> nelze ukončit pomocí <code>kill -9</code></strong>:</p>
+<ul>
+<li>Proces ve stavu <code>Z</code> již skončil a v tabulce procesů zůstává jen kvůli návratovému kódu, který musí převzít jeho rodič – signál <code>SIGKILL</code> na něj nemá žádný účinek. Je třeba zjistit, proč rodičovský proces daného <code>PPID</code> nezavolal <code>wait()</code> (lze mu poslat signál <code>SIGCHLD</code> nebo vadného rodiče restartovat).</li>
+<li>Proces ve stavu <code>D</code> čeká v režimu jádra na nepřerušitelnou nízkoúrovňovou I/O operaci (typicky při vadném disku, výpadku SAN nebo ztrátě spojení u natvrdo připojeného NFS). I když mu pošlete <code>kill -9</code>, signál se uplatní až po dokončení nebo vypršení časového limitu I/O operace, takže bezhlavé násilné ukončování nepomůže.</li>
+</ul>
+</li>
+<li>
+<p><strong>Smíchání hlavičky s daty při řazení <code>ps aux</code> pomocí <code>sort</code></strong>:
+Při přímém spuštění <code>ps aux | sort -rnk 4</code> se do řazení zapojí i řádek hlavičky <code>USER PID ...</code>, který pak často spadne na konec výpisu nebo se zamíchá mezi text. Raději použijte nativní přepínač GNU <code>ps aux --sort=-pmem</code>, který ponechá hlavičku na prvním řádku a správně řadí podle číselných hodnot.</p>
+</li>
+</ol>
+<hr>
+<h2 id="oprávnění-bezpečnost-a-výkonnostní-aspekty">Oprávnění, bezpečnost a výkonnostní aspekty</h2>
+<ul>
+<li><strong>Izolace <code>/proc</code> a parametr připojení <code>hidepid</code></strong>: Z důvodu izolace více nájemců (multi-tenancy) připojují některé produkční servery v <code>/etc/fstab</code> souborový systém <code>/proc</code> s volbou <code>hidepid=1</code> nebo <code>hidepid=2</code>. Běžní uživatelé pak při spuštění <code>ps aux</code> nebo <code>ps -ef</code> vidí jen své vlastní procesy a nemohou sledovat procesy ostatních uživatelů ani systémových služeb. Nejde o chybu <code>ps</code> – je nutné přepnout se na účet <code>root</code> nebo upravit příslušnou privilegovanou skupinu (<code>gid=</code>).</li>
+<li><strong>Nikdy nespouštějte <code>ps e</code> ani <code>ps auxe</code> do veřejných logů</strong>: Přepínač <code>e</code> vypíše za příkazovým řádkem kompletní proměnné prostředí platné při spuštění procesu (včetně hodnot jako <code>DB_PASSWORD</code>, <code>AWS_SECRET_ACCESS_KEY</code> nebo tokenů CI). Jádro sice běžným uživatelům brání číst <code>/proc/&#x3C;pid>/environ</code> cizích procesů, u vlastních procesů nebo pod účtem <code>root</code> však hrozí přímý únik přístupových údajů.</li>
+<li><strong>Režie čtení a souběh na rozsáhlých hostitelích</strong>: Na serverech s desítkami tisíc procesů nebo velkým počtem vláken způsobuje časté dotazování <code>ps -efL</code> vysokou zátěž při procházení <code>/proc</code> a parsování textových souborů. Protože čtení jednotlivých adresářů <code>/proc/&#x3C;pid></code> navíc není atomickou transakcí napříč celým systémem, mohou krátkodobé procesy spuštěné nebo ukončené během běhu <code>ps</code> ze snímku vypadnout. V automatizačních skriptech proto pro zjištění běhu služby nebo získání PID raději používejte <code>pgrep</code>, <code>pidof</code>, případně přímý dotaz <code>systemctl show</code>.</li>
+</ul>
+<hr>
+<h2 id="rozdíly-mezi-gnu-procps-ng-macosbsd-a-busyboxem">Rozdíly mezi GNU (<code>procps-ng</code>), macOS/BSD a BusyBoxem</h2>
+<p>Ačkoli se příkaz u všech tří větví jmenuje <code>ps</code>, liší se jeho přepínače i výstupní sloupce natolik, že v multiplatformních skriptech snadno způsobí potíže:</p>
+<table>
+<thead>
+<tr>
+<th>Vlastnost</th>
+<th>Linux (<code>procps-ng</code>)</th>
+<th>macOS / FreeBSD</th>
+<th>BusyBox (Alpine / embedded)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dlouhé přepínače GNU (<code>--sort</code>, <code>--forest</code>)</td>
+<td>Plně podporováno</td>
+<td>Nepodporováno (nahlásí neplatný přepínač)</td>
+<td>Obvykle nepodporováno</td>
+</tr>
+<tr>
+<td>Filtrování podle názvu <code>-C &#x3C;název_příkazu></code></td>
+<td>Podporováno</td>
+<td>Nepodporováno (na macOS má <code>-C</code> jiný význam nebo skončí chybou)</td>
+<td>Ve většině odlehčených sestavení nepodporováno</td>
+</tr>
+<tr>
+<td>Význam přepínače <code>-L</code></td>
+<td>Zobrazení vláken (<code>LWP</code>/<code>NLWP</code>)</td>
+<td>Na macOS slouží k <strong>výpisu všech klíčových slov formátu</strong></td>
+<td>Obvykle nepodporováno</td>
+</tr>
+<tr>
+<td>Způsob zobrazení vláken</td>
+<td><code>ps -efL</code> nebo <code>ps -eT</code></td>
+<td>Na macOS se používá <code>ps -M</code></td>
+<td>Některá sestavení podporují <code>ps -T</code></td>
+</tr>
+<tr>
+<td>Řazení podle CPU/paměti</td>
+<td><code>--sort=-pcpu</code> / <code>--sort=-pmem</code></td>
+<td>Na macOS se používá <code>-r</code> (podle CPU) nebo <code>-m</code> (podle paměti)</td>
+<td>Nepodporováno, nutná kombinace se <code>sort</code></td>
+</tr>
+<tr>
+<td>Výchozí chování a minimální zápis</td>
+<td><code>ps</code> jen aktuální terminál; <code>ps -ef</code> celý systém</td>
+<td><code>ps</code> jen aktuální terminál; <code>ps aux</code> celý systém</td>
+<td>Výchozí <code>ps</code> vypíše procesy celého systému, často nezná <code>-ef</code> ani <code>aux</code></td>
+</tr>
+</tbody>
+</table>
+<p>Při psaní provozních skriptů napříč distribucemi (zvláště pokud mají fungovat současně na Debianu/Ubuntu i v kontejnerech Alpine) nepoužívejte natvrdo <code>ps -ef --forest</code> ani <code>ps aux --sort</code>. Po ověření dostupnosti příkazů raději sáhněte po minimálním průniku standardu POSIX, nebo pro detekci procesů zvolte <code>pgrep</code>.</p>
+<hr>
+<h2 id="související-příkazy">Související příkazy</h2>
+<ul>
+<li><code>top</code> / <code>htop</code>: interaktivní sledování procesů, zátěže systému a okamžitých změn využití CPU i paměti v reálném čase.</li>
+<li><code>pgrep</code> / <code>pkill</code>: přímé vyhledání PID nebo odeslání signálu podle názvu, uživatele či vzoru celého příkazového řádku – výrazně vhodnější pro skriptování.</li>
+<li><code>pidof</code>: rychlé vrácení seznamu PID podle přesného názvu spustitelného souboru.</li>
+<li><code>pstree</code>: přehledné stromové zobrazení rodičovských a dceřiných vazeb všech procesů v systému.</li>
+<li><code>kill</code> / <code>killall</code>: odeslání signálů jako <code>SIGTERM</code>, <code>SIGKILL</code> nebo <code>SIGHUP</code> cílovým procesům dohledaným pomocí <code>ps</code>.</li>
+<li><code>lsof</code> / <code>ss</code>: navazující diagnostika otevřených deskriptorů souborů, smazaných dosud neuvolněných souborů nebo naslouchajících síťových portů pro dané PID.</li>
+<li><code>nice</code> / <code>renice</code>: zobrazení nebo dynamická úprava plánovací priority procesu (hodnoty <code>NI</code>).</li>
+</ul></div><button type="button" class="tag" data-share>Sdílet článek</button> <span data-share-status role="status"></span><div class="article-end"><p>Zdroje</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/ps.md">github.com / zdroj 1</a></li></ul><p>Autorství: linux-command contributors · MIT</p><nav aria-label="Navigace mezi články" class="related"><a rel="prev" href="/cs/read/legacy-7175dc9eee79e438/">Předchozí: protoize</a><a rel="next" href="/cs/read/legacy-b6ce8ad550a05cbe/">Další: pssh</a></nav><h3>Související články</h3><ul><li><a href="/cs/knowledge/linux-builtin/">builtin: přímé volání vestavěných příkazů Bash</a></li><li><a href="/cs/knowledge/linux-lvremove/">lvremove — bezpečné odstranění logických svazků LVM</a></li><li><a href="/cs/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>Zpětná vazba a diskuse</h2><p>Dotazy, opravy a návrhy můžete poslat přes GitHub.</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2Fdiscussion%2Flegacy-3b9081e7b95c3363%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fcs%2Fknowledge%2Flinux-ps%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Napsat na GitHubu<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">Procházet zpětnou vazbu</a></section></article><aside class="toc" aria-label="Na této stránce"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>Na této stránce</span><small class="toc-count">17</small></summary><ol><li class="toc-depth-2"><a href="#syntaxe-a-tři-styly-voleb">Syntaxe a tři styly voleb</a></li><li class="toc-depth-2"><a href="#přehled-voleb-a-parametrů">Přehled voleb a parametrů</a></li><li class="toc-depth-3"><a href="#rozsah-a-filtrování-procesů">Rozsah a filtrování procesů</a></li><li class="toc-depth-3"><a href="#formát-výstupu-a-řízení-sloupců">Formát výstupu a řízení sloupců</a></li><li class="toc-depth-3"><a href="#stromová-struktura-vlákna-a-úprava-rozvržení">Stromová struktura, vlákna a úprava rozvržení</a></li><li class="toc-depth-2"><a href="#výstupní-pole-a-rozbor-stavu-procesu-stat">Výstupní pole a rozbor stavu procesu (STAT)</a></li><li class="toc-depth-3"><a href="#přehled-běžných-polí">Přehled běžných polí</a></li><li class="toc-depth-3"><a href="#kódy-stavu-procesu-stat">Kódy stavu procesu (STAT)</a></li><li class="toc-depth-2"><a href="#praktické-příklady-a-scénáře-provozní-diagnostiky">Praktické příklady a scénáře provozní diagnostiky</a></li><li class="toc-depth-3"><a href="#1-základní-globální-přehled-a-filtrování-procesů">1. Základní globální přehled a filtrování procesů</a></li><li class="toc-depth-3"><a href="#2-řazení-podle-prostředků-hledání-úzkých-hrdel-cpu-a-paměti">2. Řazení podle prostředků (hledání úzkých hrdel CPU a paměti)</a></li><li class="toc-depth-3"><a href="#3-strom-procesů-vlákna-a-dohledání-služeb">3. Strom procesů, vlákna a dohledání služeb</a></li><li class="toc-depth-3"><a href="#4-vlastní-výstupní-pole--o----format">4. Vlastní výstupní pole (-o / --format)</a></li><li class="toc-depth-2"><a href="#časté-nástrahy-a-diagnostika-problémů">Časté nástrahy a diagnostika problémů</a></li><li class="toc-depth-2"><a href="#oprávnění-bezpečnost-a-výkonnostní-aspekty">Oprávnění, bezpečnost a výkonnostní aspekty</a></li><li class="toc-depth-2"><a href="#rozdíly-mezi-gnu-procps-ng-macosbsd-a-busyboxem">Rozdíly mezi GNU (procps-ng), macOS/BSD a BusyBoxem</a></li><li class="toc-depth-2"><a href="#související-příkazy">Související příkazy</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/cs/">Weize Yuan</a><p>Technologie, otevřený software a neustálé učení.</p></div><div class="footer-links"><a href="/cs/projects/">Projekty</a><a href="/cs/open-source/">Otevřený software</a><a href="/cs/lab/">Laboratoř</a><a href="/cs/about/">O webu</a><a href="/cs/experience/">Zkušenosti</a><a href="/cs/education/">Vzdělání</a><a href="/cs/publications/">Publikace</a><a href="/cs/certifications/">Certifikace</a><a href="/cs/notes/">Poznámky</a><a href="/cs/contact/">Kontakt</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>Celková zobrazení <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Návštěvníci (odhad) <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>Zobrazení článku <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="Zobrazit návštěvnost" data-disable="Vypnout analytiku" data-unavailable="Statistiky dočasně nedostupné"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>Zobrazit návštěvnost</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/cs/categories/">Kategorie</a><a href="/cs/tags/">Štítky</a><a href="/cs/archives/">Archiv</a><a href="/cs/stats/">Statistiky</a><a href="/cs/guestbook/">Kniha návštěv</a><a href="/cs/privacy/">Soukromí</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="cs" data-placeholder="Hledat články, projekty, příkazy Linuxu nebo pojmy…" data-empty="Zadejte klíčové slovo pro vyhledávání v článcích, projektech a referencích." data-zero="Nenalezeny žádné výsledky. Zkuste změnit jazyk nebo použít kratší dotaz." data-unavailable="Vyhledávací index není dostupný." data-searching="Hledání…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">Hledat</h2></div><form method="dialog"><button class="tag qs-close" aria-label="Zavřít vyhledávání">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Hledat články, projekty, příkazy Linuxu nebo pojmy…" aria-label="Hledat" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="Jazykový rozsah vyhledávání"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">Vše</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="false" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="false" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="true" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">Zadejte klíčové slovo pro vyhledávání v článcích, projektech a referencích.</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> Pohyb</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> Otevřít</span></span><a href="/cs/search/">Celá stránka vyhledávání →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="Prohlížeč obrázků"><button autofocus id="close-image">Zavřít obrázek</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      try {
+        const v = localStorage.getItem("color-scheme");
+        if (v === "light" || v === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = v;
+      } catch {}
+    </script><title>inotifywait — Weize Yuan</title><meta name="description" content="Referenční příručka nástroje inotifywait: asynchronní sledování událostí souborového systému na základě mechanismu inotify v jádru Linuxu, včetně voleb a parametrů, typů událostí, ladění limitů jádra, ukázek automatizace v shellu a řešení častých problémů."><link rel="canonical" href="https://yuanweize.github.io/cs/knowledge/linux-inotifywait/"><link rel="alternate" hreflang="cs" href="https://yuanweize.github.io/cs/knowledge/linux-inotifywait/"><link rel="alternate" hreflang="zh" href="https://yuanweize.github.io/zh/knowledge/linux-inotifywait/"><link rel="alternate" hreflang="en" href="https://yuanweize.github.io/knowledge/linux-inotifywait/"><link rel="alternate" hreflang="x-default" href="https://yuanweize.github.io/knowledge/linux-inotifywait/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="cs_CZ"><meta property="og:title" content="inotifywait"><meta property="og:description" content="Referenční příručka nástroje inotifywait: asynchronní sledování událostí souborového systému na základě mechanismu inotify v jádru Linuxu, včetně voleb a parametrů, typů událostí, ladění limitů jádra, ukázek automatizace v shellu a řešení častých problémů."><meta property="og:url" content="https://yuanweize.github.io/cs/knowledge/linux-inotifywait/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"inotifywait","name":"inotifywait","description":"Referenční příručka nástroje inotifywait: asynchronní sledování událostí souborového systému na základě mechanismu inotify v jádru Linuxu, včetně voleb a parametrů, typů událostí, ladění limitů jádra, ukázek automatizace v shellu a řešení častých problémů.","inLanguage":"cs","url":"https://yuanweize.github.io/cs/knowledge/linux-inotifywait/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/cs/knowledge/linux-inotifywait/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2026-12-12","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Úvod","item":"https://yuanweize.github.io/cs/"},{"@type":"ListItem","position":2,"name":"Znalostní knihovna","item":"https://yuanweize.github.io/cs/knowledge/"},{"@type":"ListItem","position":3,"name":"inotifywait","item":"https://yuanweize.github.io/cs/knowledge/linux-inotifywait/"}]}]</script><link rel="stylesheet" href="/_astro/Base.AIKX0HDa.css"></head><body><a class="skip" href="#main">Přejít k obsahu</a><header class="site-header shell"><a class="wordmark" href="/cs/" aria-label="HExLL úvodní stránka"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="Hlavní navigace"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a></nav><div class="header-tools"><a href="/cs/search/" class="search-link" aria-label="Hledat"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Hledat</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="Změnit jazyk"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>Čeština</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>Jazyk čtení</p><a href="/zh/knowledge/linux-inotifywait/" lang="zh"><span class="locale-option-main"><strong>简体中文</strong><small>Čínština</small></span></a><a href="/knowledge/linux-inotifywait/" lang="en"><span class="locale-option-main"><strong>English</strong><small>Angličtina</small></span></a><a href="/cs/knowledge/linux-inotifywait/" lang="cs" aria-current="true"><span class="locale-option-main"><strong>Čeština</strong><small>Čeština</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Změnit vzhled" title="Cycle light, dark and system"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="Appearance color scheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="Otevřít nabídku"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="Mobilní navigace"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a><hr><a href="/cs/series/">Série</a><a href="/cs/categories/">Kategorie</a><a href="/cs/archives/">Archiv</a><a href="/cs/guestbook/">Kniha návštěv</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="Drobečková navigace" class="breadcrumbs"><a href="/cs/">Úvod</a><span aria-hidden="true">/</span><a href="/cs/knowledge/">Znalostní knihovna</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:-13deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/cs/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Příkazy Linuxu</a></div><h1 data-pagefind-meta="title" lang="cs">inotifywait</h1><p class="description" lang="cs">Referenční příručka nástroje inotifywait: asynchronní sledování událostí souborového systému na základě mechanismu inotify v jádru Linuxu, včetně voleb a parametrů, typů událostí, ladění limitů jádra, ukázek automatizace v shellu a řešení častých problémů.</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 14 min čtení<div class="tags" style="margin-top:14px"><a class="tag" href="/cs/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/cs/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Příkazy Linuxu</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="translation-note">Překlad · <a href="/zh/knowledge/linux-inotifywait/">简体中文</a></p><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/cs/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Referenční příručka příkazů Linuxu</a></p><div data-reading-body lang="cs"><blockquote>
+<p>Zdroj: <a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/inotifywait.md">přispěvatelé projektu linux-command</a> · <a href="/licenses/linux-command.txt">Licence MIT</a>.</p>
+</blockquote>
+<p><code>inotifywait</code> je klíčový nástroj příkazového řádku ze sady <code>inotify-tools</code>, který využívá asynchronní mechanismus <code>inotify</code> pro sledování souborového systému zavedený v jádru Linuxu od verze <code>2.6.13</code>. Díky minimální režii dotazování zachycuje v reálném čase události na souborech a adresářích, jako jsou přístup, úprava, změna metadat, vytvoření, smazání či přesun. Oproti klasickému dotazování ve smyčce pomocí <code>sleep</code> nebo staršímu rozhraní <code>dnotify</code> dokáže <code>inotifywait</code> podle potřeby pozastavit běh procesu až do výskytu události, nebo průběžně vypisovat proud událostí. Široce se proto využívá pro lokální hot-reload, spouštění přírůstkové synchronizace, reakce na změny konfiguračních souborů i odlehčený audit souborů.</p>
+<p>Balíček <code>inotify-tools</code> obvykle poskytuje dva vzájemně se doplňující příkazy:</p>
+<ul>
+<li><strong><code>inotifywait</code></strong>: Zastaví se a čeká na výskyt zadané události a poté skončí, nebo v režimu sledování průběžně vypisuje události. Hodí se pro napojení na shellové skripty a roury při stavbě automatizace řízené událostmi.</li>
+<li><strong><code>inotifywatch</code></strong>: Po stanovenou dobu shromažďuje počty výskytů jednotlivých typů událostí <code>inotify</code> na sledovaných cestách a vypíše souhrnnou statistiku. Je vhodný pro hledání adresářů s častými zápisy nebo analýzu nejvytíženějších míst z pohledu I/O.</li>
+</ul>
+<hr>
+<h2 id="kontrola-prostředí-a-instalace">Kontrola prostředí a instalace</h2>
+<p>Před použitím nástroje <code>inotifywait</code> je třeba ověřit, že aktuální běhové prostředí má povolenou podporu <code>inotify</code> na úrovni jádra. Mechanismus <code>inotify</code> vyžaduje jádro Linuxu verze alespoň <code>2.6.13</code>. Verzi jádra zkontrolujte příkazem <code>uname -r</code> a v adresáři <code>/proc/sys/fs/inotify</code> ověřte přítomnost tří souborů s parametry jádra:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">uname</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /proc/sys/fs/inotify</span></span></code></pre>
+<p>Systém s korektní podporou <code>inotify</code> vrátí následující výstup (pokud adresář neexistuje, jádro nebylo přeloženo s podporou <code>CONFIG_INOTIFY_USER</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>total 0</span></span>
+<span class="line"><span>-rw-r--r-- 1 root root 0 Jan  4 15:41 max_queued_events</span></span>
+<span class="line"><span>-rw-r--r-- 1 root root 0 Jan  4 15:41 max_user_instances</span></span>
+<span class="line"><span>-rw-r--r-- 1 root root 0 Jan  4 15:41 max_user_watches</span></span></code></pre>
+<h3 id="instalace-pomocí-správce-balíčků">Instalace pomocí správce balíčků</h3>
+<p>Většina moderních distribucí Linuxu poskytuje balíček <code>inotify-tools</code> přímo ve svých oficiálních repozitářích:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Debian / Ubuntu</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> update</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># RHEL / CentOS / Rocky / Fedora (vyžaduje povolený repozitář EPEL nebo použití dnf)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> dnf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Alpine Linux</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apk</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Arch Linux</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pacman</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools</span></span></code></pre>
+<h3 id="překlad-a-instalace-ze-zdrojových-kódů">Překlad a instalace ze zdrojových kódů</h3>
+<p>Na starších distribucích (například na raných verzích CentOS 5.x) nebo v prostředích vyžadujících specifické volby překladu lze <code>inotify-tools</code> sestavit ze zdrojových kódů (původní projekt je archivován na <code>https://github.com/rvoicilas/inotify-tools</code>, navazující komunitní větev udržuje repozitář <code>inotify-tools/inotify-tools</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Ukázka sestavení ze staršího zdrojového balíčku (na příkladu CentOS 5.8 x86_64)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">wget</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> http://github.com/downloads/rvoicilas/inotify-tools/inotify-tools-3.14.tar.gz</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">tar</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> zxvf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools-3.14.tar.gz</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools-3.14</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">./configure</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">make</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> make</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span></span></code></pre>
+<p>Pokud se po výchozí instalaci do prefixu <code>/usr/local</code> při spuštění objeví hlášení o chybějící dynamické sdílené knihovně:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>inotifywait: error while loading shared libraries: libinotifytools.so.0: cannot open shared object file: No such file or directory</span></span></code></pre>
+<p>Problém lze vyřešit úpravou vyhledávacích cest dynamických knihoven (přidáním <code>/usr/local/lib</code> do souboru v <code>/etc/ld.so.conf.d/</code> a spuštěním <code>ldconfig</code>), případně vytvořením symbolického odkazu:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 32bitový systém</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ln</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/local/lib/libinotifytools.so.0</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/lib/libinotifytools.so.0</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 64bitový systém</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ln</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/local/lib/libinotifytools.so.0</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/lib64/libinotifytools.so.0</span></span></code></pre>
+<hr>
+<h2 id="základní-syntaxe-a-návratové-kódy">Základní syntaxe a návratové kódy</h2>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">inotifywait</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [volby] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">soubor_nebo_adresář</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">...</span></span></code></pre>
+<p>Ve výchozím jednorázovém režimu se <code>inotifywait</code> ihned ukončí, jakmile na sledovaném cíli dojde k jedné odpovídající události. S volbou <code>-m</code> (<code>--monitor</code>) zůstane spuštěn a bude po řádcích vypisovat všechny zachycené události, dokud neobdrží signál <code>SIGINT</code> nebo <code>SIGTERM</code>.</p>
+<p>Návratové kódy po provedení příkazu mají následující význam:</p>
+<table>
+<thead>
+<tr>
+<th>Návratový kód</th>
+<th>Význam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Úspěšně zachycena událost odpovídající podmínkám <code>-e</code> (nebo sledování skončilo například smazáním sledovaného souboru)</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Chyba parametrů, neexistující cílová cesta, nedostatečná oprávnění nebo selhání inicializace sledování kvůli systémovým limitům</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Byla zadána volba <code>-t</code> / <code>--timeout</code> a v zadaném časovém limitu nedošlo k žádné odpovídající události</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="přehled-hlavních-voleb-a-parametrů">Přehled hlavních voleb a parametrů</h2>
+<table>
+<thead>
+<tr>
+<th>Krátká / dlouhá volba</th>
+<th>Argument</th>
+<th>Popis použití</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-m</code> / <code>--monitor</code></td>
+<td>žádný</td>
+<td>Režim trvalého sledování; bez této volby se nástroj ukončí po zachycení první odpovídající události</td>
+</tr>
+<tr>
+<td><code>-d</code> / <code>--daemon</code></td>
+<td>žádný</td>
+<td>Běží na pozadí v režimu démona; implicitně zapíná <code>-m</code> a vyžaduje současné zadání výstupního souboru pomocí <code>-o</code></td>
+</tr>
+<tr>
+<td><code>-r</code> / <code>--recursive</code></td>
+<td>žádný</td>
+<td>Rekurzivní sledování adresáře a všech jeho podadresářů; nově vytvořené podadresáře se do sledování zařazují automaticky</td>
+</tr>
+<tr>
+<td><code>-q</code> / <code>--quiet</code></td>
+<td>žádný</td>
+<td>Omezí nadbytečné hlášky (skryje inicializační informace jako <code>Setting up watches.</code>); dvojité <code>-qq</code> úplně potlačí veškerý výstup a výsledek předá pouze návratovým kódem</td>
+</tr>
+<tr>
+<td><code>-e</code> / <code>--event</code></td>
+<td><code>&#x3C;seznam_událostí></code></td>
+<td>Určuje názvy událostí, které se mají sledovat, oddělené čárkou; bez zadání se sledují všechny události</td>
+</tr>
+<tr>
+<td><code>-t</code> / <code>--timeout</code></td>
+<td><code>&#x3C;sekundy></code></td>
+<td>Nastaví časový limit čekání v sekundách (<code>0</code> znamená bez limitu); při vypršení bez zachycené události vrátí návratový kód <code>2</code></td>
+</tr>
+<tr>
+<td><code>-o</code> / <code>--outfile</code></td>
+<td><code>&#x3C;cesta_k_souboru></code></td>
+<td>Zapíše protokol událostí do zadaného souboru místo na standardní výstup; běžně se kombinuje s <code>-d</code></td>
+</tr>
+<tr>
+<td><code>-s</code> / <code>--syslog</code></td>
+<td>žádný</td>
+<td>Odesílá chyby nebo informace o událostech současně do systémového logu (syslog)</td>
+</tr>
+<tr>
+<td><code>-c</code> / <code>--csv</code></td>
+<td>žádný</td>
+<td>Vypisuje záznamy událostí ve formátu CSV pro snadné strojové zpracování</td>
+</tr>
+<tr>
+<td><code>--timefmt</code></td>
+<td><code>&#x3C;formátovací_řetězec></code></td>
+<td>Definuje formát času pomocí syntaxe <code>strftime</code>, například <code>'%F %T'</code> nebo <code>'%d/%m/%y/%H:%M'</code>, pro použití zástupným symbolem <code>%T</code> ve <code>--format</code></td>
+</tr>
+<tr>
+<td><code>--format</code></td>
+<td><code>&#x3C;formátovací_řetězec></code></td>
+<td>Vlastní šablona výstupu událostí nahrazující výchozí formát „cesta událost název_souboru“</td>
+</tr>
+<tr>
+<td><code>--fromfile</code></td>
+<td><code>&#x3C;soubor></code></td>
+<td>Načte seznam sledovaných souborů nebo adresářů po řádcích ze zadaného souboru; při zadání <code>-</code> čte ze standardního vstupu</td>
+</tr>
+<tr>
+<td><code>--exclude</code></td>
+<td><code>&#x3C;regulární_výraz></code></td>
+<td>Ignoruje soubory a adresáře odpovídající rozšířenému regulárnímu výrazu POSIX (rozlišuje velikost písmen)</td>
+</tr>
+<tr>
+<td><code>--excludei</code></td>
+<td><code>&#x3C;regulární_výraz></code></td>
+<td>Stejné jako <code>--exclude</code>, ale při porovnávání nerozlišuje velikost písmen</td>
+</tr>
+<tr>
+<td><code>--include</code></td>
+<td><code>&#x3C;regulární_výraz></code></td>
+<td>Zahrne pouze soubory a adresáře odpovídající zadanému rozšířenému regulárnímu výrazu POSIX (rozlišuje velikost písmen)</td>
+</tr>
+<tr>
+<td><code>--includei</code></td>
+<td><code>&#x3C;regulární_výraz></code></td>
+<td>Stejné jako <code>--include</code>, ale při porovnávání nerozlišuje velikost písmen</td>
+</tr>
+<tr>
+<td><code>-P</code> / <code>--no-dereference</code></td>
+<td>žádný</td>
+<td>Nenásleduje symbolické odkazy (sleduje pouze samotný symbolický odkaz, nikoli jeho cíl)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="běžné-zástupné-symboly-pro---format">Běžné zástupné symboly pro <code>--format</code></h3>
+<table>
+<thead>
+<tr>
+<th>Zástupný symbol</th>
+<th>Význam a ukázka výstupu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%w</code></td>
+<td>Cesta k adresáři, ve kterém se nachází soubor vyvolávající událost (ukončená znakem <code>/</code>), nebo přímo cesta ke sledovanému souboru</td>
+</tr>
+<tr>
+<td><code>%f</code></td>
+<td>Název souboru, na kterém událost nastala (neprázdný jen při sledování adresáře; při přímém sledování jednotlivého souboru je prázdný)</td>
+</tr>
+<tr>
+<td><code>%e</code></td>
+<td>Název vyvolané události; více příznaků je odděleno čárkou (např. <code>CREATE,ISDIR</code>)</td>
+</tr>
+<tr>
+<td><code>%Xe</code></td>
+<td>Stejné jako <code>%e</code>, ale místo čárky použije jako oddělovač zadaný znak <code>X</code> (například <code>% e</code> odděluje mezerou)</td>
+</tr>
+<tr>
+<td><code>%T</code></td>
+<td>Časové razítko vzniku události vygenerované podle formátu zadaného v <code>--timefmt</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="typy-sledovatelných-událostí">Typy sledovatelných událostí</h2>
+<p><code>inotifywait</code> podporuje následující události jádra (zadávané přes <code>-e</code>). Upozornění: <code>close</code> a <code>move</code> jsou souhrnné aliasy a každý z nich odpovídá dvojici jemnějších dílčích událostí:</p>
+<table>
+<thead>
+<tr>
+<th>Název události</th>
+<th>Popis</th>
+<th>Typická situace vyvolání</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>access</code></td>
+<td><strong>Přístup</strong>: soubor byl čten</td>
+<td><code>cat</code>, <code>head</code>, systémové volání <code>read()</code></td>
+</tr>
+<tr>
+<td><code>modify</code></td>
+<td><strong>Úprava</strong>: změnil se obsah souboru</td>
+<td>Připisování nebo přepisování dat v souboru (při zápisu velkých souborů se vyvolá opakovaně)</td>
+</tr>
+<tr>
+<td><code>attrib</code></td>
+<td><strong>Atributy</strong>: změnila se metadata souboru</td>
+<td><code>chmod</code>, <code>chown</code>, <code>touch</code> (aktualizace časových razítek), změna počtu pevných odkazů</td>
+</tr>
+<tr>
+<td><code>open</code></td>
+<td><strong>Otevření</strong>: soubor nebo adresář byl otevřen</td>
+<td>Proces zavolal <code>open()</code> (bez ohledu na režim jen pro čtení či čtení a zápis)</td>
+</tr>
+<tr>
+<td><code>close_write</code></td>
+<td><strong>Uzavření po zápisu</strong>: soubor otevřený pro zápis byl uzavřen</td>
+<td>Zápis do souboru byl dokončen a deskriptor uzavřen; vhodné jako spouštěč následného zpracování</td>
+</tr>
+<tr>
+<td><code>close_nowrite</code></td>
+<td><strong>Uzavření bez zápisu</strong>: soubor otevřený jen pro čtení byl uzavřen</td>
+<td>Čtení skončilo a deskriptor souboru byl uzavřen</td>
+</tr>
+<tr>
+<td><code>close</code></td>
+<td><strong>Uzavření</strong>: soubor byl uzavřen</td>
+<td>Ekvivalent <code>close_write,close_nowrite</code></td>
+</tr>
+<tr>
+<td><code>moved_to</code></td>
+<td><strong>Přesun dovnitř</strong>: soubor nebo adresář byl přesunut do sledovaného adresáře</td>
+<td><code>mv /tmp/a /watch/a</code></td>
+</tr>
+<tr>
+<td><code>moved_from</code></td>
+<td><strong>Přesun ven</strong>: soubor nebo adresář byl přesunut ze sledovaného adresáře</td>
+<td><code>mv /watch/a /tmp/a</code></td>
+</tr>
+<tr>
+<td><code>move</code></td>
+<td><strong>Přesun</strong>: došlo k přesunu dovnitř nebo ven</td>
+<td>Ekvivalent <code>moved_to,moved_from</code></td>
+</tr>
+<tr>
+<td><code>move_self</code></td>
+<td><strong>Přesun sebe sama</strong>: byl přesunut samotný sledovaný soubor nebo adresář</td>
+<td>Přímé spuštění <code>mv</code> na sledovanou cestu</td>
+</tr>
+<tr>
+<td><code>create</code></td>
+<td><strong>Vytvoření</strong>: ve sledovaném adresáři vznikl nový soubor nebo podadresář</td>
+<td><code>touch</code>, <code>mkdir</code>, vytvoření symbolického odkazu</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><strong>Smazání</strong>: ze sledovaného adresáře byl smazán soubor nebo podadresář</td>
+<td><code>rm</code>, <code>unlink</code>, <code>rmdir</code></td>
+</tr>
+<tr>
+<td><code>delete_self</code></td>
+<td><strong>Smazání sebe sama</strong>: byl smazán samotný sledovaný soubor nebo adresář</td>
+<td>Po odstranění cíle přestává příslušný deskriptor sledování platit</td>
+</tr>
+<tr>
+<td><code>unmount</code></td>
+<td><strong>Odpojení</strong>: souborový systém obsahující sledovaný cíl byl odpojen</td>
+<td>Po odpojení přípojného bodu jádro automaticky zruší související sledování a doručí tuto událost</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Poznámka: Pokud událost působí na samotný adresář (například při vytvoření nebo smazání podadresáře uvnitř sledovaného adresáře), připojí se k výstupu události také příznak <code>ISDIR</code> (např. <code>CREATE,ISDIR</code>).</p>
+</blockquote>
+<hr>
+<h2 id="parametry-jádra-a-omezení-zdrojů">Parametry jádra a omezení zdrojů</h2>
+<p>Mechanismus <code>inotify</code> alokuje v prostoru jádra paměť pro každý sledovaný uzel i pro události čekající ve frontě (na 64bitových systémech spotřebuje jeden záznam sledování zhruba <code>1 KB</code> neswapovatelné paměti jádra). Linux řídí limity zdrojů pomocí tří parametrů v adresáři <code>/proc/sys/fs/inotify/</code>:</p>
+<ul>
+<li><code>/proc/sys/fs/inotify/max_queued_events</code>: Maximální počet událostí ve frontě pro jednu instanci <code>inotify</code> při volání <code>inotify_init</code> (obvyklá výchozí hodnota <code>16384</code>). Pokud události vznikají rychleji, než jsou zpracovávány, a tento limit je překročen, další události se zahodí a na konec fronty se vloží událost <code>IN_Q_OVERFLOW</code>.</li>
+<li><code>/proc/sys/fs/inotify/max_user_instances</code>: Maximální celkový počet instancí <code>inotify</code>, které může vytvořit jedno reálné uživatelské ID (real UID; běžná výchozí hodnota <code>128</code>). Na tento limit lze snadno narazit v desktopových prostředích, kontejnerech nebo při používání většího počtu doplňků v editoru.</li>
+<li><code>/proc/sys/fs/inotify/max_user_watches</code>: Maximální souhrnný počet adresářů a souborů, které může sledovat jeden uživatel napříč všemi svými instancemi <code>inotify</code> (ve starších distribucích bývala výchozí hodnota často <code>8192</code>; při sledování rozsáhlých repozitářů nebo stromů s miliony souborů je nutné ji navýšit).</li>
+</ul>
+<p>Na 32bitových i 64bitových systémech lze hodnotu <code>max_user_watches</code> dočasně navýšit takto:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 104857600</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /proc/sys/fs/inotify/max_user_watches</span></span></code></pre>
+<p>Na starších systémech se tento příkaz často zapisoval do <code>/etc/rc.local</code>, aby se projevil po startu systému:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'echo 104857600 > /proc/sys/fs/inotify/max_user_watches'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> >></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /etc/rc.local</span></span></code></pre>
+<p>Na moderních distribucích využívajících <code>systemd</code> je vhodnější trvalá úprava pomocí konfiguračního souboru <code>sysctl</code>, přičemž je dobré zohlednit paměťové nároky podle skutečného rozsahu adresářů (například <code>524288</code> nebo <code>1048576</code> bez problémů postačí pro drtivou většinu velkých pracovních prostorů):</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="ini"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># /etc/sysctl.d/99-inotify.conf</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fs.inotify.max_user_watches</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> = 524288</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fs.inotify.max_user_instances</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> = 1024</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fs.inotify.max_queued_events</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> = 32768</span></span></code></pre>
+<p>Okamžité uplatnění nastavení zajistíte příkazem <code>sudo sysctl --system</code>.</p>
+<hr>
+<h2 id="praktické-scénáře-a-reprodukovatelné-příklady">Praktické scénáře a reprodukovatelné příklady</h2>
+<h3 id="1-základní-skript-pro-sledování-adresáře-a-pozorování-událostí-editoru">1. Základní skript pro sledování adresáře a pozorování událostí editoru</h3>
+<p>Níže je uveden klasický skript pro sledování adresáře <code>watchdir.sh</code>, který průběžně zaznamenává změny souborů v zadaném formátu času:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># filename: watchdir.sh</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">path</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">$1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">/usr/local/bin/inotifywait</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -mrq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --timefmt</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%d/%m/%y/%H:%M'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --format</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%T %w %f'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> modify,delete,create,attrib</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$path</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span></code></pre>
+<p>Po spuštění <code>./watchdir.sh /data/wsdata/tools/</code>, úpravě souboru <code>j.jsp</code> v editoru <code>vim</code>, jeho uložení a ukončení se obvykle objeví souvislý proud událostí podobný následujícímu výpisu:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swx</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swx</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ 4913</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ 4913</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ 4913</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ j.jsp</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ j.jsp</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ j.jsp</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ j.jsp~</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ .j.jsp.swp</span></span></code></pre>
+<p>Tento výstup názorně ukazuje chování editoru při atomickém ukládání: <code>.j.jsp.swp</code> a <code>.j.jsp.swx</code> jsou odkládací (swap) soubory editoru <code>vim</code>, číselný soubor <code>4913</code> slouží editoru <code>vim</code> jako dočasný testovací soubor pro ověření oprávnění k zápisu do adresáře a chování vlastnictví souborů, a <code>j.jsp~</code> je záložní soubor. Pokud synchronizační úlohu spouštíte bez filtrování, vyvolají tyto dočasné soubory velké množství zbytečných operací.</p>
+<h3 id="2-vyloučení-dočasných-souborů-a-bezpečné-spouštění-přírůstkové-synchronizace-rsync">2. Vyloučení dočasných souborů a bezpečné spouštění přírůstkové synchronizace <code>rsync</code></h3>
+<p>V produkčních synchronizačních skriptech nebo při automatizovaném testování se obvykle provádějí tři vylepšení:</p>
+<ol>
+<li>Nahradit událost <code>modify</code> sadou <code>close_write,moved_to,create,delete</code>, aby se synchronizace nespustila dříve, než je zápis do souboru dokončen;</li>
+<li>Pomocí <code>--exclude</code> odfiltrovat adresář <code>.git</code>, soubory <code>.swp</code>, záložní soubory končící na <code>~</code> a testovací soubor <code>4913</code>;</li>
+<li>Použít substituci procesu <code>&#x3C; &#x3C;(...)</code> v kombinaci s <code>while IFS= read -r</code>, čímž se vyhnete izolaci rozsahu platnosti proměnných v podshellu u klasické roury i problémům s oříznutím názvů souborů obsahujících mezery.</li>
+</ol>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">set</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -euo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pipefail</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">SRC_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/srv/www/staging/"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">DST_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/srv/www/live/"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> IFS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">$'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\t</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> read</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> event</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> path</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    printf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '[%s] %s -> Spouštění přírůstkové synchronizace\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$event</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$path</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    rsync</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -az</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --delete</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --exclude=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'.git/'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --exclude=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'*.swp'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$SRC_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$DST_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">done</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> &#x3C;(</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    inotifywait</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -mrq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        --exclude</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '(^|/)\.git(/|$)|\.sw[px]$|~$|(^|/)4913$' </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        --format</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%e'$'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\t</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">''%w%f' </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> close_write,moved_to,create,delete </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$SRC_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">)</span></span></code></pre>
+<h3 id="3-jednorázové-blokující-čekání-na-připravenost-souboru-v-nasazovacích-nebo-ci-skriptech">3. Jednorázové blokující čekání na připravenost souboru v nasazovacích nebo CI skriptech</h3>
+<p>Vynecháním přepínače <code>-m</code> a použitím kombinace <code>-t</code> a <code>-qq</code> lze nástroj <code>inotifywait</code> využít jako synchronizační primitivum bez aktivního dotazování (pollingu), které vyčká na zapsání signálního souboru nebo výstupního artefaktu na disk:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">READY_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/var/run/myapp"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$READY_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Čekání na inicializační značkovací soubor aplikace..."</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> inotifywait</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -qq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -t</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 30</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> create,moved_to</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --include</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '/ready\.lock$'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$READY_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">then</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Značka připravenosti byla vytvořena, pokračuje se v dalším postupu."</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">else</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    rc</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">$?</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [ </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$rc</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -eq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ]; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">then</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Chyba: Vypršel 30sekundový časový limit, služba není připravena."</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> >&#x26;2</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    else</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Chyba: Nástroj inotifywait skončil neočekávaně (návratový kód </span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$rc</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">)."</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> >&#x26;2</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    fi</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    exit</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$rc</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fi</span></span></code></pre>
+<h3 id="4-záznam-změn-konfigurace-v-režimu-démona-na-pozadí">4. Záznam změn konfigurace v režimu démona na pozadí</h3>
+<p>Pokud potřebujete dlouhodobě zaznamenávat změny v adresáři <code>/etc/nginx</code>, můžete zapnout režim démona na pozadí pomocí <code>-d</code> a nastavit vlastní formát času i událostí:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotifywait</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /var/log/nginx-watch.log</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    --timefmt</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%F %T'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    --format</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%T [%e] %w%f'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> create,delete,close_write,move,attrib</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    /etc/nginx</span></span></code></pre>
+<hr>
+<h2 id="časté-chyby-a-řešení-problémů">Časté chyby a řešení problémů</h2>
+<ol>
+<li>
+<p><strong>Chyba <code>No space left on device</code>, přestože je na disku dostatek místa</strong><br>
+Jde o nejtypičtější zavádějící hlášení mechanismu <code>inotify</code> (na nižší úrovni vrací systémové volání chybu <code>ENOSPC</code>). Skutečnou příčinou není zaplněný disk, ale vyčerpání kvóty <code>/proc/sys/fs/inotify/max_user_watches</code> aktuálním uživatelem. Problém vyřešíte odhadem počtu adresářů pomocí <code>find &#x3C;adresář> -type d | wc -l</code> a navýšením parametru <code>max_user_watches</code>. Pokud se objeví chyba <code>Too many open files</code> (<code>EMFILE</code>), znamená to nedostatečnou hodnotu limitu <code>max_user_instances</code>.</p>
+</li>
+<li>
+<p><strong>Sledování události <code>modify</code> vede ke čtení neúplných souborů navazujícími procesy</strong><br>
+Při přenosu velkých souborů nebo zápisu výstupů kompilace jádro generuje velké množství po sobě jdoucích událostí <code>modify</code>. Pokud navazující program začne soubor číst ihned po příchodu první události <code>modify</code>, s vysokou pravděpodobností načte neúplná data. Přednostně proto sledujte události <code>close_write</code> (uzavření deskriptoru po dokončení lokálního zápisu) a <code>moved_to</code> (vzorec „zápis do dočasného souboru a následné atomické přejmenování“, který používá např. <code>rsync</code> či textové editory).</p>
+</li>
+<li>
+<p><strong>Ztráta sledování při přímém monitorování jediného konfiguračního souboru</strong><br>
+Nástroje jako <code>vim</code> nebo <code>sed -i</code> používají strategii atomického zápisu „zápis do dočasného souboru a přepsání původní cesty pomocí <code>rename</code>“, čímž dojde k nahrazení původního i-uzlu (inode) souboru. Pokud <code>inotifywait</code> sleduje přímo konkrétní cestu k souboru (např. <code>/etc/app/config.yaml</code>), po prvním uložení se vyvolá událost <code>delete_self</code> nebo <code>move_self</code>, sledování zůstane navázáno na starý, již nahrazený i-uzel a další změny se již nezachytí. Správným postupem je <strong>sledovat nadřazený adresář</strong> a název souboru filtrovat pomocí <code>--include</code>.</p>
+</li>
+<li>
+<p><strong>Nekonečná smyčka sledování způsobená cestou k výstupnímu logu</strong><br>
+Při použití přepínačů <code>-r -o</code> nebo přesměrování výstupu do souboru nikdy neumisťujte soubor s logem dovnitř sledovaného adresáře. V opačném případě každý zápis události do logu okamžitě vyvolá další událost <code>modify</code>, což během chvíle zaplní disk a vyčerpá CPU.</p>
+</li>
+<li>
+<p><strong>Omezení síťových a virtuálních souborových systémů</strong><br>
+Mechanismus <code>inotify</code> závisí na hácích systémových volání lokální vrstvy Linux VFS. U síťových souborových systémů, jako jsou NFS nebo SMB/CIFS, se změny provedené na straně serveru či jinými klienty <strong>nepřenášejí</strong> jako oznámení na lokální přípojný bod; spolehlivé oznamování událostí nepodporují ani některé souborové systémy FUSE a pseudosouborové systémy <code>/proc</code> či <code>/sys</code>.</p>
+</li>
+<li>
+<p><strong>Krátké okno souběhu (race condition) při rekurzivním vytváření nových adresářů</strong><br>
+Se zapnutým přepínačem <code>-r</code> přijme <code>inotifywait</code> při vytvoření podadresáře ve sledované cestě událost <code>CREATE,ISDIR</code> a automaticky pro nový podadresář zaregistruje sledování. Pokud se však do podadresáře zapíší soubory během několika milisekund po jeho vytvoření, může dojít k situaci, kdy registrace sledování ještě není dokončena a prvních několik událostí unikne. Ve vysoce souběžných scénářích je vhodné po zachycení události nového adresáře provést jeho dodatečné jednorázové prohledání.</p>
+</li>
+</ol>
+<hr>
+<h2 id="oprávnění-zabezpečení-a-rozdíly-mezi-platformami">Oprávnění, zabezpečení a rozdíly mezi platformami</h2>
+<h3 id="oprávnění-a-hranice-auditu">Oprávnění a hranice auditu</h3>
+<ul>
+<li><strong>Přístupová oprávnění k adresářům</strong>: Pro úspěšné navázání sledování musí mít uživatel spouštějící příkaz oprávnění ke čtení a procházení (<code>r-x</code>) u sledovaného adresáře i všech jeho podadresářů při rekurzivním sledování; pro zachycení změn položek u konkrétních souborů postačuje oprávnění ke čtení nadřazeného adresáře.</li>
+<li><strong>Nemožnost dohledat identitu původce změny</strong>: Struktura události <code>inotify</code> obsahuje pouze deskriptor sledování, masku události, hodnotu cookie a název souboru — <strong>nenese PID procesu ani UID uživatele</strong>, který změnu vyvolal. Pokud bezpečnostní audit vyžaduje přesné určení toho, kdo soubor upravil, použijte subsystém Linux Audit (<code>auditctl</code> / <code>auditd</code>) nebo rozhraní <code>fanotify</code> s globálními oprávněními.</li>
+</ul>
+<h3 id="rozdíly-mezi-linuxem-bsd-macos-a-busyboxem">Rozdíly mezi Linuxem, BSD, macOS a BusyBoxem</h3>
+<p>Nástroj <code>inotifywait</code> je pevně svázán s funkcemi linuxového jádra, takže <strong>jej nelze přímo spustit na systémech macOS, FreeBSD ani OpenBSD</strong>, a odlišně se chová také v minimalistických kontejnerech či vestavěných prostředích s BusyBoxem:</p>
+<table>
+<thead>
+<tr>
+<th>Platforma / prostředí</th>
+<th>Podkladový mechanismus</th>
+<th>Běžná náhrada nebo ekvivalentní příkaz</th>
+<th>Poznámka</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux (běžné distribuce)</td>
+<td><code>inotify</code> / <code>fanotify</code></td>
+<td><code>inotifywait</code>, <code>entr</code>, <code>fswatch</code>, <code>systemd.path</code></td>
+<td><code>inotifywait</code> nativně podporuje všechny jemné události; pro audit celého souborového systému lze zvážit <code>fanotify</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>FSEvents</code> / <code>kqueue</code></td>
+<td><code>fswatch</code>, <code>entr</code></td>
+<td><code>FSEvents</code> je nativně zaměřeno na události v adresářových stromech; <code>fswatch</code> nabízí jednotné multiplatformní rozhraní</td>
+</tr>
+<tr>
+<td>FreeBSD / OpenBSD</td>
+<td><code>kqueue</code> (<code>EVFILT_VNODE</code>)</td>
+<td><code>fswatch</code>, <code>entr</code></td>
+<td><code>kqueue</code> vyžaduje registraci sledování pro každý otevřený deskriptor souboru, což u rozsáhlých adresářových stromů výrazněji zatěžuje prostředky</td>
+</tr>
+<tr>
+<td>BusyBox (vestavěné systémy / minimalistický Alpine)</td>
+<td><code>inotify</code></td>
+<td><code>inotifyd</code></td>
+<td>Standardní BusyBox neobsahuje <code>inotifywait</code>, ale obvykle integruje minimalistického démona <code>inotifyd PROG FILE1[:MASK]...</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="související-příkazy">Související příkazy</h2>
+<ul>
+<li><code>inotifywatch</code>: Shromažďuje statistiky četnosti jednotlivých událostí <code>inotify</code> v zadaném časovém okně.</li>
+<li><code>fswatch</code>: Multiplatformní nástroj pro sledování změn souborů podporující linuxové <code>inotify</code>, <code>FSEvents</code> na macOS a <code>kqueue</code> na systémech BSD.</li>
+<li><code>entr</code>: Odlehčený nástroj pro automatické spouštění libovolného příkazu při změně souborů, kompatibilní s Linuxem i systémy BSD/macOS.</li>
+<li><code>auditctl</code>: Slouží ke konfiguraci auditních pravidel linuxového jádra pro sledování toho, který konkrétní proces a uživatel přistupoval k citlivým souborům.</li>
+<li><code>sysctl</code>: Zobrazuje a upravuje běhové parametry jádra, například <code>/proc/sys/fs/inotify/*</code>.</li>
+<li><code>tail</code>: S přepínačem <code>-F</code> umožňuje nepřetržitě sledovat dopisování do logu podle názvu souboru včetně jeho rotace.</li>
+</ul></div><button type="button" class="tag" data-share>Sdílet článek</button> <span data-share-status role="status"></span><div class="article-end"><p>Zdroje</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/inotifywait.md">github.com / zdroj 1</a></li></ul><p>Autorství: linux-command contributors · MIT</p><nav aria-label="Navigace mezi články" class="related"><a rel="prev" href="/cs/knowledge/linux-init/">Předchozí: init</a><a rel="next" href="/cs/read/legacy-7d15f1009affe13c/">Další: insmod</a></nav><h3>Související články</h3><ul><li><a href="/cs/knowledge/linux-builtin/">builtin: přímé volání vestavěných příkazů Bash</a></li><li><a href="/cs/knowledge/linux-lvremove/">lvremove — bezpečné odstranění logických svazků LVM</a></li><li><a href="/cs/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>Zpětná vazba a diskuse</h2><p>Dotazy, opravy a návrhy můžete poslat přes GitHub.</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2Fdiscussion%2Flegacy-3be523661256762a%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fcs%2Fknowledge%2Flinux-inotifywait%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Napsat na GitHubu<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">Procházet zpětnou vazbu</a></section></article><aside class="toc" aria-label="Na této stránce"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>Na této stránce</span><small class="toc-count">18</small></summary><ol><li class="toc-depth-2"><a href="#kontrola-prostředí-a-instalace">Kontrola prostředí a instalace</a></li><li class="toc-depth-3"><a href="#instalace-pomocí-správce-balíčků">Instalace pomocí správce balíčků</a></li><li class="toc-depth-3"><a href="#překlad-a-instalace-ze-zdrojových-kódů">Překlad a instalace ze zdrojových kódů</a></li><li class="toc-depth-2"><a href="#základní-syntaxe-a-návratové-kódy">Základní syntaxe a návratové kódy</a></li><li class="toc-depth-2"><a href="#přehled-hlavních-voleb-a-parametrů">Přehled hlavních voleb a parametrů</a></li><li class="toc-depth-3"><a href="#běžné-zástupné-symboly-pro---format">Běžné zástupné symboly pro --format</a></li><li class="toc-depth-2"><a href="#typy-sledovatelných-událostí">Typy sledovatelných událostí</a></li><li class="toc-depth-2"><a href="#parametry-jádra-a-omezení-zdrojů">Parametry jádra a omezení zdrojů</a></li><li class="toc-depth-2"><a href="#praktické-scénáře-a-reprodukovatelné-příklady">Praktické scénáře a reprodukovatelné příklady</a></li><li class="toc-depth-3"><a href="#1-základní-skript-pro-sledování-adresáře-a-pozorování-událostí-editoru">1. Základní skript pro sledování adresáře a pozorování událostí editoru</a></li><li class="toc-depth-3"><a href="#2-vyloučení-dočasných-souborů-a-bezpečné-spouštění-přírůstkové-synchronizace-rsync">2. Vyloučení dočasných souborů a bezpečné spouštění přírůstkové synchronizace rsync</a></li><li class="toc-depth-3"><a href="#3-jednorázové-blokující-čekání-na-připravenost-souboru-v-nasazovacích-nebo-ci-skriptech">3. Jednorázové blokující čekání na připravenost souboru v nasazovacích nebo CI skriptech</a></li><li class="toc-depth-3"><a href="#4-záznam-změn-konfigurace-v-režimu-démona-na-pozadí">4. Záznam změn konfigurace v režimu démona na pozadí</a></li><li class="toc-depth-2"><a href="#časté-chyby-a-řešení-problémů">Časté chyby a řešení problémů</a></li><li class="toc-depth-2"><a href="#oprávnění-zabezpečení-a-rozdíly-mezi-platformami">Oprávnění, zabezpečení a rozdíly mezi platformami</a></li><li class="toc-depth-3"><a href="#oprávnění-a-hranice-auditu">Oprávnění a hranice auditu</a></li><li class="toc-depth-3"><a href="#rozdíly-mezi-linuxem-bsd-macos-a-busyboxem">Rozdíly mezi Linuxem, BSD, macOS a BusyBoxem</a></li><li class="toc-depth-2"><a href="#související-příkazy">Související příkazy</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/cs/">Weize Yuan</a><p>Technologie, otevřený software a neustálé učení.</p></div><div class="footer-links"><a href="/cs/projects/">Projekty</a><a href="/cs/open-source/">Otevřený software</a><a href="/cs/lab/">Laboratoř</a><a href="/cs/about/">O webu</a><a href="/cs/experience/">Zkušenosti</a><a href="/cs/education/">Vzdělání</a><a href="/cs/publications/">Publikace</a><a href="/cs/certifications/">Certifikace</a><a href="/cs/notes/">Poznámky</a><a href="/cs/contact/">Kontakt</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>Celková zobrazení <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Návštěvníci (odhad) <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>Zobrazení článku <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="Zobrazit návštěvnost" data-disable="Vypnout analytiku" data-unavailable="Statistiky dočasně nedostupné"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>Zobrazit návštěvnost</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/cs/categories/">Kategorie</a><a href="/cs/tags/">Štítky</a><a href="/cs/archives/">Archiv</a><a href="/cs/stats/">Statistiky</a><a href="/cs/guestbook/">Kniha návštěv</a><a href="/cs/privacy/">Soukromí</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="cs" data-placeholder="Hledat články, projekty, příkazy Linuxu nebo pojmy…" data-empty="Zadejte klíčové slovo pro vyhledávání v článcích, projektech a referencích." data-zero="Nenalezeny žádné výsledky. Zkuste změnit jazyk nebo použít kratší dotaz." data-unavailable="Vyhledávací index není dostupný." data-searching="Hledání…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">Hledat</h2></div><form method="dialog"><button class="tag qs-close" aria-label="Zavřít vyhledávání">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Hledat články, projekty, příkazy Linuxu nebo pojmy…" aria-label="Hledat" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="Jazykový rozsah vyhledávání"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">Vše</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="false" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="false" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="true" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">Zadejte klíčové slovo pro vyhledávání v článcích, projektech a referencích.</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> Pohyb</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> Otevřít</span></span><a href="/cs/search/">Celá stránka vyhledávání →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="Prohlížeč obrázků"><button autofocus id="close-image">Zavřít obrázek</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>

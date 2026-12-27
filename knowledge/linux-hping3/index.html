@@ -1,0 +1,510 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      try {
+        const v = localStorage.getItem("color-scheme");
+        if (v === "light" || v === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = v;
+      } catch {}
+    </script><title>hping3 — Weize Yuan</title><meta name="description" content="hping3 CLI packet crafting and network auditing reference covering verified option errata, firewall probing, port and idle scanning, path fragmentation testing, signed file transfers, and cross-platform differences."><link rel="canonical" href="https://yuanweize.github.io/knowledge/linux-hping3/"><link rel="alternate" hreflang="en" href="https://yuanweize.github.io/knowledge/linux-hping3/"><link rel="alternate" hreflang="zh" href="https://yuanweize.github.io/zh/knowledge/linux-hping3/"><link rel="alternate" hreflang="cs" href="https://yuanweize.github.io/cs/knowledge/linux-hping3/"><link rel="alternate" hreflang="x-default" href="https://yuanweize.github.io/knowledge/linux-hping3/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="en_US"><meta property="og:title" content="hping3"><meta property="og:description" content="hping3 CLI packet crafting and network auditing reference covering verified option errata, firewall probing, port and idle scanning, path fragmentation testing, signed file transfers, and cross-platform differences."><meta property="og:url" content="https://yuanweize.github.io/knowledge/linux-hping3/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"hping3","name":"hping3","description":"hping3 CLI packet crafting and network auditing reference covering verified option errata, firewall probing, port and idle scanning, path fragmentation testing, signed file transfers, and cross-platform differences.","inLanguage":"en","url":"https://yuanweize.github.io/knowledge/linux-hping3/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/knowledge/linux-hping3/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2026-12-12","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yuanweize.github.io/"},{"@type":"ListItem","position":2,"name":"Knowledge library","item":"https://yuanweize.github.io/knowledge/"},{"@type":"ListItem","position":3,"name":"hping3","item":"https://yuanweize.github.io/knowledge/linux-hping3/"}]}]</script><link rel="stylesheet" href="/_astro/Base.AIKX0HDa.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header shell"><a class="wordmark" href="/" aria-label="HExLL home"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/knowledge/" aria-current="page">Knowledge library</a><a href="/projects/">Projects</a><a href="/about/">About</a></nav><div class="header-tools"><a href="/search/" class="search-link" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="Change language"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>EN</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>Reading language</p><a href="/zh/knowledge/linux-hping3/" lang="zh"><span class="locale-option-main"><strong>简体中文</strong><small>Chinese</small></span></a><a href="/knowledge/linux-hping3/" lang="en" aria-current="true"><span class="locale-option-main"><strong>English</strong><small>English</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a><a href="/cs/knowledge/linux-hping3/" lang="cs"><span class="locale-option-main"><strong>Čeština</strong><small>Czech</small></span></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Change appearance" title="Cycle light, dark and system"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="Appearance color scheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="Open navigation menu"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="Mobile navigation"><a href="/blog/">Writing</a><a href="/knowledge/" aria-current="page">Knowledge library</a><a href="/projects/">Projects</a><a href="/about/">About</a><hr><a href="/series/">Series</a><a href="/categories/">Categories</a><a href="/archives/">Archives</a><a href="/guestbook/">Guestbook</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="Breadcrumb" class="breadcrumbs"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/knowledge/">Knowledge library</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:-8deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux commands</a></div><h1 data-pagefind-meta="title" lang="en">hping3</h1><p class="description" lang="en">hping3 CLI packet crafting and network auditing reference covering verified option errata, firewall probing, port and idle scanning, path fragmentation testing, signed file transfers, and cross-platform differences.</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 16 min read<div class="tags" style="margin-top:14px"><a class="tag" href="/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux commands</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="translation-note">Translation · <a href="/zh/knowledge/linux-hping3/">简体中文</a></p><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Linux command reference</a></p><div data-reading-body lang="en"><blockquote>
+<p>Source: <a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/hping3.md">linux-command contributors</a> · <a href="/licenses/linux-command.txt">MIT License</a>.</p>
+</blockquote>
+<p><strong>hping3</strong> is an open-source TCP/IP packet crafting and analysis tool written by Salvatore Sanfilippo. Unlike <code>ping</code>, which only sends ICMP Echo requests, hping3 provides raw socket-level control over nearly every field in IP, TCP, UDP, and ICMP packets, and embeds a Tcl scripting engine to automate probe sequences. It is a staple low-level diagnostic utility for security auditing, firewall rule verification, Path MTU Discovery, TCP sequence number analysis, and covert channel detection.</p>
+<h2 id="basic-syntax">Basic Syntax</h2>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">hping3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [options] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">target-host</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">></span></span></code></pre>
+<p>When no protocol mode is specified, hping3 defaults to <strong>TCP mode</strong>, sending TCP packets with no flags set (or with explicitly specified flags) to port <code>0</code> on the target host and listening for replies to decode their response headers.</p>
+<h2 id="installation-and-legacy-source-builds">Installation and Legacy Source Builds</h2>
+<p>Modern distributions typically provide prebuilt packages. If you are working on an older system or need to customize compile-time constants in <code>hping2.h</code> (such as <code>countreached_timeout</code>), you can still build from source.</p>
+<h3 id="installing-via-package-manager">Installing via Package Manager</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Debian / Ubuntu</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apt</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> update</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apt</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># RHEL / Rocky / CentOS (requires the EPEL repository)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> dnf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> epel-release</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> dnf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># macOS (Homebrew)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">brew</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping</span></span></code></pre>
+<h3 id="building-legacy-source-archives-with-dependency-errata">Building Legacy Source Archives (With Dependency Errata)</h3>
+<p>When building from the older <code>hping3-20051105.tar.gz</code> source archive, you must install the <code>libpcap</code> and <code>Tcl</code> development libraries (early community guides often misprinted this as <code>tc-devel</code>, whereas the actual package name is <code>tcl-devel</code>) and create a header symbolic link on systems lacking <code>&#x3C;net/bpf.h></code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">yum</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> libpcap-devel</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> tcl-devel</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ln</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/include/pcap-bpf.h</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/include/net/bpf.h</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">wget</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> http://www.hping.org/hping3-20051105.tar.gz</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">tar</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> zxvf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3-20051105.tar.gz</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3-20051105</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">./configure</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">make</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> make</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span></span></code></pre>
+<blockquote>
+<p>If modern GCC (10+) fails to compile the legacy source due to multiple-definition errors or missing obsolete headers, prefer your distribution’s patched package rather than building the unmodified 2005 source directly.</p>
+</blockquote>
+<h2 id="core-options-and-flags">Core Options and Flags</h2>
+<p>Earlier Chinese reference guides suffered from option case mix-ups (such as writing <code>-V</code> as <code>-v</code>, <code>-f</code> as <code>-F</code>, or <code>-0</code> as <code>-O</code>) and minor typos. The tables below have been verified against actual hping3 option definitions.</p>
+<h3 id="general-control-and-output-options">General Control and Output Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Long Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-h</code></td>
+<td><code>--help</code></td>
+<td>Display the full help message (do not confuse with <code>-H</code>).</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td><code>--version</code></td>
+<td>Print version information.</td>
+</tr>
+<tr>
+<td><code>-c &#x3C;count></code></td>
+<td><code>--count &#x3C;count></code></td>
+<td>Total number of packets to send; the timeout threshold <code>countreached_timeout</code> is defined in <code>hping2.h</code>.</td>
+</tr>
+<tr>
+<td><code>-i &#x3C;wait></code></td>
+<td><code>--interval &#x3C;wait></code></td>
+<td>Interval between packets, defaulting to <code>1</code> second; supports microseconds as <code>u&#x3C;count></code> (e.g., <code>-i u1000</code> sends 1 packet per millisecond).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--fast</code></td>
+<td>Alias for <code>--interval u100000</code>, sending 10 packets per second.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--faster</code></td>
+<td>Alias for <code>--interval u10000</code>, sending 100 packets per second.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--flood</code></td>
+<td>Send packets as fast as possible without printing replies; use only for authorized load testing.</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td><code>--numeric</code></td>
+<td>Print numeric IP addresses only, skipping reverse DNS lookups.</td>
+</tr>
+<tr>
+<td><code>-q</code></td>
+<td><code>--quiet</code></td>
+<td>Quiet mode; print only the summary statistics upon exit.</td>
+</tr>
+<tr>
+<td><code>-I &#x3C;iface></code></td>
+<td><code>--interface &#x3C;iface></code></td>
+<td>Specify the outbound network interface name, such as <code>eth0</code>, <code>ens33</code>, or <code>en0</code>.</td>
+</tr>
+<tr>
+<td><code>-V</code></td>
+<td><code>--verbose</code></td>
+<td>Verbose output mode, printing all core fields of IP/TCP response packets (see example below).</td>
+</tr>
+<tr>
+<td><code>-D</code></td>
+<td><code>--debug</code></td>
+<td>Enable debug output to trace interface detection, data-link layer access, and interface initialization.</td>
+</tr>
+<tr>
+<td><code>-z</code></td>
+<td><code>--bind</code></td>
+<td>Bind <code>Ctrl+Z</code> so each press increments the outgoing packet TTL by 1.</td>
+</tr>
+<tr>
+<td><code>-Z</code></td>
+<td><code>--unbind</code></td>
+<td>Unbind <code>Ctrl+Z</code> from TTL incrementation.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--traceroute</code></td>
+<td>Automatically probe path hops starting from TTL=1 (works with <code>-z</code> or the default hop-by-hop mode).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--beep</code></td>
+<td>Emit a terminal beep for every matching reply packet received.</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>-V</code> enabled, typical TCP response output includes payload length, source IP, flags, sequence number, TTL, IP ID, window size, and round-trip time:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>len=46 ip=192.168.1.1 flags=RADF seq=0 ttl=255 id=0 win=0 rtt=0.4ms tos=0 iplen=40 seq=0 ack=1380893504 sum=2010 urp=0</span></span></code></pre>
+<h3 id="protocol-and-operating-mode-options">Protocol and Operating Mode Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Long Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-0</code></td>
+<td><code>--rawip</code></td>
+<td>RAW IP mode; send raw IP packets directly with a custom payload (note that this is the digit <code>0</code>, not the letter <code>O</code>).</td>
+</tr>
+<tr>
+<td><code>-1</code></td>
+<td><code>--icmp</code></td>
+<td>ICMP mode; sends ICMP Echo Request (type 8) by default, adjustable via <code>-C</code>/<code>-K</code>.</td>
+</tr>
+<tr>
+<td><code>-2</code></td>
+<td><code>--udp</code></td>
+<td>UDP mode; sends to destination port <code>0</code> by default, adjustable with <code>-s</code>, <code>-p</code>, and <code>-k</code>.</td>
+</tr>
+<tr>
+<td><code>-8 &#x3C;ports></code></td>
+<td><code>--scan &#x3C;ports></code></td>
+<td>Port scan mode; accepts port ranges or preset keywords (e.g., <code>--scan 1-1024</code>, <code>--scan known</code>).</td>
+</tr>
+<tr>
+<td><code>-9 &#x3C;sig></code></td>
+<td><code>--listen &#x3C;sig></code></td>
+<td>Listen mode; capture and parse incoming packets containing the specified signature string <code>&#x3C;sig></code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ip-layer-control-and-fragmentation-options">IP Layer Control and Fragmentation Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Long Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-a &#x3C;host></code></td>
+<td><code>--spoof &#x3C;host></code></td>
+<td>Spoof the source IP address; target replies go to the spoofed address, so the local host will not see them.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--rand-source</code></td>
+<td>Use a randomized source IP address for every packet sent.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--rand-dest</code></td>
+<td>Send packets to randomized destination IPs (typically used with subnet wildcards like <code>192.168.1.x</code>).</td>
+</tr>
+<tr>
+<td><code>-t &#x3C;ttl></code></td>
+<td><code>--ttl &#x3C;ttl></code></td>
+<td>Set the IP TTL value of outgoing packets.</td>
+</tr>
+<tr>
+<td><code>-H &#x3C;proto></code></td>
+<td><code>--ipproto &#x3C;proto></code></td>
+<td>Set the IP header protocol number in RAW IP (<code>-0</code>) mode (e.g., <code>47</code> for GRE).</td>
+</tr>
+<tr>
+<td><code>-W</code></td>
+<td><code>--winid</code></td>
+<td>Decode the IP ID field of reply packets in Windows byte order (note the uppercase <code>W</code>).</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td><code>--rel</code></td>
+<td>Display IP ID increments relative to the previous reply, making increment patterns easy to spot (essential for idle scans and host fingerprinting).</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td><code>--frag</code></td>
+<td>Split packets into multiple IP fragments using a virtual MTU, defaulting to 16 bytes (note the lowercase <code>f</code>).</td>
+</tr>
+<tr>
+<td><code>-x</code></td>
+<td><code>--morefrag</code></td>
+<td>Force the IP header More Fragments (MF) flag on, useful for testing target reassembly queue resilience.</td>
+</tr>
+<tr>
+<td><code>-y</code></td>
+<td><code>--dontfrag</code></td>
+<td>Set the IP header Don’t Fragment (DF) flag for Path MTU Discovery (PMTUD).</td>
+</tr>
+<tr>
+<td><code>-g &#x3C;offset></code></td>
+<td><code>--fragoff &#x3C;offset></code></td>
+<td>Manually specify the IP Fragment Offset value.</td>
+</tr>
+<tr>
+<td><code>-m &#x3C;mtu></code></td>
+<td><code>--mtu &#x3C;mtu></code></td>
+<td>Set the virtual MTU threshold; packets exceeding this size without <code>-y</code> trigger IP fragmentation accompanied by characteristic ID progression (reaching around 50000 in some environments, versus 3000–20000 when unspecified).</td>
+</tr>
+<tr>
+<td><code>-G</code></td>
+<td><code>--rroute</code></td>
+<td>Enable the IP Record Route option, recording up to 9 hops when supported by the target and intermediate routers, allowing path probing even if standard ICMP Echo is blocked.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="granular-icmp-field-options">Granular ICMP Field Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Long Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-C &#x3C;type></code></td>
+<td><code>--icmptype &#x3C;type></code></td>
+<td>Specify the ICMP type, defaulting to <code>8</code> (Echo Request).</td>
+</tr>
+<tr>
+<td><code>-K &#x3C;code></code></td>
+<td><code>--icmpcode &#x3C;code></code></td>
+<td>Specify the ICMP code, defaulting to <code>0</code>.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-ipver &#x3C;ver></code></td>
+<td>Set the IP version in the embedded IP header of an ICMP error message.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-iphlen &#x3C;len></code></td>
+<td>Set the embedded IP header length (in 32-bit words; default <code>5</code>, i.e., 20 bytes).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-iplen &#x3C;len></code></td>
+<td>Set the total length of the embedded IP packet.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-ipid &#x3C;id></code></td>
+<td>Set the embedded IP header ID (randomized by default).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-ipproto &#x3C;proto></code></td>
+<td>Set the embedded IP protocol field (defaults to TCP).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-cksum &#x3C;sum></code></td>
+<td>Specify the ICMP checksum (useful for testing whether a target validates malformed packets).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-ts</code></td>
+<td>Alias for <code>--icmptype 13</code>, sending an ICMP Timestamp Request.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-addr</code></td>
+<td>Alias for <code>--icmptype 17</code>, sending an ICMP Address Mask Request.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tcp-port-flag-and-sequence-number-options">TCP Port, Flag, and Sequence Number Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Long Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s &#x3C;port></code></td>
+<td><code>--baseport &#x3C;port></code></td>
+<td>Set the base source port; by default, the source port increments by 1 for each reply received to match requests.</td>
+</tr>
+<tr>
+<td><code>-p [+][+]&#x3C;port></code></td>
+<td><code>--destport [+][+]&#x3C;port></code></td>
+<td>Set the destination port (default <code>0</code>); a single <code>+</code> increments the destination port per reply received, while <code>++</code> increments it per packet sent.</td>
+</tr>
+<tr>
+<td><code>-k</code></td>
+<td><code>--keep</code></td>
+<td>Keep the source port fixed, disabling automatic incrementation.</td>
+</tr>
+<tr>
+<td><code>-w &#x3C;size></code></td>
+<td><code>--win &#x3C;size></code></td>
+<td>Set the TCP window size, defaulting to <code>64</code> bytes.</td>
+</tr>
+<tr>
+<td><code>-O &#x3C;offset></code></td>
+<td><code>--tcpoff &#x3C;offset></code></td>
+<td>Set a forged TCP data offset value (normal value is <code>tcphdrlen / 4</code>).</td>
+</tr>
+<tr>
+<td><code>-M &#x3C;seq></code></td>
+<td><code>--tcpseq &#x3C;seq></code></td>
+<td>Manually specify the TCP sequence number (note the uppercase <code>M</code>).</td>
+</tr>
+<tr>
+<td><code>-L &#x3C;ack></code></td>
+<td><code>--tcpack &#x3C;ack></code></td>
+<td>Manually specify the TCP acknowledgment number (note the uppercase <code>L</code>).</td>
+</tr>
+<tr>
+<td><code>-Q</code></td>
+<td><code>--seqnum</code></td>
+<td>Collect and print only the TCP sequence numbers from reply packets to assess initial sequence number (ISN) randomness.</td>
+</tr>
+<tr>
+<td><code>-F</code> / <code>-S</code> / <code>-R</code></td>
+<td><code>--fin</code> / <code>--syn</code> / <code>--rst</code></td>
+<td>Set the TCP FIN, SYN, or RST flag respectively.</td>
+</tr>
+<tr>
+<td><code>-P</code> / <code>-A</code> / <code>-U</code></td>
+<td><code>--push</code> / <code>--ack</code> / <code>--urg</code></td>
+<td>Set the TCP PSH, ACK, or URG flag respectively.</td>
+</tr>
+<tr>
+<td><code>-X</code> / <code>-Y</code></td>
+<td><code>--xmas</code> / <code>--ymas</code></td>
+<td>Set reserved bits (non-standard Xmas/Ymas flag combinations) for testing firewall and IDS rule bypasses.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="payload-and-file-transfer-options">Payload and File Transfer Options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Long Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d &#x3C;size></code></td>
+<td><code>--data &#x3C;size></code></td>
+<td>Set the byte length of the outgoing data payload.</td>
+</tr>
+<tr>
+<td><code>-E &#x3C;file></code></td>
+<td><code>--file &#x3C;file></code></td>
+<td>Read data from the specified file and send it as the packet payload.</td>
+</tr>
+<tr>
+<td><code>-e &#x3C;sig></code></td>
+<td><code>--sign &#x3C;sig></code></td>
+<td>Prepend a signature identifier before the packet payload; must match <code>--listen</code> on the receiving end.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--safe</code></td>
+<td>Enable the safe transfer protocol to assist with ordered buffering and verification in signature-based out-of-band transfers.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-testing-and-auditing-scenarios">Common Testing and Auditing Scenarios</h2>
+<h3 id="firewall-rule-verification-and-path-probing">Firewall Rule Verification and Path Probing</h3>
+<p>You can use hping3 to verify how a perimeter firewall handles—permits or drops—different protocols, TCP flags, fragmentation, and IP path options:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 1. Send ACK probes to port 80 to check whether a stateless packet filter allows unsolicited ACK packets</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.10</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 2. Test Path MTU with the Don't Fragment flag and a 1472-byte payload (1472 + 20 IP + 8 ICMP = 1500)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -1</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1472</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.10</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 3. Attempt to record the route using the IP Record Route option (up to 9 hops)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -1</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -G</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.10</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 4. Verify Land Attack protection in an isolated lab (identical source/destination IP and port to test legacy stack self-connection handling)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -a</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10.10.10.10</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 21</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -k</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 21</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10.10.10.10</span></span></code></pre>
+<p>On properly hardened modern firewalls and OS kernels, Land Attack packets are silently dropped by the kernel or logged as security alerts without locking up the system.</p>
+<h3 id="granular-port-probing-and-multi-port-scanning">Granular Port Probing and Multi-Port Scanning</h3>
+<p>hping3 supports nearly all stateless packet-based scan techniques (SYN, FIN, Xmas, Null, ACK, and UDP scans), but <strong>does not</strong> support full-connection <code>connect()</code> scans like <code>nmap -sT</code> because it bypasses the OS kernel’s TCP state machine. Its strength lies in fine-grained control over arbitrary packet fields, making it ideal for targeted verification against a small number of hosts:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Probe port 80 on 192.168.10.1 (using interface eth0, SYN flag, 3 packets)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -I</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> eth0</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Starting from port 80, increment the destination port with each packet (probes ports 80-84)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ++80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 5</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Scan common ports using the built-in --scan mode</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --scan</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 21-25,80,443</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.1</span></span></code></pre>
+<p>If the target port is open, a SYN probe typically receives <code>flags=SA</code> (SYN/ACK); if closed, it receives <code>flags=RA</code> (RST/ACK). If no reply arrives, an intermediate firewall is likely dropping the packets silently (filtered).</p>
+<h3 id="idle-scan-blind-scan-principles-and-walkthrough">Idle Scan (Blind Scan) Principles and Walkthrough</h3>
+<p>The idle scan is an indirect scanning technique invented by hping3’s author, Salvatore Sanfilippo (and later adopted by Nmap as <code>-sI</code>). It requires a nearly traffic-free idle host (referred to as a zombie) on the network whose IP ID increments monotonically on a global counter (+1 per outbound packet):</p>
+<ol>
+<li><strong>Baseline sampling</strong>: The scanner sends a probe to the idle host and records its current <code>IP ID</code> (for example, <code>id=100</code>).</li>
+<li><strong>Spoofed trigger</strong>: Using source address spoofing with the idle host’s IP, the scanner sends a SYN packet to the target port.
+<ul>
+<li>If the target port is <strong>open</strong>, the target replies with a SYN/ACK to the idle host. Because the idle host never initiated that connection, it sends back an RST, incrementing its <code>IP ID</code> to <code>101</code>.</li>
+<li>If the target port is <strong>closed</strong> or filtered, the target sends an RST (or nothing) to the idle host. The idle host generates no outbound packet, so its <code>IP ID</code> remains unchanged.</li>
+</ul>
+</li>
+<li><strong>Follow-up sampling</strong>: The scanner probes the idle host again and checks the returned <code>IP ID</code>. An increment of <code>2</code> (<code>100 -> 102</code>—one from the scanner’s own probe and one triggered by the target’s reply) indicates that the target port is open.</li>
+</ol>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Step 1: Continuously monitor relative IP ID changes on the idle host (192.0.2.50) in one terminal (SA packets trigger RST)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -SA</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.50</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Step 2: Once the idle host's IP ID is confirmed to increment by only +1 every 2 seconds, spoof its address from another terminal to probe target port 80</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -a</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.50</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.99</span></span></code></pre>
+<p>Most modern Linux, BSD, and Windows network stacks use randomized or per-connection/per-destination IP ID generation, making hosts with strictly global sequential counters rare on the public internet. Today, this technique is primarily relevant for assessing legacy internal appliances and teaching protocol behavior.</p>
+<h3 id="stress-testing-and-malformed-packet-defense-verification">Stress Testing and Malformed-Packet Defense Verification</h3>
+<p>In isolated testbeds, security engineers commonly use hping3 to verify whether firewall SYN proxies, SYN cookies, or rate-limiting policies work as intended:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Send SYN packets to lab target port 80 at 1000 microseconds per packet (1,000 packets/sec)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Note: Leave a space between -a and the IP address; do not write -a192.168.10.99</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -I</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> eth0</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -a</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.99</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.33</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> u1000</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 5000</span></span></code></pre>
+<p>Additionally, combining <code>-f</code>, <code>-x</code>, and <code>-g</code> constructs overlapping or unaligned IP fragments (similar to Teardrop-style fragmentation edge cases), while <code>-1 -a &#x3C;broadcast-or-target></code> demonstrates Smurf-style ICMP amplification. <strong>Run these tests only on isolated lab segments with written authorization.</strong> Running <code>--flood</code> or source address spoofing on production networks will likely trigger upstream scrubbing blocks and cause severe service disruptions.</p>
+<h3 id="signature-based-out-of-band-transfer-and-channel-auditing">Signature-Based Out-of-Band Transfer and Channel Auditing</h3>
+<p>hping3’s <code>--listen</code>, <code>--sign</code>, and <code>--file</code> options are often used in defensive exercises to simulate ICMP or UDP covert channels and verify whether perimeter DLP or NDR systems detect anomalous payloads:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Receiver: Listen for ICMP packets matching the signature "signature" and reconstruct the output</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --listen</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> signature</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --safe</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --icmp</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Sender: Split /etc/hostname into 100-byte chunks and encapsulate them in ICMP packets sent to the receiver</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.1.159</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --icmp</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 100</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --sign</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> signature</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --file</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /etc/hostname</span></span></code></pre>
+<p>Similarly, piping the listener output on UDP port 53 to a shell on a controlled lab host demonstrates the risk of unauthorized control channels during detection-engineering tests:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Controlled lab target (isolated exercises only): Listen for signed payloads on UDP port 53</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.66</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --listen</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> signature</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --safe</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --udp</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 53</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> /bin/sh</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Controller: Package a command file and send it to the lab target on UDP port 53</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "id"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> test.cmd</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.44</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 53</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 100</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --udp</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --sign</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> signature</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --file</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ./test.cmd</span></span></code></pre>
+<p>In production environments, block such tunneling paths with strict egress firewall policies (denying direct outbound UDP port 53 access from general hosts and restricting unnecessary ICMP payloads) alongside deep packet inspection.</p>
+<h3 id="interactive-tcl-scripting-and-automation">Interactive Tcl Scripting and Automation</h3>
+<p>The biggest evolution from <code>hping2</code> to <code>hping3</code> is the embedded Tcl interpreter. Running <code>sudo hping3</code> without arguments drops you into an interactive prompt where you can write conditional probing scripts using <code>hping send</code> and <code>hping recv</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span></span></code></pre>
+<p>Once inside the interactive session, you can run a Tcl snippet like this:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>hping send {ip(daddr=192.0.2.10,ttl=64)+tcp(sport=45000,dport=80,flags=s)}</span></span>
+<span class="line"><span>hping recv eth0</span></span></code></pre>
+<p>This workflow suits stateful protocol testing where you need to inspect fields from a received packet before dynamically adjusting parameters for the next one.</p>
+<h2 id="common-pitfalls-and-troubleshooting">Common Pitfalls and Troubleshooting</h2>
+<ol>
+<li><strong>No replies when using source address spoofing (<code>-a</code>)</strong>: This is expected behavior. The target sends its responses to the spoofed IP, so neither local packet captures nor the hping3 terminal will see any return traffic (<code>100% packet loss</code>). To troubleshoot, run <code>tcpdump</code> on the target host or an intermediate gateway to confirm the packets arrive.</li>
+<li><strong>Case-sensitivity and short-flag confusion</strong>:
+<ul>
+<li><code>-v</code> prints the version, whereas <code>-V</code> enables verbose output;</li>
+<li><code>-f</code> enables IP fragmentation, whereas <code>-F</code> sets the TCP FIN flag;</li>
+<li><code>-w</code> sets the TCP window size, whereas <code>-W</code> enables Windows IP ID byte-order interpretation;</li>
+<li><code>-m</code> sets a virtual MTU, whereas <code>-M</code> sets the TCP sequence number;</li>
+<li><code>-0</code> is the digit zero (raw IP mode), whereas <code>-O</code> is uppercase letter O (spoofs the TCP data offset).</li>
+</ul>
+</li>
+<li><strong><code>open_sockraw: Operation not permitted</code> as an unprivileged user</strong>: hping3 requires raw socket access. Run it with <code>sudo</code>, or grant minimal capabilities via <code>sudo setcap cap_net_raw+ep $(which hping3)</code> (avoid leaving this capability set on multi-user production hosts, as regular users could abuse it to craft arbitrary packets).</li>
+<li><strong>Joined-flag typos in online examples</strong>: Some older tutorials contain formatting errors such as <code>192.168.1.159--listen</code>, <code>?d 100</code>, <code>-a192.168.10.99</code>, or <code>--deskport</code>. Copying these verbatim causes option-parsing failures; fix spacing and use the correct spelling (<code>--destport</code>).</li>
+<li><strong>Exhausting the local kernel <code>conntrack</code> table under high concurrency</strong>: Even when targeting remote hosts, if stateful inspection is enabled on the outbound <code>iptables</code>/<code>nftables</code> interface (without <code>NOTRACK</code>), sending packets at high rates with randomized source ports or addresses can exhaust the host’s <code>nf_conntrack</code> table and drop packets for unrelated production services on the same machine.</li>
+</ol>
+<h2 id="cross-platform-and-environment-differences">Cross-Platform and Environment Differences</h2>
+<ul>
+<li><strong>Linux (glibc / distribution environments)</strong>: Offers the most complete feature set, operating via <code>AF_PACKET</code> and raw sockets with network interface names such as <code>eth0</code>, <code>ens*</code>, <code>wlan0</code>, or <code>lo</code>. Supports <code>libpcap</code> and the Tcl scripting engine.</li>
+<li><strong>macOS / FreeBSD (BSD Berkeley Packet Filter (BPF) environments)</strong>: Must be run with <code>sudo</code> and an explicit BSD-style network interface name (such as <code>-I en0</code> or <code>-I lo0</code> for loopback). Due to OS security controls and BPF behavior, certain raw IP spoofing or fragmented packets aimed at the loopback address (<code>127.0.0.1</code>) may not route or echo back as expected.</li>
+<li><strong>Minimal BusyBox / Alpine container environments</strong>: BusyBox <strong>does not</strong> include <code>hping3</code>. When you need fine-grained packet crafting inside a container, install it via <code>apk add hping3</code> (or from the community repository), or use <code>nc</code>, <code>tcpdump</code>, or <code>scapy</code> instead.</li>
+</ul>
+<h2 id="related-commands">Related Commands</h2>
+<ul>
+<li><code>nmap</code>: Full-featured network discovery and port scanner suited for large-scale host discovery and service fingerprinting; <code>hping3</code> excels at fine-tuning individual packet fields.</li>
+<li><code>nping</code>: Modern packet-generation utility bundled with the Nmap suite, supporting multi-protocol crafting similar to hping3 along with an echo server mode.</li>
+<li><code>tcpdump</code>: Essential packet-capture analyzer, commonly paired with <code>hping3</code> on the receiver or gateway side to verify whether crafted packets arrive intact or altered.</li>
+<li><code>traceroute</code> / <code>mtr</code>: Focused on hop-by-hop path tracing and packet-loss statistics; when firewalls block traditional probes, you can substitute <code>hping3</code> using custom TCP SYN destination ports with incrementing time to live (TTL) values.</li>
+<li><code>nc</code> (<code>netcat</code>) / <code>socat</code>: Used to establish real OS-managed TCP/UDP connections and relay data, whereas <code>hping3</code> only sends and receives stateless raw packets.</li>
+</ul></div><button type="button" class="tag" data-share>Share article</button> <span data-share-status role="status"></span><div class="article-end"><p>References</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/hping3.md">github.com / source 1</a></li></ul><p>Attribution: linux-command contributors · MIT</p><nav aria-label="Article navigation" class="related"><a rel="prev" href="/knowledge/linux-hostnamectl/">Previous: hostnamectl</a><a rel="next" href="/read/legacy-506fea58484b63ef/">Next: htdigest</a></nav><h3>Related reading</h3><ul><li><a href="/knowledge/linux-builtin/">builtin</a></li><li><a href="/knowledge/linux-lvremove/">lvremove: Safely Removing LVM Logical Volumes</a></li><li><a href="/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>Feedback &amp; discussion</h2><p>Questions, corrections and suggestions are welcome on GitHub.</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2Fdiscussion%2Flegacy-354d751645c4c8fb%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fknowledge%2Flinux-hping3%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Leave feedback on GitHub<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">Browse feedback</a></section></article><aside class="toc" aria-label="On this page"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>On this page</span><small class="toc-count">21</small></summary><ol><li class="toc-depth-2"><a href="#basic-syntax">Basic Syntax</a></li><li class="toc-depth-2"><a href="#installation-and-legacy-source-builds">Installation and Legacy Source Builds</a></li><li class="toc-depth-3"><a href="#installing-via-package-manager">Installing via Package Manager</a></li><li class="toc-depth-3"><a href="#building-legacy-source-archives-with-dependency-errata">Building Legacy Source Archives (With Dependency Errata)</a></li><li class="toc-depth-2"><a href="#core-options-and-flags">Core Options and Flags</a></li><li class="toc-depth-3"><a href="#general-control-and-output-options">General Control and Output Options</a></li><li class="toc-depth-3"><a href="#protocol-and-operating-mode-options">Protocol and Operating Mode Options</a></li><li class="toc-depth-3"><a href="#ip-layer-control-and-fragmentation-options">IP Layer Control and Fragmentation Options</a></li><li class="toc-depth-3"><a href="#granular-icmp-field-options">Granular ICMP Field Options</a></li><li class="toc-depth-3"><a href="#tcp-port-flag-and-sequence-number-options">TCP Port, Flag, and Sequence Number Options</a></li><li class="toc-depth-3"><a href="#payload-and-file-transfer-options">Payload and File Transfer Options</a></li><li class="toc-depth-2"><a href="#common-testing-and-auditing-scenarios">Common Testing and Auditing Scenarios</a></li><li class="toc-depth-3"><a href="#firewall-rule-verification-and-path-probing">Firewall Rule Verification and Path Probing</a></li><li class="toc-depth-3"><a href="#granular-port-probing-and-multi-port-scanning">Granular Port Probing and Multi-Port Scanning</a></li><li class="toc-depth-3"><a href="#idle-scan-blind-scan-principles-and-walkthrough">Idle Scan (Blind Scan) Principles and Walkthrough</a></li><li class="toc-depth-3"><a href="#stress-testing-and-malformed-packet-defense-verification">Stress Testing and Malformed-Packet Defense Verification</a></li><li class="toc-depth-3"><a href="#signature-based-out-of-band-transfer-and-channel-auditing">Signature-Based Out-of-Band Transfer and Channel Auditing</a></li><li class="toc-depth-3"><a href="#interactive-tcl-scripting-and-automation">Interactive Tcl Scripting and Automation</a></li><li class="toc-depth-2"><a href="#common-pitfalls-and-troubleshooting">Common Pitfalls and Troubleshooting</a></li><li class="toc-depth-2"><a href="#cross-platform-and-environment-differences">Cross-Platform and Environment Differences</a></li><li class="toc-depth-2"><a href="#related-commands">Related Commands</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/">Weize Yuan</a><p>Technology, open source and continuous learning.</p></div><div class="footer-links"><a href="/projects/">Projects</a><a href="/open-source/">Open source</a><a href="/lab/">Lab</a><a href="/about/">About</a><a href="/experience/">Experience</a><a href="/education/">Education</a><a href="/publications/">Publications</a><a href="/certifications/">Certifications</a><a href="/notes/">Notes</a><a href="/contact/">Contact</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>Total visits <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Visitors (estimated) <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>Article views <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="Show visitor counts" data-disable="Disable analytics" data-unavailable="Counts temporarily unavailable"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>Show visitor counts</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/categories/">Categories</a><a href="/tags/">Tags</a><a href="/archives/">Archives</a><a href="/stats/">Statistics</a><a href="/guestbook/">Guestbook</a><a href="/privacy/">Privacy</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="en" data-placeholder="Search articles, projects, Linux commands, or terms…" data-empty="Type a keyword to search across articles, projects, and references." data-zero="No matching results. Try switching the language scope or using a shorter term." data-unavailable="Search index is unavailable until the site is built." data-searching="Searching…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">Search</h2></div><form method="dialog"><button class="tag qs-close" aria-label="Close search">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search articles, projects, Linux commands, or terms…" aria-label="Search" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="Search language scope"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">All</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="true" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="false" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="false" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">Type a keyword to search across articles, projects, and references.</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> Navigate</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> Open</span></span><a href="/search/">Full search page →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="Image viewer"><button autofocus id="close-image">Close image</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>

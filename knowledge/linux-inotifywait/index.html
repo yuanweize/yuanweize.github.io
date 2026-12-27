@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      try {
+        const v = localStorage.getItem("color-scheme");
+        if (v === "light" || v === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = v;
+      } catch {}
+    </script><title>inotifywait — Weize Yuan</title><meta name="description" content="Command reference for inotifywait: asynchronously monitor filesystem events via Linux kernel inotify, covering options, event types, kernel limit tuning, shell automation examples, and common pitfalls."><link rel="canonical" href="https://yuanweize.github.io/knowledge/linux-inotifywait/"><link rel="alternate" hreflang="en" href="https://yuanweize.github.io/knowledge/linux-inotifywait/"><link rel="alternate" hreflang="zh" href="https://yuanweize.github.io/zh/knowledge/linux-inotifywait/"><link rel="alternate" hreflang="cs" href="https://yuanweize.github.io/cs/knowledge/linux-inotifywait/"><link rel="alternate" hreflang="x-default" href="https://yuanweize.github.io/knowledge/linux-inotifywait/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="en_US"><meta property="og:title" content="inotifywait"><meta property="og:description" content="Command reference for inotifywait: asynchronously monitor filesystem events via Linux kernel inotify, covering options, event types, kernel limit tuning, shell automation examples, and common pitfalls."><meta property="og:url" content="https://yuanweize.github.io/knowledge/linux-inotifywait/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"inotifywait","name":"inotifywait","description":"Command reference for inotifywait: asynchronously monitor filesystem events via Linux kernel inotify, covering options, event types, kernel limit tuning, shell automation examples, and common pitfalls.","inLanguage":"en","url":"https://yuanweize.github.io/knowledge/linux-inotifywait/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/knowledge/linux-inotifywait/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2026-12-12","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yuanweize.github.io/"},{"@type":"ListItem","position":2,"name":"Knowledge library","item":"https://yuanweize.github.io/knowledge/"},{"@type":"ListItem","position":3,"name":"inotifywait","item":"https://yuanweize.github.io/knowledge/linux-inotifywait/"}]}]</script><link rel="stylesheet" href="/_astro/Base.AIKX0HDa.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header shell"><a class="wordmark" href="/" aria-label="HExLL home"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/knowledge/" aria-current="page">Knowledge library</a><a href="/projects/">Projects</a><a href="/about/">About</a></nav><div class="header-tools"><a href="/search/" class="search-link" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="Change language"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>EN</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>Reading language</p><a href="/zh/knowledge/linux-inotifywait/" lang="zh"><span class="locale-option-main"><strong>简体中文</strong><small>Chinese</small></span></a><a href="/knowledge/linux-inotifywait/" lang="en" aria-current="true"><span class="locale-option-main"><strong>English</strong><small>English</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a><a href="/cs/knowledge/linux-inotifywait/" lang="cs"><span class="locale-option-main"><strong>Čeština</strong><small>Czech</small></span></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Change appearance" title="Cycle light, dark and system"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="Appearance color scheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="Open navigation menu"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="Mobile navigation"><a href="/blog/">Writing</a><a href="/knowledge/" aria-current="page">Knowledge library</a><a href="/projects/">Projects</a><a href="/about/">About</a><hr><a href="/series/">Series</a><a href="/categories/">Categories</a><a href="/archives/">Archives</a><a href="/guestbook/">Guestbook</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="Breadcrumb" class="breadcrumbs"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/knowledge/">Knowledge library</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:8deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux commands</a></div><h1 data-pagefind-meta="title" lang="en">inotifywait</h1><p class="description" lang="en">Command reference for inotifywait: asynchronously monitor filesystem events via Linux kernel inotify, covering options, event types, kernel limit tuning, shell automation examples, and common pitfalls.</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 14 min read<div class="tags" style="margin-top:14px"><a class="tag" href="/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux commands</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="translation-note">Translation · <a href="/zh/knowledge/linux-inotifywait/">简体中文</a></p><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Linux command reference</a></p><div data-reading-body lang="en"><blockquote>
+<p>Source: <a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/inotifywait.md">linux-command contributors</a> · <a href="/licenses/linux-command.txt">MIT License</a>.</p>
+</blockquote>
+<p><code>inotifywait</code> is the core command-line utility in the <code>inotify-tools</code> suite. Built on the Linux kernel’s asynchronous <code>inotify</code> filesystem monitoring subsystem (introduced in kernel <code>2.6.13</code>), it captures events on files or directories—such as accesses, modifications, metadata changes, creations, deletions, and moves—in real time without periodic polling overhead. Unlike traditional <code>sleep</code>-based polling loops or the older <code>dnotify</code> interface, <code>inotifywait</code> can either block until a matching event arrives or stream events continuously, making it ideal for local hot-reloading, incremental sync triggers, configuration reload hooks, and lightweight file auditing.</p>
+<p>The <code>inotify-tools</code> package typically ships two complementary commands:</p>
+<ul>
+<li><strong><code>inotifywait</code></strong>: Blocks until specified events occur and then exits, or runs in monitor mode to print events continuously. It integrates cleanly with shell scripts and pipelines for event-driven automation.</li>
+<li><strong><code>inotifywatch</code></strong>: Collects counts of <code>inotify</code> events across watched paths over a given interval and prints a summary table, helping pinpoint write-heavy directories and I/O hotspots.</li>
+</ul>
+<hr>
+<h2 id="environment-verification-and-installation">Environment Verification and Installation</h2>
+<p>Before using <code>inotifywait</code>, verify that kernel-level <code>inotify</code> support is enabled in your environment. <code>inotify</code> requires Linux kernel <code>2.6.13</code> or later. Check your kernel version with <code>uname -r</code> and confirm that the <code>/proc/sys/fs/inotify</code> directory exposes the three kernel parameter files:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">uname</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /proc/sys/fs/inotify</span></span></code></pre>
+<p>On a system with <code>inotify</code> enabled, the output looks like this (if the directory is missing, the kernel was compiled without <code>CONFIG_INOTIFY_USER</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>total 0</span></span>
+<span class="line"><span>-rw-r--r-- 1 root root 0 Jan  4 15:41 max_queued_events</span></span>
+<span class="line"><span>-rw-r--r-- 1 root root 0 Jan  4 15:41 max_user_instances</span></span>
+<span class="line"><span>-rw-r--r-- 1 root root 0 Jan  4 15:41 max_user_watches</span></span></code></pre>
+<h3 id="installing-via-a-package-manager">Installing via a Package Manager</h3>
+<p>Most modern Linux distributions include <code>inotify-tools</code> in their official repositories:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Debian / Ubuntu</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> update</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># RHEL / CentOS / Rocky / Fedora (enable EPEL or use dnf)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> dnf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Alpine Linux</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apk</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Arch Linux</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pacman</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools</span></span></code></pre>
+<h3 id="building-from-source">Building from Source</h3>
+<p>On older distributions (such as legacy CentOS 5.x) or when custom compile flags are required, you can build <code>inotify-tools</code> from source (originally hosted at <code>https://github.com/rvoicilas/inotify-tools</code>, and later maintained by the community at <code>inotify-tools/inotify-tools</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Legacy tarball build example (e.g., on CentOS 5.8 x86_64)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">wget</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> http://github.com/downloads/rvoicilas/inotify-tools/inotify-tools-3.14.tar.gz</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">tar</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> zxvf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools-3.14.tar.gz</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotify-tools-3.14</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">./configure</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">make</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> make</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span></span></code></pre>
+<p>After installing to the default <code>/usr/local</code> prefix, running the binary may fail with a missing shared library error:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>inotifywait: error while loading shared libraries: libinotifytools.so.0: cannot open shared object file: No such file or directory</span></span></code></pre>
+<p>Fix this by adding <code>/usr/local/lib</code> to the dynamic linker search path (under <code>/etc/ld.so.conf.d/</code>, followed by <code>ldconfig</code>) or by creating a symbolic link:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 32-bit systems</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ln</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/local/lib/libinotifytools.so.0</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/lib/libinotifytools.so.0</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 64-bit systems</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ln</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/local/lib/libinotifytools.so.0</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/lib64/libinotifytools.so.0</span></span></code></pre>
+<hr>
+<h2 id="basic-syntax-and-exit-status">Basic Syntax and Exit Status</h2>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">inotifywait</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [options] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">file-or-dir</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">...</span></span></code></pre>
+<p>In default one-shot mode, <code>inotifywait</code> exits immediately after a watched target triggers a matching event. With <code>-m</code> (<code>--monitor</code>), it stays running and prints each matching event line by line until it receives <code>SIGINT</code> or <code>SIGTERM</code>.</p>
+<p>The command returns the following exit status codes:</p>
+<table>
+<thead>
+<tr>
+<th>Exit status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>A matching event specified by <code>-e</code> occurred (or the watch ended, e.g., the watched file was deleted)</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Invalid arguments, nonexistent target path, insufficient permissions, or watch initialization failed due to system limits</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>-t</code> / <code>--timeout</code> was specified and no matching event occurred within the timeout window</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="core-options-and-arguments">Core Options and Arguments</h2>
+<table>
+<thead>
+<tr>
+<th>Short / Long Option</th>
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-m</code> / <code>--monitor</code></td>
+<td>None</td>
+<td>Continuous monitor mode; without this flag, exits on the first matching event</td>
+</tr>
+<tr>
+<td><code>-d</code> / <code>--daemon</code></td>
+<td>None</td>
+<td>Run in the background as a daemon; implies <code>-m</code> and requires <code>-o</code> to specify an output file</td>
+</tr>
+<tr>
+<td><code>-r</code> / <code>--recursive</code></td>
+<td>None</td>
+<td>Recursively watch directories and all subdirectories; newly created subdirectories are automatically watched as well</td>
+</tr>
+<tr>
+<td><code>-q</code> / <code>--quiet</code></td>
+<td>None</td>
+<td>Reduce verbose status messages (hides setup messages such as <code>Setting up watches.</code>); pass <code>-qq</code> to suppress all output and rely solely on the exit status</td>
+</tr>
+<tr>
+<td><code>-e</code> / <code>--event</code></td>
+<td><code>&#x3C;events></code></td>
+<td>Comma-separated list of event names to watch; watches all events if omitted</td>
+</tr>
+<tr>
+<td><code>-t</code> / <code>--timeout</code></td>
+<td><code>&#x3C;seconds></code></td>
+<td>Wait timeout in seconds (<code>0</code> disables the timeout); returns exit status <code>2</code> if no matching event occurs before expiry</td>
+</tr>
+<tr>
+<td><code>-o</code> / <code>--outfile</code></td>
+<td><code>&#x3C;file></code></td>
+<td>Write event output to the specified file instead of standard output; commonly paired with <code>-d</code></td>
+</tr>
+<tr>
+<td><code>-s</code> / <code>--syslog</code></td>
+<td>None</td>
+<td>Send errors or event messages to syslog as well</td>
+</tr>
+<tr>
+<td><code>-c</code> / <code>--csv</code></td>
+<td>None</td>
+<td>Output event records in CSV format for straightforward programmatic parsing</td>
+</tr>
+<tr>
+<td><code>--timefmt</code></td>
+<td><code>&#x3C;format></code></td>
+<td>Define the timestamp format using <code>strftime</code> syntax, such as <code>'%F %T'</code> or <code>'%d/%m/%y/%H:%M'</code>, referenced by <code>%T</code> in <code>--format</code></td>
+</tr>
+<tr>
+<td><code>--format</code></td>
+<td><code>&#x3C;format></code></td>
+<td>Custom output template for events, replacing the default <code>path event filename</code> format</td>
+</tr>
+<tr>
+<td><code>--fromfile</code></td>
+<td><code>&#x3C;file></code></td>
+<td>Read paths to watch line by line from <code>&#x3C;file></code>; pass <code>-</code> to read from standard input</td>
+</tr>
+<tr>
+<td><code>--exclude</code></td>
+<td><code>&#x3C;pattern></code></td>
+<td>Ignore matching files or directories using a case-sensitive POSIX extended regular expression</td>
+</tr>
+<tr>
+<td><code>--excludei</code></td>
+<td><code>&#x3C;pattern></code></td>
+<td>Same as <code>--exclude</code>, but case-insensitive</td>
+</tr>
+<tr>
+<td><code>--include</code></td>
+<td><code>&#x3C;pattern></code></td>
+<td>Only match files or directories matching the specified case-sensitive POSIX extended regular expression</td>
+</tr>
+<tr>
+<td><code>--includei</code></td>
+<td><code>&#x3C;pattern></code></td>
+<td>Same as <code>--include</code>, but case-insensitive</td>
+</tr>
+<tr>
+<td><code>-P</code> / <code>--no-dereference</code></td>
+<td>None</td>
+<td>Do not dereference symbolic links (watch the link itself rather than its target)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="common---format-placeholders">Common <code>--format</code> Placeholders</h3>
+<table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Meaning and Output Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%w</code></td>
+<td>Path of the directory containing the affected file (with a trailing <code>/</code>), or the path of the directly watched file</td>
+</tr>
+<tr>
+<td><code>%f</code></td>
+<td>Name of the affected file (non-empty only when watching a directory; empty when watching a single file directly)</td>
+</tr>
+<tr>
+<td><code>%e</code></td>
+<td>Event names triggered, comma-separated when multiple flags apply (e.g., <code>CREATE,ISDIR</code>)</td>
+</tr>
+<tr>
+<td><code>%Xe</code></td>
+<td>Same as <code>%e</code>, but replaces the comma separator with character <code>X</code> (e.g., <code>% e</code> separates with spaces)</td>
+</tr>
+<tr>
+<td><code>%T</code></td>
+<td>Event timestamp formatted according to <code>--timefmt</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="supported-event-types">Supported Event Types</h2>
+<p><code>inotifywait</code> supports the following kernel events via <code>-e</code>. Note that <code>close</code> and <code>move</code> are composite aliases, each expanding to a pair of finer-grained events:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Description</th>
+<th>Typical Triggers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>access</code></td>
+<td><strong>Access</strong>: A file was read</td>
+<td><code>cat</code>, <code>head</code>, or a <code>read()</code> syscall</td>
+</tr>
+<tr>
+<td><code>modify</code></td>
+<td><strong>Modify</strong>: File contents changed</td>
+<td>Appending or overwriting data (fires repeatedly during large writes)</td>
+</tr>
+<tr>
+<td><code>attrib</code></td>
+<td><strong>Attribute</strong>: File metadata changed</td>
+<td><code>chmod</code>, <code>chown</code>, <code>touch</code> timestamp updates, or hard-link count changes</td>
+</tr>
+<tr>
+<td><code>open</code></td>
+<td><strong>Open</strong>: A file or directory was opened</td>
+<td>A process calls <code>open()</code> (read-only or read-write)</td>
+</tr>
+<tr>
+<td><code>close_write</code></td>
+<td><strong>Close after write</strong>: A file opened for writing was closed</td>
+<td>File write completed and handle closed; ideal trigger for downstream processing</td>
+</tr>
+<tr>
+<td><code>close_nowrite</code></td>
+<td><strong>Close without write</strong>: A file opened read-only was closed</td>
+<td>Reading finished and file descriptor closed</td>
+</tr>
+<tr>
+<td><code>close</code></td>
+<td><strong>Close</strong>: A file was closed</td>
+<td>Equivalent to <code>close_write,close_nowrite</code></td>
+</tr>
+<tr>
+<td><code>moved_to</code></td>
+<td><strong>Moved into</strong>: A file or directory was moved into a watched directory</td>
+<td><code>mv /tmp/a /watch/a</code></td>
+</tr>
+<tr>
+<td><code>moved_from</code></td>
+<td><strong>Moved out</strong>: A file or directory was moved out of a watched directory</td>
+<td><code>mv /watch/a /tmp/a</code></td>
+</tr>
+<tr>
+<td><code>move</code></td>
+<td><strong>Move</strong>: A move into or out of a watched directory occurred</td>
+<td>Equivalent to <code>moved_to,moved_from</code></td>
+</tr>
+<tr>
+<td><code>move_self</code></td>
+<td><strong>Move self</strong>: A watched file or directory itself was moved</td>
+<td>Running <code>mv</code> directly on the watched target path</td>
+</tr>
+<tr>
+<td><code>create</code></td>
+<td><strong>Create</strong>: A new file or subdirectory was created in a watched directory</td>
+<td><code>touch</code>, <code>mkdir</code>, or creating a symbolic link</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><strong>Delete</strong>: A file or subdirectory inside a watched directory was deleted</td>
+<td><code>rm</code>, <code>unlink</code>, <code>rmdir</code></td>
+</tr>
+<tr>
+<td><code>delete_self</code></td>
+<td><strong>Delete self</strong>: A watched file or directory itself was deleted</td>
+<td>Once the target is removed, its watch descriptor becomes invalid</td>
+</tr>
+<tr>
+<td><code>unmount</code></td>
+<td><strong>Unmount</strong>: The filesystem hosting a watched target was unmounted</td>
+<td>When a mount point is unmounted, the kernel removes associated watches and emits this event</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Note: When an event applies to a directory itself (such as creating or deleting a subdirectory inside a watched directory), the output includes the <code>ISDIR</code> flag (for example, <code>CREATE,ISDIR</code>).</p>
+</blockquote>
+<hr>
+<h2 id="kernel-parameters-and-resource-limits">Kernel Parameters and Resource Limits</h2>
+<p><code>inotify</code> allocates unswappable kernel memory for each watched inode and queued event (roughly <code>1 KB</code> per watch on 64-bit systems). Linux caps resource consumption through three kernel parameters under <code>/proc/sys/fs/inotify/</code>:</p>
+<ul>
+<li><code>/proc/sys/fs/inotify/max_queued_events</code>: Maximum number of events that can be queued on a single <code>inotify</code> instance created via <code>inotify_init</code> (commonly defaults to <code>16384</code>). If events arrive faster than the consumer reads them and exceed this threshold, subsequent events are dropped and an <code>IN_Q_OVERFLOW</code> event is appended to the event queue.</li>
+<li><code>/proc/sys/fs/inotify/max_user_instances</code>: Maximum total number of <code>inotify</code> instances a single real user ID (real UID) may create (commonly defaults to <code>128</code>). Desktop environments, containers, and editor extensions frequently hit this limit.</li>
+<li><code>/proc/sys/fs/inotify/max_user_watches</code>: Maximum combined number of files or directories all <code>inotify</code> instances belonging to a single user can watch (older distributions often defaulted to <code>8192</code>; increase this when monitoring large repositories or million-file trees).</li>
+</ul>
+<p>On 32-bit or 64-bit systems, you can raise <code>max_user_watches</code> temporarily:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 104857600</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /proc/sys/fs/inotify/max_user_watches</span></span></code></pre>
+<p>Older systems often persisted this by appending the command to <code>/etc/rc.local</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'echo 104857600 > /proc/sys/fs/inotify/max_user_watches'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> >></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /etc/rc.local</span></span></code></pre>
+<p>On modern <code>systemd</code>-based distributions, persist these settings via a <code>sysctl</code> drop-in file instead, sizing the limits to match your actual tree and memory budget (<code>524288</code> or <code>1048576</code> is ample for most large workspaces):</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="ini"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># /etc/sysctl.d/99-inotify.conf</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fs.inotify.max_user_watches</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> = 524288</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fs.inotify.max_user_instances</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> = 1024</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fs.inotify.max_queued_events</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> = 32768</span></span></code></pre>
+<p>Apply the configuration immediately with <code>sudo sysctl --system</code>.</p>
+<hr>
+<h2 id="practical-use-cases-and-reproducible-examples">Practical Use Cases and Reproducible Examples</h2>
+<h3 id="1-basic-directory-watching-script-and-observing-editor-events">1. Basic Directory-Watching Script and Observing Editor Events</h3>
+<p>Below is the classic directory-watching script <code>watchdir.sh</code>, which continuously logs file changes using a custom timestamp format:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># filename: watchdir.sh</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">path</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">$1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">/usr/local/bin/inotifywait</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -mrq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --timefmt</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%d/%m/%y/%H:%M'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --format</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%T %w %f'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> modify,delete,create,attrib</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$path</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span></code></pre>
+<p>When you run <code>./watchdir.sh /data/wsdata/tools/</code> and edit, save, and exit <code>j.jsp</code> in <code>vim</code>, you will typically see a stream of events like this:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swx</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swx</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:34 /data/wsdata/tools/ .j.jsp.swp</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ 4913</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ 4913</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ 4913</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ j.jsp</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ j.jsp</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ j.jsp</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ j.jsp~</span></span>
+<span class="line"><span>04/01/13/16:35 /data/wsdata/tools/ .j.jsp.swp</span></span></code></pre>
+<p>This output illustrates the editor’s atomic save sequence: <code>.j.jsp.swp</code> and <code>.j.jsp.swx</code> are <code>vim</code> swap files, the numeric file <code>4913</code> is a temporary probe file <code>vim</code> creates to check directory write permissions and file ownership behavior, and <code>j.jsp~</code> is the backup file. Without filtering, triggering a sync job directly on raw events wastes work on these transient files.</p>
+<h3 id="2-excluding-temporary-files-and-safely-driving-incremental-rsync">2. Excluding Temporary Files and Safely Driving Incremental <code>rsync</code></h3>
+<p>In production sync jobs or automated test scripts, three improvements are standard:</p>
+<ol>
+<li>Replace <code>modify</code> with <code>close_write,moved_to,create,delete</code> so synchronization does not fire while a file is still being written;</li>
+<li>Use <code>--exclude</code> to filter out <code>.git</code>, <code>.swp</code> files, <code>~</code> backups, and <code>4913</code>;</li>
+<li>Use process substitution <code>&#x3C; &#x3C;(...)</code> with <code>while IFS= read -r</code> to avoid subshell variable-scoping isolation from a traditional pipeline and prevent splitting filenames that contain spaces.</li>
+</ol>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">set</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -euo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pipefail</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">SRC_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/srv/www/staging/"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">DST_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/srv/www/live/"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> IFS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">$'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\t</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> read</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> event</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> path</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    printf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '[%s] %s -> triggering incremental sync\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$event</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$path</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    rsync</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -az</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --delete</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --exclude=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'.git/'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --exclude=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'*.swp'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$SRC_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$DST_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">done</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> &#x3C;(</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    inotifywait</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -mrq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        --exclude</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '(^|/)\.git(/|$)|\.sw[px]$|~$|(^|/)4913$' </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        --format</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%e'$'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\t</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">''%w%f' </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> close_write,moved_to,create,delete </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$SRC_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">)</span></span></code></pre>
+<h3 id="3-single-shot-blocking-wait-for-file-readiness-in-deployment-or-ci-scripts">3. Single-Shot Blocking Wait for File Readiness in Deployment or CI Scripts</h3>
+<p>Omitting <code>-m</code> and combining <code>-t</code> with <code>-qq</code> turns <code>inotifywait</code> into a zero-polling synchronization primitive that blocks until a marker file or build artifact lands on disk:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">READY_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/var/run/myapp"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$READY_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Waiting for application initialization marker file..."</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> inotifywait</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -qq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -t</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 30</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> create,moved_to</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --include</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '/ready\.lock$'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$READY_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">then</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Readiness marker detected; continuing."</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">else</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    rc</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">$?</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [ </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$rc</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -eq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ]; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">then</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Error: timed out after 30s waiting for service readiness."</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> >&#x26;2</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    else</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Error: inotifywait exited abnormally (exit status </span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$rc</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">)."</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> >&#x26;2</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    fi</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    exit</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$rc</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fi</span></span></code></pre>
+<h3 id="4-logging-configuration-changes-in-background-daemon-mode">4. Logging Configuration Changes in Background Daemon Mode</h3>
+<p>To maintain a persistent log of changes under <code>/etc/nginx</code>, enable <code>-d</code> daemon mode with custom timestamp and event formats:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> inotifywait</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /var/log/nginx-watch.log</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    --timefmt</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%F %T'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    --format</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%T [%e] %w%f'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> create,delete,close_write,move,attrib</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    /etc/nginx</span></span></code></pre>
+<hr>
+<h2 id="common-pitfalls-and-troubleshooting">Common Pitfalls and Troubleshooting</h2>
+<ol>
+<li>
+<p><strong><code>No space left on device</code> even with plenty of free disk space</strong><br>
+This is <code>inotify</code>’s classic misleading error (the underlying syscall returns <code>ENOSPC</code>). The disk is not actually full; the current user has exhausted their <code>/proc/sys/fs/inotify/max_user_watches</code> quota. Estimate the directory count with <code>find &#x3C;directory> -type d | wc -l</code> and raise <code>max_user_watches</code>. If the error is instead <code>Too many open files</code> (<code>EMFILE</code>), you have hit the <code>max_user_instances</code> limit.</p>
+</li>
+<li>
+<p><strong>Watching <code>modify</code> causes downstream consumers to read incomplete files</strong><br>
+During large file transfers or build artifact writes, the kernel emits a rapid burst of <code>modify</code> events. If a downstream consumer reads the file as soon as the first <code>modify</code> arrives, it is likely to read a partial file. Prefer watching <code>close_write</code> (local write completed and descriptor closed) and <code>moved_to</code> (the write-to-temp-then-atomic-rename pattern used by <code>rsync</code> and text editors).</p>
+</li>
+<li>
+<p><strong>Watching a single configuration file directly stops working after an edit</strong><br>
+Tools such as <code>vim</code> and <code>sed -i</code> perform an atomic write by writing to a temporary file and calling <code>rename</code> over the original path, replacing the file’s inode. If <code>inotifywait</code> watches a specific file path directly (such as <code>/etc/app/config.yaml</code>), the first save triggers <code>delete_self</code> or <code>move_self</code>, leaving the watch attached to the unlinked old inode and missing all subsequent updates. Instead, <strong>watch the parent directory</strong> and filter by filename with <code>--include</code>.</p>
+</li>
+<li>
+<p><strong>Log output inside the watched tree triggers an infinite feedback loop</strong><br>
+When using <code>-r -o</code> or redirecting output to a file, never place the log file inside a watched directory. Otherwise, every logged event immediately triggers another <code>modify</code> event, rapidly filling the disk and saturating CPU.</p>
+</li>
+<li>
+<p><strong>Network and virtual filesystem limitations</strong><br>
+<code>inotify</code> relies on syscall hooks in the local Linux VFS layer. On network filesystems such as NFS or SMB/CIFS, file changes initiated on the server or by other clients will <strong>not</strong> trigger notifications on the local mount point. Some FUSE filesystems and pseudo-filesystems such as <code>/proc</code> and <code>/sys</code> also do not support reliable event notifications.</p>
+</li>
+<li>
+<p><strong>Brief race window when new subdirectories are created recursively</strong><br>
+With <code>-r</code> enabled, creating a new subdirectory under a watched path causes <code>inotifywait</code> to receive <code>CREATE,ISDIR</code> and automatically register a watch on the new directory. However, if files are written inside that subdirectory within milliseconds of its creation, the initial file events can be missed before the new watch is registered. Under high concurrency, perform a follow-up scan of the new subdirectory whenever a new-directory event arrives.</p>
+</li>
+</ol>
+<hr>
+<h2 id="permissions-security-and-cross-platform-differences">Permissions, Security, and Cross-Platform Differences</h2>
+<h3 id="permissions-and-auditing-boundaries">Permissions and Auditing Boundaries</h3>
+<ul>
+<li><strong>Directory access permissions</strong>: To establish a watch, the invoking user must have read and search permissions (<code>r-x</code>) on the watched directory and any recursive subdirectories; for file-level events, read permission on the parent directory is sufficient to observe directory-entry changes.</li>
+<li><strong>No actor attribution</strong>: The <code>inotify</code> event structure contains only the watch descriptor, event mask, cookie, and filename—it <strong>does not include the triggering process PID or user UID</strong>. If security auditing requires knowing who modified a file, use the Linux Audit subsystem (<code>auditctl</code> / <code>auditd</code>) or <code>fanotify</code> with global capabilities.</li>
+</ul>
+<h3 id="linux-vs-bsd--macos--busybox-differences">Linux vs. BSD / macOS / BusyBox Differences</h3>
+<p><code>inotifywait</code> is tightly coupled to Linux kernel internals and <strong>cannot run directly on macOS, FreeBSD, or OpenBSD</strong>. Minimal containers and embedded BusyBox environments also behave differently:</p>
+<table>
+<thead>
+<tr>
+<th>Platform / Environment</th>
+<th>Underlying Mechanism</th>
+<th>Common Alternatives or Equivalents</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux (standard distributions)</td>
+<td><code>inotify</code> / <code>fanotify</code></td>
+<td><code>inotifywait</code>, <code>entr</code>, <code>fswatch</code>, <code>systemd.path</code></td>
+<td><code>inotifywait</code> natively supports all fine-grained events; evaluate <code>fanotify</code> for whole-filesystem auditing</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>FSEvents</code> / <code>kqueue</code></td>
+<td><code>fswatch</code>, <code>entr</code></td>
+<td><code>FSEvents</code> natively targets directory-tree events; <code>fswatch</code> provides a unified cross-platform interface</td>
+</tr>
+<tr>
+<td>FreeBSD / OpenBSD</td>
+<td><code>kqueue</code> (<code>EVFILT_VNODE</code>)</td>
+<td><code>fswatch</code>, <code>entr</code></td>
+<td><code>kqueue</code> requires registering a watch per open file descriptor, causing noticeable resource overhead on large directory trees</td>
+</tr>
+<tr>
+<td>BusyBox (embedded / minimal Alpine)</td>
+<td><code>inotify</code></td>
+<td><code>inotifyd</code></td>
+<td>Standard BusyBox omits <code>inotifywait</code>, but typically includes the minimal daemon <code>inotifyd PROG FILE1[:MASK]...</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="related-commands">Related Commands</h2>
+<ul>
+<li><code>inotifywatch</code>: Collects frequency statistics for <code>inotify</code> events over a specified time window.</li>
+<li><code>fswatch</code>: Cross-platform file-change monitor supporting Linux <code>inotify</code>, macOS <code>FSEvents</code>, and BSD <code>kqueue</code>.</li>
+<li><code>entr</code>: Lightweight utility for running arbitrary commands whenever files change, compatible with Linux and BSD/macOS.</li>
+<li><code>auditctl</code>: Configures Linux kernel audit rules to track which process and user accessed sensitive files.</li>
+<li><code>sysctl</code>: Inspects and tunes runtime kernel parameters such as <code>/proc/sys/fs/inotify/*</code>.</li>
+<li><code>tail</code>: Continuously follows log appends and log rotation by filename when invoked with <code>-F</code>.</li>
+</ul></div><button type="button" class="tag" data-share>Share article</button> <span data-share-status role="status"></span><div class="article-end"><p>References</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/inotifywait.md">github.com / source 1</a></li></ul><p>Attribution: linux-command contributors · MIT</p><nav aria-label="Article navigation" class="related"><a rel="prev" href="/knowledge/linux-init/">Previous: init</a><a rel="next" href="/read/legacy-7d15f1009affe13c/">Next: insmod</a></nav><h3>Related reading</h3><ul><li><a href="/knowledge/linux-builtin/">builtin</a></li><li><a href="/knowledge/linux-lvremove/">lvremove: Safely Removing LVM Logical Volumes</a></li><li><a href="/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>Feedback &amp; discussion</h2><p>Questions, corrections and suggestions are welcome on GitHub.</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2Fdiscussion%2Flegacy-3be523661256762a%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fknowledge%2Flinux-inotifywait%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Leave feedback on GitHub<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">Browse feedback</a></section></article><aside class="toc" aria-label="On this page"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>On this page</span><small class="toc-count">18</small></summary><ol><li class="toc-depth-2"><a href="#environment-verification-and-installation">Environment Verification and Installation</a></li><li class="toc-depth-3"><a href="#installing-via-a-package-manager">Installing via a Package Manager</a></li><li class="toc-depth-3"><a href="#building-from-source">Building from Source</a></li><li class="toc-depth-2"><a href="#basic-syntax-and-exit-status">Basic Syntax and Exit Status</a></li><li class="toc-depth-2"><a href="#core-options-and-arguments">Core Options and Arguments</a></li><li class="toc-depth-3"><a href="#common---format-placeholders">Common --format Placeholders</a></li><li class="toc-depth-2"><a href="#supported-event-types">Supported Event Types</a></li><li class="toc-depth-2"><a href="#kernel-parameters-and-resource-limits">Kernel Parameters and Resource Limits</a></li><li class="toc-depth-2"><a href="#practical-use-cases-and-reproducible-examples">Practical Use Cases and Reproducible Examples</a></li><li class="toc-depth-3"><a href="#1-basic-directory-watching-script-and-observing-editor-events">1. Basic Directory-Watching Script and Observing Editor Events</a></li><li class="toc-depth-3"><a href="#2-excluding-temporary-files-and-safely-driving-incremental-rsync">2. Excluding Temporary Files and Safely Driving Incremental rsync</a></li><li class="toc-depth-3"><a href="#3-single-shot-blocking-wait-for-file-readiness-in-deployment-or-ci-scripts">3. Single-Shot Blocking Wait for File Readiness in Deployment or CI Scripts</a></li><li class="toc-depth-3"><a href="#4-logging-configuration-changes-in-background-daemon-mode">4. Logging Configuration Changes in Background Daemon Mode</a></li><li class="toc-depth-2"><a href="#common-pitfalls-and-troubleshooting">Common Pitfalls and Troubleshooting</a></li><li class="toc-depth-2"><a href="#permissions-security-and-cross-platform-differences">Permissions, Security, and Cross-Platform Differences</a></li><li class="toc-depth-3"><a href="#permissions-and-auditing-boundaries">Permissions and Auditing Boundaries</a></li><li class="toc-depth-3"><a href="#linux-vs-bsd--macos--busybox-differences">Linux vs. BSD / macOS / BusyBox Differences</a></li><li class="toc-depth-2"><a href="#related-commands">Related Commands</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/">Weize Yuan</a><p>Technology, open source and continuous learning.</p></div><div class="footer-links"><a href="/projects/">Projects</a><a href="/open-source/">Open source</a><a href="/lab/">Lab</a><a href="/about/">About</a><a href="/experience/">Experience</a><a href="/education/">Education</a><a href="/publications/">Publications</a><a href="/certifications/">Certifications</a><a href="/notes/">Notes</a><a href="/contact/">Contact</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>Total visits <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Visitors (estimated) <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>Article views <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="Show visitor counts" data-disable="Disable analytics" data-unavailable="Counts temporarily unavailable"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>Show visitor counts</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/categories/">Categories</a><a href="/tags/">Tags</a><a href="/archives/">Archives</a><a href="/stats/">Statistics</a><a href="/guestbook/">Guestbook</a><a href="/privacy/">Privacy</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="en" data-placeholder="Search articles, projects, Linux commands, or terms…" data-empty="Type a keyword to search across articles, projects, and references." data-zero="No matching results. Try switching the language scope or using a shorter term." data-unavailable="Search index is unavailable until the site is built." data-searching="Searching…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">Search</h2></div><form method="dialog"><button class="tag qs-close" aria-label="Close search">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search articles, projects, Linux commands, or terms…" aria-label="Search" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="Search language scope"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">All</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="true" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="false" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="false" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">Type a keyword to search across articles, projects, and references.</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> Navigate</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> Open</span></span><a href="/search/">Full search page →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="Image viewer"><button autofocus id="close-image">Close image</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>

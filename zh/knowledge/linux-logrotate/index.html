@@ -4,74 +4,381 @@
         if (v === "light" || v === "dark")
           document.querySelector('meta[name="color-scheme"]').content = v;
       } catch {}
-    </script><title>logrotate — Weize Yuan</title><meta name="description" content="logrotate：对系统日志进行轮转、压缩和删除。"><link rel="canonical" href="https://yuanweize.github.io/zh/knowledge/linux-logrotate/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="logrotate"><meta property="og:description" content="logrotate：对系统日志进行轮转、压缩和删除。"><meta property="og:url" content="https://yuanweize.github.io/zh/knowledge/linux-logrotate/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta property="og:image:alt" content="logrotate"><meta name="twitter:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"logrotate","name":"logrotate","description":"logrotate：对系统日志进行轮转、压缩和删除。","inLanguage":"zh","url":"https://yuanweize.github.io/zh/knowledge/linux-logrotate/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/zh/knowledge/linux-logrotate/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2022-08-14","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://yuanweize.github.io/zh/"},{"@type":"ListItem","position":2,"name":"知识库","item":"https://yuanweize.github.io/zh/knowledge/"},{"@type":"ListItem","position":3,"name":"logrotate","item":"https://yuanweize.github.io/zh/knowledge/linux-logrotate/"}]}]</script><link rel="stylesheet" href="/_astro/Base.lDHnSxgK.css"></head><body><a class="skip" href="#main">跳至正文</a><header class="site-header shell"><a class="wordmark" href="/zh/" aria-label="HExLL 首页"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="主导航"><a href="/zh/blog/">博客</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a></nav><div class="header-tools"><a href="/zh/search/" class="search-link" aria-label="搜索"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>搜索</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="切换语言"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>中文</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>阅读语言</p><a href="/zh/knowledge/linux-logrotate/" lang="zh" aria-current="true"><span class="locale-option-main"><strong>简体中文</strong><small>中文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a><a href="/read/legacy-4b755c55e64b4b9f/" lang="en"><span class="locale-option-main"><strong>English</strong><small>保留原文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/cs/read/legacy-4b755c55e64b4b9f/" lang="cs"><span class="locale-option-main"><strong>Čeština</strong><small>保留原文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换外观" title="切换浅色、深色、系统"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="外观配色方案"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="打开导航菜单"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="移动端导航"><a href="/zh/blog/">博客</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a><hr><a href="/zh/series/">系列</a><a href="/zh/categories/">分类</a><a href="/zh/archives/">归档</a><a href="/zh/guestbook/">留言板</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="面包屑导航" class="breadcrumbs"><a href="/zh/">首页</a><span aria-hidden="true">/</span><a href="/zh/knowledge/">知识库</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:-10deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/zh/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux 命令</a></div><h1 data-pagefind-meta="title" lang="zh">logrotate</h1><p class="description" lang="zh">logrotate：对系统日志进行轮转、压缩和删除。</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 4 分钟阅读<div class="tags" style="margin-top:14px"><a class="tag" href="/zh/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/zh/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux 命令</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/zh/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Linux 命令参考手册</a></p><div data-reading-body lang="zh"><blockquote>
+    </script><title>logrotate — Weize Yuan</title><meta name="description" content="Linux 日志轮转工具 logrotate 参考手册：涵盖命令行选项、/etc/logrotate.conf 与 drop-in 配置指令、postrotate 信号通知、copytruncate 竞态风险、权限安全校验、故障排查及跨平台差异对比。"><link rel="canonical" href="https://yuanweize.github.io/zh/knowledge/linux-logrotate/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="logrotate"><meta property="og:description" content="Linux 日志轮转工具 logrotate 参考手册：涵盖命令行选项、/etc/logrotate.conf 与 drop-in 配置指令、postrotate 信号通知、copytruncate 竞态风险、权限安全校验、故障排查及跨平台差异对比。"><meta property="og:url" content="https://yuanweize.github.io/zh/knowledge/linux-logrotate/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"logrotate","name":"logrotate","description":"Linux 日志轮转工具 logrotate 参考手册：涵盖命令行选项、/etc/logrotate.conf 与 drop-in 配置指令、postrotate 信号通知、copytruncate 竞态风险、权限安全校验、故障排查及跨平台差异对比。","inLanguage":"zh","url":"https://yuanweize.github.io/zh/knowledge/linux-logrotate/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/zh/knowledge/linux-logrotate/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2026-12-12","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://yuanweize.github.io/zh/"},{"@type":"ListItem","position":2,"name":"知识库","item":"https://yuanweize.github.io/zh/knowledge/"},{"@type":"ListItem","position":3,"name":"logrotate","item":"https://yuanweize.github.io/zh/knowledge/linux-logrotate/"}]}]</script><link rel="stylesheet" href="/_astro/Base.AIKX0HDa.css"></head><body><a class="skip" href="#main">跳至正文</a><header class="site-header shell"><a class="wordmark" href="/zh/" aria-label="HExLL 首页"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="主导航"><a href="/zh/blog/">博客</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a></nav><div class="header-tools"><a href="/zh/search/" class="search-link" aria-label="搜索"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>搜索</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="切换语言"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>中文</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>阅读语言</p><a href="/zh/knowledge/linux-logrotate/" lang="zh" aria-current="true"><span class="locale-option-main"><strong>简体中文</strong><small>中文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a><a href="/read/legacy-4b755c55e64b4b9f/" lang="en"><span class="locale-option-main"><strong>English</strong><small>保留原文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/cs/read/legacy-4b755c55e64b4b9f/" lang="cs"><span class="locale-option-main"><strong>Čeština</strong><small>保留原文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换外观" title="切换浅色、深色、系统"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="外观配色方案"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="打开导航菜单"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="移动端导航"><a href="/zh/blog/">博客</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a><hr><a href="/zh/series/">系列</a><a href="/zh/categories/">分类</a><a href="/zh/archives/">归档</a><a href="/zh/guestbook/">留言板</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="面包屑导航" class="breadcrumbs"><a href="/zh/">首页</a><span aria-hidden="true">/</span><a href="/zh/knowledge/">知识库</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:-10deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/zh/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux 命令</a></div><h1 data-pagefind-meta="title" lang="zh">logrotate</h1><p class="description" lang="zh">Linux 日志轮转工具 logrotate 参考手册：涵盖命令行选项、/etc/logrotate.conf 与 drop-in 配置指令、postrotate 信号通知、copytruncate 竞态风险、权限安全校验、故障排查及跨平台差异对比。</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 13 分钟阅读<div class="tags" style="margin-top:14px"><a class="tag" href="/zh/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/zh/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux 命令</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/zh/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Linux 命令参考手册</a></p><div data-reading-body lang="zh"><blockquote>
 <p>来源：<a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/logrotate.md">linux-command 贡献者</a> · <a href="/licenses/linux-command.txt">MIT 许可</a>。</p>
 </blockquote>
-<p>对系统日志进行轮转、压缩和删除。</p>
-<h2 id="补充说明">补充说明</h2>
-<p><strong>logrotate 命令</strong> 用于对系统日志进行轮转、压缩和删除，也可以将日志发送到指定邮箱。使用 logrotate 命令可以方便地管理系统生成的日志文件。每个日志文件都可以设置为每日、每周或每月处理，也可以在文件过大时立即处理。你必须自行编辑配置文件；默认配置文件存放在 <code>/etc/logrotate.conf</code>。</p>
-<h3 id="语法">语法</h3>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">logrotate(选项</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">参数</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span></code></pre>
-<h3 id="选项">选项</h3>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-?或--help：在线帮助；</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-d或--debug：详细显示指令执行过程，便于排错或了解程序执行的情况；</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-f或--force</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ：强行启动记录文件维护操作，纵使logrotate指令认为没有需要亦然；</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-s</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;状态文件>或--state=&#x3C;状态文件>：使用指定的状态文件；</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-v或--version：显示指令执行过程；</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-usage：显示指令基本用法。</span></span></code></pre>
-<h3 id="参数">参数</h3>
-<p>配置文件：指定lograote指令的配置文件。</p>
-<h3 id="实例">实例</h3>
-<p>crontab 会定时调用 logrotate 命令，相关配置位于 <code>/etc/cron.daily/logrotate</code> 文件中。</p>
-<p>logrotate 的配置文件 <code>/etc/logrotate.conf</code> 定义了对 <code>/etc/logrotate.d</code> 目录下自定义日志配置的引用。</p>
-<p>在 <code>/etc/logrotate.d</code> 目录下创建任意后缀名的文件，即可使用该文件对日志进行轮转。</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">/tmp/log/log.txt</span></span>
-<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    copytruncate</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    daily</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    rotate</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 30</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    missingok</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    ifempty</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    compress</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    noolddir</span></span>
-<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
-<p>这个配置文件表示对 <code>/tmp/log/log.txt</code> 文件进行轮转和压缩。</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>compress                 通过gzip 压缩转储以后的日志</span></span>
-<span class="line"><span>nocompress               不做gzip压缩处理</span></span>
-<span class="line"><span>copytruncate             用于还在打开中的日志文件，把当前日志备份并截断；是先拷贝再清空的方式，拷贝和清空之间有一个时间差，可能会丢失部分日志数据。</span></span>
-<span class="line"><span>nocopytruncate 备份日志文件不过不截断</span></span>
-<span class="line"><span>create mode owner group  轮转时指定创建新文件的属性，如create 0777 nobody nobody</span></span>
-<span class="line"><span>nocreate                 不建立新的日志文件</span></span>
-<span class="line"><span>delaycompress            和compress 一起使用时，转储的日志文件到下一次转储时才压缩</span></span>
-<span class="line"><span>nodelaycompress          覆盖 delaycompress 选项，转储同时压缩</span></span>
-<span class="line"><span>missingok                如果日志丢失，不报错继续滚动下一个日志</span></span>
-<span class="line"><span>errors address           专储时的错误信息发送到指定的Email 地址</span></span>
-<span class="line"><span>ifempty                  即使日志文件为空文件也做轮转，这个是logrotate的缺省选项。</span></span>
-<span class="line"><span>notifempty               当日志文件为空时，不进行轮转</span></span>
-<span class="line"><span>mail address             把转储的日志文件发送到指定的E-mail 地址</span></span>
-<span class="line"><span>nomail                   转储时不发送日志文件</span></span>
-<span class="line"><span>olddir directory         转储后的日志文件放入指定的目录，必须和当前日志文件在同一个文件系统</span></span>
-<span class="line"><span>noolddir                 转储后的日志文件和当前日志文件放在同一个目录下</span></span>
-<span class="line"><span>sharedscripts            运行postrotate脚本，作用是在所有日志都轮转后统一执行一次脚本。如果没有配置这个，那么每个日志轮转后都会执行一次脚本</span></span>
-<span class="line"><span>prerotate                在logrotate转储之前需要执行的指令，例如修改文件的属性等动作；必须独立成行</span></span>
-<span class="line"><span>postrotate               在logrotate转储之后需要执行的指令，例如重新启动 (kill -HUP) 某个服务！必须独立成行</span></span>
-<span class="line"><span>daily                    指定转储周期为每天</span></span>
-<span class="line"><span>weekly                   指定转储周期为每周</span></span>
-<span class="line"><span>monthly                  指定转储周期为每月</span></span>
-<span class="line"><span>rotate count             指定日志文件删除之前转储的次数，0 指没有备份，5 指保留5 个备份</span></span>
-<span class="line"><span>dateext                  使用当期日期作为命名格式</span></span>
-<span class="line"><span>dateformat .%s           配合dateext使用，紧跟在下一行出现，定义文件切割后的文件名，必须配合dateext使用，只支持 %Y %m %d %s 这四个参数</span></span>
-<span class="line"><span>size(或minsize) log-size 当日志文件到达指定的大小时才转储</span></span></code></pre>
-<h3 id="注意事项">注意事项</h3>
-<p>在 <code>/etc/logrotate.d</code> 目录下创建任意后缀名的文件。</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">/tmp/log/log*</span></span>
-<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    copytruncate</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    daily</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    rotate</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 30</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    missingok</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    ifempty</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    compress</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    noolddir</span></span>
-<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
-<p>这种情况下，轮转后的日志还会再次被轮转，因为轮转后的文件名也以 log 开头。</p></div><button type="button" class="tag" data-share>分享文章</button> <span data-share-status role="status"></span><div class="article-end"><p>参考资料</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/logrotate.md">github.com / 来源 1</a></li></ul><p>署名: linux-command contributors · MIT</p><nav aria-label="文章导航" class="related"><a rel="prev" href="/zh/knowledge/linux-logout/">上一篇: logout</a><a rel="next" href="/zh/knowledge/linux-logsave/">下一篇: logsave</a></nav><h3>相关阅读</h3><ul><li><a href="/zh/knowledge/linux-builtin/">builtin</a></li><li><a href="/zh/knowledge/linux-lvremove/">lvremove</a></li><li><a href="/zh/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>留言与讨论</h2><p>欢迎通过 GitHub 提问、纠错或分享建议。</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2F2022%2F08%2F14%2FLinux-command%2Flogrotate%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fzh%2Fknowledge%2Flinux-logrotate%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>在 GitHub 留言<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">查看已有讨论</a></section></article><aside class="toc" aria-label="本页目录"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>本页目录</span><small class="toc-count">6</small></summary><ol><li class="toc-depth-2"><a href="#补充说明">补充说明</a></li><li class="toc-depth-3"><a href="#语法">语法</a></li><li class="toc-depth-3"><a href="#选项">选项</a></li><li class="toc-depth-3"><a href="#参数">参数</a></li><li class="toc-depth-3"><a href="#实例">实例</a></li><li class="toc-depth-3"><a href="#注意事项">注意事项</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/zh/">Weize Yuan</a><p>独立工程实践，持续学习。</p></div><div class="footer-links"><a href="/zh/projects/">项目</a><a href="/zh/open-source/">开源</a><a href="/zh/lab/">实验室</a><a href="/zh/about/">关于</a><a href="/zh/experience/">经历</a><a href="/zh/education/">教育</a><a href="/zh/publications/">出版物</a><a href="/zh/certifications/">证书</a><a href="/zh/notes/">笔记</a><a href="/zh/contact/">联系</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>累计访问 <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>累计访客（估算） <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>本文阅读 <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="显示访问统计" data-disable="关闭统计" data-unavailable="统计暂不可用"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>显示访问统计</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/zh/categories/">分类</a><a href="/zh/tags/">标签</a><a href="/zh/archives/">归档</a><a href="/zh/stats/">统计</a><a href="/zh/guestbook/">留言板</a><a href="/zh/privacy/">隐私</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="zh" data-placeholder="搜索文章、项目、Linux 命令或技术术语…" data-empty="输入关键词开始搜索（支持中/英/捷克语及混合技术术语）。" data-zero="未找到匹配内容。试试切换语言范围或更换更短的关键词。" data-unavailable="搜索索引暂不可用，请先完成静态构建。" data-searching="正在搜索…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">搜索</h2></div><form method="dialog"><button class="tag qs-close" aria-label="关闭搜索">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索文章、项目、Linux 命令或技术术语…" aria-label="搜索" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="搜索语言范围"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">全部语言</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="false" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="true" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="false" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">输入关键词开始搜索（支持中/英/捷克语及混合技术术语）。</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> 上下选择</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> 打开</span></span><a href="/zh/search/">打开完整搜索页 →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="图片预览"><button autofocus id="close-image">关闭图片</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>
+<p><code>logrotate</code> 用于按时间周期或文件大小对系统及应用日志进行自动轮转（rotation）、压缩、删除，并在需要时通过邮件发送旧日志。它并非长驻内存的守护进程，而是由计划任务按固定频率触发的一批处理工具。每个日志条目都可以独立配置为按小时、每日、每周、每月或达到指定体积阈值时触发处理，默认主配置文件为 <code>/etc/logrotate.conf</code>。</p>
+<h2 id="工作机制与调度方式">工作机制与调度方式</h2>
+<p><code>logrotate</code> 每次运行都会读取配置文件和状态文件（state file，常见默认路径为 <code>/var/lib/logrotate/status</code> 或 <code>/var/lib/logrotate.status</code>）。状态文件记录了每个日志文件路径最近一次被轮转的时间戳，从而判断在 <code>daily</code>、<code>weekly</code>、<code>monthly</code> 等周期配置下本次运行是否需要执行切换。</p>
+<p>在传统 SysVinit 或基于 cron 的发行版中，调度脚本通常位于 <code>/etc/cron.daily/logrotate</code>；而在使用 systemd 的现代 Linux 发行版中，则多由 <code>logrotate.timer</code> 与 <code>logrotate.service</code> 每日定时触发。主配置文件 <code>/etc/logrotate.conf</code> 通常包含全局默认策略，并通过 <code>include /etc/logrotate.d</code> 加载第三方软件包或管理员编写的独立配置。在 <code>/etc/logrotate.d/</code> 目录下创建的自定义配置文件无需特定扩展名即可生效，但应避开包管理器保留的备份后缀（如 <code>.rpmnew</code>、<code>.dpkg-dist</code>、<code>~</code> 等受 <code>tabooext</code> 排除的后缀）。</p>
+<h2 id="语法与命令行选项">语法与命令行选项</h2>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">logrotate</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [选项] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">配置文件...</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">></span></span></code></pre>
+<p>命令行至少需要传入一个配置文件路径（例如 <code>/etc/logrotate.conf</code> 或 <code>/etc/logrotate.d/nginx</code>）。</p>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>长选项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-?</code></td>
+<td><code>--help</code></td>
+<td>显示完整命令行帮助信息并退出</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td><code>--debug</code></td>
+<td>开启调试模式（dry-run），详细输出匹配与判断过程，但不实际修改任何日志或状态文件；隐含 <code>-v</code></td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td><code>--force</code></td>
+<td>强制执行轮转，无视周期与大小条件，常用于新配置上线后的即时验证</td>
+</tr>
+<tr>
+<td><code>-s &#x3C;文件></code></td>
+<td><code>--state=&#x3C;文件></code></td>
+<td>指定自定义状态文件路径，非 root 用户调试或隔离环境执行时尤为常用</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td><code>--verbose</code></td>
+<td>输出详细的执行过程日志（注：部分早期中文资料误将 <code>-v</code> 标为 <code>--version</code>，实际 <code>-v</code> 对应 <code>--verbose</code>）</td>
+</tr>
+<tr>
+<td>仅长选项</td>
+<td><code>--version</code></td>
+<td>打印 <code>logrotate</code> 版本信息并退出</td>
+</tr>
+<tr>
+<td>仅长选项</td>
+<td><code>--usage</code></td>
+<td>显示简短的命令用法摘要（部分早期资料记作 <code>-usage</code>，GNU popt 解析下标准写法为 <code>--usage</code>）</td>
+</tr>
+<tr>
+<td><code>-l &#x3C;文件></code></td>
+<td><code>--log=&#x3C;文件></code></td>
+<td>将运行期间的详细输出写入指定日志文件，便于无人值守调度排错</td>
+</tr>
+<tr>
+<td><code>-m &#x3C;命令></code></td>
+<td><code>--mail=&#x3C;命令></code></td>
+<td>覆盖默认邮件发送程序（通常为 <code>/usr/bin/mail</code>）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="常用配置指令详解">常用配置指令详解</h2>
+<p>配置文件支持全局段与按路径块 <code>{ ... }</code> 定义局部策略，局部指令会覆盖全局默认值。</p>
+<h3 id="轮转周期与文件体积控制">轮转周期与文件体积控制</h3>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hourly</code></td>
+<td>按小时轮转（需调度器本身每小时触发 <code>logrotate</code>，仅靠 <code>cron.daily</code> 无法达到每小时效果）</td>
+</tr>
+<tr>
+<td><code>daily</code></td>
+<td>指定轮转周期为每天</td>
+</tr>
+<tr>
+<td><code>weekly</code></td>
+<td>指定轮转周期为每周（通常在周日或距离上次满 7 天时触发）</td>
+</tr>
+<tr>
+<td><code>monthly</code></td>
+<td>指定轮转周期为每月（在每月首次运行时触发）</td>
+</tr>
+<tr>
+<td><code>yearly</code></td>
+<td>当年份变更时触发轮转</td>
+</tr>
+<tr>
+<td><code>size &#x3C;大小></code></td>
+<td>仅当日志文件达到指定大小时才轮转，<strong>忽略</strong>时间周期设置；支持 <code>k</code>、<code>M</code>、<code>G</code> 后缀（纯数字默认单位为字节）</td>
+</tr>
+<tr>
+<td><code>minsize &#x3C;大小></code></td>
+<td>只有同时满足时间周期且文件达到指定大小时才轮转</td>
+</tr>
+<tr>
+<td><code>maxsize &#x3C;大小></code></td>
+<td>即使尚未到达时间周期，只要日志超过该体积上限就会立即提前轮转</td>
+</tr>
+<tr>
+<td><code>rotate &#x3C;count></code></td>
+<td>删除旧日志前保留的归档份数；<code>0</code> 表示不保留备份（直接截断或删除），<code>5</code> 表示保留 5 个历史副本</td>
+</tr>
+<tr>
+<td><code>maxage &#x3C;days></code></td>
+<td>删除超过指定天数的已轮转归档文件</td>
+</tr>
+</tbody>
+</table>
+<h3 id="归档命名目录与压缩">归档命名、目录与压缩</h3>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compress</code></td>
+<td>使用 gzip 压缩转储后的旧日志</td>
+</tr>
+<tr>
+<td><code>nocompress</code></td>
+<td>不对转储日志进行压缩处理</td>
+</tr>
+<tr>
+<td><code>delaycompress</code></td>
+<td>配合 <code>compress</code> 使用，将本次轮转产生的旧日志推迟到下一次轮转时再压缩，避免进程尚未关闭文件描述符时写入损坏</td>
+</tr>
+<tr>
+<td><code>nodelaycompress</code></td>
+<td>覆盖 <code>delaycompress</code>，轮转当次立即执行压缩</td>
+</tr>
+<tr>
+<td><code>compresscmd &#x3C;命令></code></td>
+<td>自定义压缩程序（如 <code>zstd</code> 或 <code>xz</code>），可配合 <code>uncompresscmd</code> 与 <code>compressext</code> 调整扩展名</td>
+</tr>
+<tr>
+<td><code>dateext</code></td>
+<td>使用当前日期作为归档文件后缀，而非默认的 <code>.1</code>、<code>.2</code> 递增数字序号</td>
+</tr>
+<tr>
+<td><code>dateformat &#x3C;格式></code></td>
+<td>配合 <code>dateext</code> 使用（建议紧跟在 <code>dateext</code> 之后），自定义后缀格式；传统版本主要支持 <code>%Y</code>、<code>%m</code>、<code>%d</code>、<code>%s</code>（如 <code>dateformat .%s</code> 或 <code>dateformat -%Y%m%d</code>），较新版本亦支持 <code>%H</code>、<code>%M</code></td>
+</tr>
+<tr>
+<td><code>olddir &#x3C;目录></code></td>
+<td>将轮转后的历史归档放入指定目录；该目录<strong>必须</strong>与当前日志位于同一文件系统（挂载点），以保证原子重命名操作成功</td>
+</tr>
+<tr>
+<td><code>noolddir</code></td>
+<td>将归档日志直接保存在当前日志文件所在目录下</td>
+</tr>
+</tbody>
+</table>
+<h3 id="文件切换方式空文件与脚本钩子">文件切换方式、空文件与脚本钩子</h3>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create [mode owner group]</code></td>
+<td>重命名旧日志后立即创建新的空日志文件，并可指定权限位、属主与属组（如 <code>create 0640 www-data adm</code> 或 <code>create 0777 nobody nobody</code>）</td>
+</tr>
+<tr>
+<td><code>nocreate</code></td>
+<td>轮转后不新建空日志文件（常由服务自身按需创建）</td>
+</tr>
+<tr>
+<td><code>copytruncate</code></td>
+<td>针对仍处于打开状态且无法响应重载信号的日志文件，先将当前内容拷贝为归档，再将原文件大小截断为 0；拷贝与清空之间存在时间窗口，高并发写入时可能丢失少量日志数据</td>
+</tr>
+<tr>
+<td><code>nocopytruncate</code></td>
+<td>备份日志文件但不清空原文件（较少单独用于常规日志，需谨慎避免磁盘继续增长）</td>
+</tr>
+<tr>
+<td><code>ifempty</code></td>
+<td>即使日志文件为空（0 字节）也执行轮转，这也是 <code>logrotate</code> 的默认缺省行为</td>
+</tr>
+<tr>
+<td><code>notifempty</code></td>
+<td>当日志文件为空时不执行轮转</td>
+</tr>
+<tr>
+<td><code>missingok</code></td>
+<td>如果目标日志文件不存在，不报错并继续处理配置中的下一项</td>
+</tr>
+<tr>
+<td><code>nomissingok</code></td>
+<td>日志文件缺失时输出错误信息（默认行为）</td>
+</tr>
+<tr>
+<td><code>sharedscripts</code></td>
+<td>对同一配置块匹配到的多个日志文件，所有文件完成轮转后仅统一执行一次 <code>prerotate</code> / <code>postrotate</code> 脚本；若未启用，则每轮转一个文件就执行一次脚本</td>
+</tr>
+<tr>
+<td><code>prerotate ... endscript</code></td>
+<td>轮转开始前执行的 shell 指令块（如调整文件属性），<code>prerotate</code> 与 <code>endscript</code> 必须各自独立成行</td>
+</tr>
+<tr>
+<td><code>postrotate ... endscript</code></td>
+<td>轮转完成后执行的 shell 指令块（如向服务发送 <code>USR1</code> 或 <code>HUP</code> 信号以重新打开日志文件），同样必须独立成行</td>
+</tr>
+<tr>
+<td><code>su &#x3C;user> &#x3C;group></code></td>
+<td>指定执行该配置块轮转时切换的用户和组，常用于非 root 属主、或组可写的日志目录</td>
+</tr>
+<tr>
+<td><code>mail &#x3C;address></code></td>
+<td>将即将被删除（超出 <code>rotate</code> 保留数）的旧日志内容发送到指定邮箱</td>
+</tr>
+<tr>
+<td><code>nomail</code></td>
+<td>轮转或过期删除时不发送邮件</td>
+</tr>
+<tr>
+<td><code>errors &#x3C;address></code></td>
+<td>早期版本用于将轮转错误信息发送至指定邮箱；现代上游 <code>logrotate</code> 已移除该指令，错误通常直接经由 cron 或 systemd 日志体系上抛</td>
+</tr>
+</tbody>
+</table>
+<h2 id="典型实战场景与可复现示例">典型实战场景与可复现示例</h2>
+<h3 id="1-基础单文件配置与-copytruncate-模式">1. 基础单文件配置与 <code>copytruncate</code> 模式</h3>
+<p>在 <code>/etc/logrotate.d/</code> 目录下新建配置（例如 <code>/etc/logrotate.d/custom-app</code>），对 <code>/tmp/log/log.txt</code> 执行每日轮转、压缩并保留 30 天份：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>/tmp/log/log.txt</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>    copytruncate</span></span>
+<span class="line"><span>    daily</span></span>
+<span class="line"><span>    rotate 30</span></span>
+<span class="line"><span>    missingok</span></span>
+<span class="line"><span>    ifempty</span></span>
+<span class="line"><span>    compress</span></span>
+<span class="line"><span>    noolddir</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>如果应用自身未实现 <code>USR1</code> / <code>HUP</code> 日志重开逻辑，使用 <code>copytruncate</code> 可以无需重启进程就释放活跃日志体积。但如果写入速率极高，在 <code>cp</code> 与 <code>truncate</code> 之间仍会产生数据丢失窗口。</p>
+<h3 id="2-生产服务标准方案create--delaycompress--postrotate">2. 生产服务标准方案：<code>create</code> + <code>delaycompress</code> + <code>postrotate</code></h3>
+<p>对于 Nginx、HAProxy 或支持信号重开日志句柄的服务，最佳实践是重命名并新建空文件（零日志丢失），同时结合 <code>sharedscripts</code> 与 <code>delaycompress</code>：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>/var/log/nginx/*.log {</span></span>
+<span class="line"><span>    daily</span></span>
+<span class="line"><span>    maxsize 200M</span></span>
+<span class="line"><span>    missingok</span></span>
+<span class="line"><span>    rotate 14</span></span>
+<span class="line"><span>    compress</span></span>
+<span class="line"><span>    delaycompress</span></span>
+<span class="line"><span>    notifempty</span></span>
+<span class="line"><span>    create 0640 www-data adm</span></span>
+<span class="line"><span>    sharedscripts</span></span>
+<span class="line"><span>    postrotate</span></span>
+<span class="line"><span>        if [ -f /run/nginx.pid ]; then</span></span>
+<span class="line"><span>            kill -USR1 "$(cat /run/nginx.pid)"</span></span>
+<span class="line"><span>        fi</span></span>
+<span class="line"><span>    endscript</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>工作流程如下：</p>
+<ol>
+<li><code>logrotate</code> 将 <code>access.log</code> 原子重命名为 <code>access.log.1</code>（此时 Nginx 进程仍持有原 inode 的文件描述符，继续向 <code>access.log.1</code> 写入，因此不会丢日志）。</li>
+<li>根据 <code>create 0640 www-data adm</code> 创建新的空 <code>access.log</code>。</li>
+<li>所有匹配文件轮转完毕后，<code>sharedscripts</code> 保证 <code>postrotate</code> 仅执行一次，向主进程发送 <code>USR1</code> 信号，Nginx 随即关闭旧句柄并打开新的 <code>access.log</code>。</li>
+<li>得益于 <code>delaycompress</code>，<code>access.log.1</code> 不会在信号切换瞬间被 gzip 读取，而是在次日变为 <code>access.log.2.gz</code>，彻底规避压缩损坏风险。</li>
+</ol>
+<h3 id="3-使用-dateext-与本地隔离测试不污染系统状态">3. 使用 <code>dateext</code> 与本地隔离测试（不污染系统状态）</h3>
+<p>在测试环境或需要非 root 用户验证新配置时，可通过 <code>-d</code> 演练与 <code>-s</code> 指定独立状态文件，完全避免影响 <code>/var/lib/logrotate/status</code>：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/old</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'line1\nline2\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/app.log</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'EOF'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/app.conf</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">/tmp/lr-demo/app.log {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    daily</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    rotate 7</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    dateext</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    dateformat -%Y%m%d-%s</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    compress</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    olddir /tmp/lr-demo/old</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    missingok</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    notifempty</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">EOF</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 1. 先进行干跑（dry-run）检查语法、权限和匹配情况</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">logrotate</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/state</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/app.conf</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 2. 确认无误后强制触发一次实际轮转</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">logrotate</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -v</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/state</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/app.conf</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 3. 观察归档目录与自定义状态文件</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -la</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/old</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /tmp/lr-demo/state</span></span></code></pre>
+<h2 id="常见陷阱与排障">常见陷阱与排障</h2>
+<h3 id="通配符匹配导致反复嵌套轮转">通配符匹配导致反复嵌套轮转</h3>
+<p>在配置路径中使用过于宽泛的通配符（glob pattern）是常见故障源。例如下面这种写法：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>/tmp/log/log*</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>    copytruncate</span></span>
+<span class="line"><span>    daily</span></span>
+<span class="line"><span>    rotate 30</span></span>
+<span class="line"><span>    missingok</span></span>
+<span class="line"><span>    ifempty</span></span>
+<span class="line"><span>    compress</span></span>
+<span class="line"><span>    noolddir</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>由于归档后的文件（如 <code>log.txt.1.gz</code>）同样以 <code>log</code> 开头且位于同一目录下，下一次运行 <code>logrotate</code> 时 <code>/tmp/log/log*</code> 会把已压缩的归档再次纳入轮转队列，进而生成 <code>log.txt.1.gz.1.gz</code> 等无限嵌套文件，迅速耗尽 inode 或触发文件名长度上限错误。</p>
+<p>修复方式包括：</p>
+<ul>
+<li>尽量使用精确文件路径（如 <code>/tmp/log/log.txt</code>）或带明确后缀的通配符（如 <code>/tmp/log/*.log</code>）；</li>
+<li>启用 <code>olddir</code> 将归档移出原匹配目录；</li>
+<li>在全局或局部配置中确认 <code>tabooext</code> 正确排除了 <code>.gz</code> 等压缩后缀（仅靠 <code>tabooext</code> 对非配置文件生效，不能替代精确的日志路径通配符）。</li>
+</ul>
+<h3 id="权限安全报错导致静默跳过">权限安全报错导致静默跳过</h3>
+<p>运行 <code>logrotate</code> 时若出现类似如下错误：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>error: skipping "/var/log/myapp/app.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.</span></span></code></pre>
+<p>这是因为日志所在父目录对非 root 属组可写，而 <code>logrotate</code> 默认以 root 身份运行。如果不加校验直接在该目录重命名或创建文件，存在符号链接劫持（symlink attack）提权风险。解决办法是收紧目录权限（例如 <code>chmod 755</code> 并设属主为 <code>root</code>），或者在对应配置块显式声明 <code>su &#x3C;appuser> &#x3C;appgroup></code>，让 <code>logrotate</code> 降权处理该目录。</p>
+<h3 id="日志轮转后磁盘空间未释放">日志轮转后磁盘空间未释放</h3>
+<p>若使用 <code>create</code> 模式但忘记在 <code>postrotate</code> 中通知进程重新打开日志文件（或服务忽略了该信号），进程会继续向已被重命名甚至被后续周期 <code>unlink</code> 删除的旧文件描述符写入。此时使用 <code>ls</code> 看到的目录体积很小，但 <code>df -h</code> 显示磁盘仍然爆满。可用以下命令定位已删除但仍被占用的句柄：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">lsof</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +L1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> deleted</span></span></code></pre>
+<p>定位到进程后，重新加载服务并核查 <code>postrotate</code> 脚本退出状态码即可恢复。</p>
+<h3 id="olddir-跨挂载点报错"><code>olddir</code> 跨挂载点报错</h3>
+<p>如果 <code>olddir</code> 指向的目录与源日志不在同一个文件系统（mount point）上，底层的 <code>rename(2)</code> 系统调用会返回 <code>EXDEV</code>（Invalid cross-device link）错误，导致归档失败。归档压缩前必须确保两者位于同一分区；若需异地或跨盘归档，可在 <code>postrotate</code> 或 <code>lastaction</code> 中通过 <code>rsync</code>/<code>mv</code> 异步迁移已生成的 <code>.gz</code> 文件。</p>
+<h2 id="性能安全性与权限要点">性能、安全性与权限要点</h2>
+<ol>
+<li><strong>压缩引起的 CPU 与 I/O 尖峰</strong>：当单台宿主机存在数十 GB 日志并在同一时间窗口（如凌晨 <code>cron.daily</code>）集中触发 <code>gzip</code> 压缩时，磁盘读写和单核 CPU 会瞬间打满。建议对大流量业务日志配置 <code>delaycompress</code>，配合 <code>compresscmd /usr/bin/zstd</code>、<code>compressext .zst</code> 与 <code>uncompresscmd /usr/bin/unzstd</code> 降低压缩耗时与 CPU 争抢。</li>
+<li><strong>符号链接与目录安全</strong>：不要把日志目录设为 <code>777</code> 或任意普通用户可写而不配置 <code>su</code>；同时避免将符号链接本身作为轮转目标路径。</li>
+<li><strong>脚本幂等性与失败传播</strong>：<code>prerotate</code> / <code>postrotate</code> 脚本返回非零退出状态码会中断当前日志条目的后续处理并记录报错。脚本内应使用 <code>|| true</code> 或精确判断 PID 文件是否存在，避免服务未启动时引发整个配置块的轮转异常。</li>
+</ol>
+<h2 id="跨平台与工具生态差异">跨平台与工具生态差异</h2>
+<table>
+<thead>
+<tr>
+<th>平台 / 环境</th>
+<th>原生轮转机制</th>
+<th>差异与注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GNU/Linux（RHEL / Debian / Ubuntu 等）</td>
+<td>标准 <code>logrotate</code>（C 实现，依赖 <code>popt</code>）</td>
+<td>默认随系统预装，通过 <code>cron.daily</code> 或 <code>systemd</code> 定时器触发；现代版本完整支持 <code>su</code>、<code>maxsize</code>、<code>hourly</code> 等指令</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>原生使用 <code>newsyslog</code>（<code>/etc/newsyslog.conf</code>、<code>/etc/newsyslog.d/</code>）与统一日志系统 <code>log</code></td>
+<td>系统不预装 <code>logrotate</code>，需要时可通过 Homebrew（<code>brew install logrotate</code>）安装，并配合 <code>launchd</code> plist 定时调度</td>
+</tr>
+<tr>
+<td>FreeBSD / OpenBSD / NetBSD</td>
+<td>原生使用 BSD <code>newsyslog</code></td>
+<td>语法采用单行表格配置，与 <code>logrotate</code> 配置不兼容；<code>logrotate</code> 可作为第三方包安装</td>
+</tr>
+<tr>
+<td>BusyBox / 嵌入式容器环境</td>
+<td>内置 <code>syslogd -s &#x3C;KB> -b &#x3C;保留份数></code> 环形/大小轮转</td>
+<td>精简版 BusyBox 默认不含独立 <code>logrotate</code> 二进制；Alpine Linux 可通过 <code>apk add logrotate</code> 单独安装</td>
+</tr>
+</tbody>
+</table>
+<h3 id="相关命令与配合工具">相关命令与配合工具</h3>
+<ul>
+<li><strong><code>journalctl</code></strong>：管理 <code>systemd-journald</code> 的二进制系统日志，本身不依赖 <code>logrotate</code>，需在 <code>/etc/systemd/journald.conf</code> 配置 <code>SystemMaxUse=</code> 或通过 <code>journalctl --vacuum-size=500M</code> 清理。</li>
+<li><strong><code>newsyslog</code></strong>：macOS 与 BSD 系列生态下的原生日志轮转守护工具。</li>
+<li><strong><code>lsof</code> / <code>fuser</code></strong>：排查 <code>logrotate</code> 切换文件后服务未释放旧文件描述符的问题。</li>
+<li><strong><code>crontab</code> / <code>systemctl list-timers</code></strong>：确认 <code>logrotate</code> 是否按预期频率被调度执行。</li>
+</ul></div><button type="button" class="tag" data-share>分享文章</button> <span data-share-status role="status"></span><div class="article-end"><p>参考资料</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/logrotate.md">github.com / 来源 1</a></li></ul><p>署名: linux-command contributors · MIT</p><nav aria-label="文章导航" class="related"><a rel="prev" href="/zh/knowledge/linux-logout/">上一篇: logout</a><a rel="next" href="/zh/knowledge/linux-logsave/">下一篇: logsave</a></nav><h3>相关阅读</h3><ul><li><a href="/zh/knowledge/linux-builtin/">builtin</a></li><li><a href="/zh/knowledge/linux-lvremove/">lvremove</a></li><li><a href="/zh/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>留言与讨论</h2><p>欢迎通过 GitHub 提问、纠错或分享建议。</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2F2022%2F08%2F14%2FLinux-command%2Flogrotate%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fzh%2Fknowledge%2Flinux-logrotate%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>在 GitHub 留言<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">查看已有讨论</a></section></article><aside class="toc" aria-label="本页目录"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>本页目录</span><small class="toc-count">18</small></summary><ol><li class="toc-depth-2"><a href="#工作机制与调度方式">工作机制与调度方式</a></li><li class="toc-depth-2"><a href="#语法与命令行选项">语法与命令行选项</a></li><li class="toc-depth-2"><a href="#常用配置指令详解">常用配置指令详解</a></li><li class="toc-depth-3"><a href="#轮转周期与文件体积控制">轮转周期与文件体积控制</a></li><li class="toc-depth-3"><a href="#归档命名目录与压缩">归档命名、目录与压缩</a></li><li class="toc-depth-3"><a href="#文件切换方式空文件与脚本钩子">文件切换方式、空文件与脚本钩子</a></li><li class="toc-depth-2"><a href="#典型实战场景与可复现示例">典型实战场景与可复现示例</a></li><li class="toc-depth-3"><a href="#1-基础单文件配置与-copytruncate-模式">1. 基础单文件配置与 copytruncate 模式</a></li><li class="toc-depth-3"><a href="#2-生产服务标准方案create--delaycompress--postrotate">2. 生产服务标准方案：create + delaycompress + postrotate</a></li><li class="toc-depth-3"><a href="#3-使用-dateext-与本地隔离测试不污染系统状态">3. 使用 dateext 与本地隔离测试（不污染系统状态）</a></li><li class="toc-depth-2"><a href="#常见陷阱与排障">常见陷阱与排障</a></li><li class="toc-depth-3"><a href="#通配符匹配导致反复嵌套轮转">通配符匹配导致反复嵌套轮转</a></li><li class="toc-depth-3"><a href="#权限安全报错导致静默跳过">权限安全报错导致静默跳过</a></li><li class="toc-depth-3"><a href="#日志轮转后磁盘空间未释放">日志轮转后磁盘空间未释放</a></li><li class="toc-depth-3"><a href="#olddir-跨挂载点报错">olddir 跨挂载点报错</a></li><li class="toc-depth-2"><a href="#性能安全性与权限要点">性能、安全性与权限要点</a></li><li class="toc-depth-2"><a href="#跨平台与工具生态差异">跨平台与工具生态差异</a></li><li class="toc-depth-3"><a href="#相关命令与配合工具">相关命令与配合工具</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/zh/">Weize Yuan</a><p>独立工程实践，持续学习。</p></div><div class="footer-links"><a href="/zh/projects/">项目</a><a href="/zh/open-source/">开源</a><a href="/zh/lab/">实验室</a><a href="/zh/about/">关于</a><a href="/zh/experience/">经历</a><a href="/zh/education/">教育</a><a href="/zh/publications/">出版物</a><a href="/zh/certifications/">证书</a><a href="/zh/notes/">笔记</a><a href="/zh/contact/">联系</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>累计访问 <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>累计访客（估算） <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>本文阅读 <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="显示访问统计" data-disable="关闭统计" data-unavailable="统计暂不可用"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>显示访问统计</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/zh/categories/">分类</a><a href="/zh/tags/">标签</a><a href="/zh/archives/">归档</a><a href="/zh/stats/">统计</a><a href="/zh/guestbook/">留言板</a><a href="/zh/privacy/">隐私</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="zh" data-placeholder="搜索文章、项目、Linux 命令或技术术语…" data-empty="输入关键词开始搜索（支持中/英/捷克语及混合技术术语）。" data-zero="未找到匹配内容。试试切换语言范围或更换更短的关键词。" data-unavailable="搜索索引暂不可用，请先完成静态构建。" data-searching="正在搜索…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">搜索</h2></div><form method="dialog"><button class="tag qs-close" aria-label="关闭搜索">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索文章、项目、Linux 命令或技术术语…" aria-label="搜索" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="搜索语言范围"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">全部语言</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="false" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="true" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="false" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">输入关键词开始搜索（支持中/英/捷克语及混合技术术语）。</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> 上下选择</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> 打开</span></span><a href="/zh/search/">打开完整搜索页 →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="图片预览"><button autofocus id="close-image">关闭图片</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>

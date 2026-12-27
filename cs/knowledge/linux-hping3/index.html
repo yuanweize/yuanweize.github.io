@@ -1,0 +1,510 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      try {
+        const v = localStorage.getItem("color-scheme");
+        if (v === "light" || v === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = v;
+      } catch {}
+    </script><title>hping3 — Weize Yuan</title><meta name="description" content="Referenční příručka nástroje příkazového řádku hping3 pro vytváření paketů a síťový audit – kompletní přehled opravených přepínačů, testování firewallu, skenování portů a nečinné skenování (idle scan), fragmentace IP paketů a zjišťování MTU cesty, přenos souborů s podpisem a rozdíly mezi pla..."><link rel="canonical" href="https://yuanweize.github.io/cs/knowledge/linux-hping3/"><link rel="alternate" hreflang="cs" href="https://yuanweize.github.io/cs/knowledge/linux-hping3/"><link rel="alternate" hreflang="zh" href="https://yuanweize.github.io/zh/knowledge/linux-hping3/"><link rel="alternate" hreflang="en" href="https://yuanweize.github.io/knowledge/linux-hping3/"><link rel="alternate" hreflang="x-default" href="https://yuanweize.github.io/knowledge/linux-hping3/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="cs_CZ"><meta property="og:title" content="hping3"><meta property="og:description" content="Referenční příručka nástroje příkazového řádku hping3 pro vytváření paketů a síťový audit – kompletní přehled opravených přepínačů, testování firewallu, skenování portů a nečinné skenování (idle scan), fragmentace IP paketů a zjišťování MTU cesty, přenos souborů s podpisem a rozdíly mezi pla..."><meta property="og:url" content="https://yuanweize.github.io/cs/knowledge/linux-hping3/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"hping3","name":"hping3","description":"Referenční příručka nástroje příkazového řádku hping3 pro vytváření paketů a síťový audit – kompletní přehled opravených přepínačů, testování firewallu, skenování portů a nečinné skenování (idle scan), fragmentace IP paketů a zjišťování MTU cesty, přenos souborů s podpisem a rozdíly mezi pla...","inLanguage":"cs","url":"https://yuanweize.github.io/cs/knowledge/linux-hping3/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/cs/knowledge/linux-hping3/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2026-12-12","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Úvod","item":"https://yuanweize.github.io/cs/"},{"@type":"ListItem","position":2,"name":"Znalostní knihovna","item":"https://yuanweize.github.io/cs/knowledge/"},{"@type":"ListItem","position":3,"name":"hping3","item":"https://yuanweize.github.io/cs/knowledge/linux-hping3/"}]}]</script><link rel="stylesheet" href="/_astro/Base.AIKX0HDa.css"></head><body><a class="skip" href="#main">Přejít k obsahu</a><header class="site-header shell"><a class="wordmark" href="/cs/" aria-label="HExLL úvodní stránka"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="Hlavní navigace"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a></nav><div class="header-tools"><a href="/cs/search/" class="search-link" aria-label="Hledat"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Hledat</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="Změnit jazyk"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>Čeština</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>Jazyk čtení</p><a href="/zh/knowledge/linux-hping3/" lang="zh"><span class="locale-option-main"><strong>简体中文</strong><small>Čínština</small></span></a><a href="/knowledge/linux-hping3/" lang="en"><span class="locale-option-main"><strong>English</strong><small>Angličtina</small></span></a><a href="/cs/knowledge/linux-hping3/" lang="cs" aria-current="true"><span class="locale-option-main"><strong>Čeština</strong><small>Čeština</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Změnit vzhled" title="Cycle light, dark and system"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="Appearance color scheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="Otevřít nabídku"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="Mobilní navigace"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a><hr><a href="/cs/series/">Série</a><a href="/cs/categories/">Kategorie</a><a href="/cs/archives/">Archiv</a><a href="/cs/guestbook/">Kniha návštěv</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="Drobečková navigace" class="breadcrumbs"><a href="/cs/">Úvod</a><span aria-hidden="true">/</span><a href="/cs/knowledge/">Znalostní knihovna</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:7deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/cs/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Příkazy Linuxu</a></div><h1 data-pagefind-meta="title" lang="cs">hping3</h1><p class="description" lang="cs">Referenční příručka nástroje příkazového řádku hping3 pro vytváření paketů a síťový audit – kompletní přehled opravených přepínačů, testování firewallu, skenování portů a nečinné skenování (idle scan), fragmentace IP paketů a zjišťování MTU cesty, přenos souborů s podpisem a rozdíly mezi pla...</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 16 min čtení<div class="tags" style="margin-top:14px"><a class="tag" href="/cs/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/cs/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Příkazy Linuxu</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="translation-note">Překlad · <a href="/zh/knowledge/linux-hping3/">简体中文</a></p><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/cs/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Referenční příručka příkazů Linuxu</a></p><div data-reading-body lang="cs"><blockquote>
+<p>Zdroj: <a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/hping3.md">přispěvatelé linux-command</a> · <a href="/licenses/linux-command.txt">Licence MIT</a>.</p>
+</blockquote>
+<p><strong>hping3</strong> je open-source nástroj pro vytváření a analýzu paketů TCP/IP od autora Salvatora Sanfilippa. Na rozdíl od nástroje <code>ping</code>, který odesílá pouze požadavky ICMP Echo, umožňuje hping3 na úrovni raw socketů přesně řídit téměř všechna pole hlaviček IP, TCP, UDP a ICMP a obsahuje vestavěný skriptovací engine Tcl pro automatizaci testovacích scénářů. V praxi slouží jako osvědčený nízkoúrovňový diagnostický nástroj při bezpečnostních auditech, ověřování pravidel firewallu, zjišťování MTU cesty, analýze sekvenčních čísel TCP i odhalování skrytých komunikačních kanálů.</p>
+<h2 id="základní-syntaxe">Základní syntaxe</h2>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">hping3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [volby] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">cílový-hostitel</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">></span></span></code></pre>
+<p>Pokud není explicitně zadán protokolový režim, pracuje hping3 ve výchozím nastavení v <strong>režimu TCP</strong>: na port <code>0</code> cílového hostitele odesílá pakety TCP bez nastavených příznaků (případně s příznaky zadanými uživatelem) a naslouchá příchozím odpovědím, z nichž parsuje pole hlaviček.</p>
+<h2 id="instalace-a-historické-sestavení-ze-zdrojových-kódů">Instalace a historické sestavení ze zdrojových kódů</h2>
+<p>Moderní distribuce zpravidla nabízejí předkompilované balíčky. Na starších systémech nebo v situacích, kdy potřebujete upravit kompilační konstanty v souboru <code>hping2.h</code> (například <code>countreached_timeout</code>), lze použít postup sestavení ze zdrojových kódů.</p>
+<h3 id="instalace-pomocí-správce-balíčků">Instalace pomocí správce balíčků</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Debian / Ubuntu</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apt</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> update</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> apt</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># RHEL / Rocky / CentOS (vyžaduje povolený repozitář EPEL)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> dnf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> epel-release</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> dnf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># macOS (Homebrew)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">brew</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping</span></span></code></pre>
+<h3 id="historická-kompilace-ze-zdrojových-kódů-včetně-opravy-názvu-závislosti">Historická kompilace ze zdrojových kódů (včetně opravy názvu závislosti)</h3>
+<p>Při dřívějším sestavování z archivu <code>hping3-20051105.tar.gz</code> bylo nutné nainstalovat vývojové knihovny <code>libpcap</code> a <code>Tcl</code> (starší komunitní návody tento balíček často mylně uváděly jako <code>tc-devel</code>, správný název je však <code>tcl-devel</code>) a na systémech bez hlavičkového souboru <code>&#x3C;net/bpf.h></code> vytvořit symbolický odkaz:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">yum</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> libpcap-devel</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> tcl-devel</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ln</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/include/pcap-bpf.h</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /usr/include/net/bpf.h</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">wget</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> http://www.hping.org/hping3-20051105.tar.gz</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">tar</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> zxvf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3-20051105.tar.gz</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3-20051105</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">./configure</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">make</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> make</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span></span></code></pre>
+<blockquote>
+<p>Pokud při překladu starších zdrojových kódů moderním kompilátorem GCC (10+) narazíte na chyby vícenásobných definic nebo chybějící zastaralé hlavičkové soubory, upřednostněte opravený balíček ze své distribuce před přímou kompilací neupraveného kódu z roku 2005.</p>
+</blockquote>
+<h2 id="klíčové-přepínače-a-parametry">Klíčové přepínače a parametry</h2>
+<p>Ve starších čínských referenčních materiálech docházelo k záměně velikosti písmen u některých přepínačů (například <code>-v</code> místo <code>-V</code>, <code>-F</code> místo <code>-f</code> nebo <code>-O</code> místo <code>-0</code>) a drobným překlepům. Následující tabulky byly zkontrolovány podle skutečných definic parametrů v nástroji hping3 a obsahují kompletní přehled.</p>
+<h3 id="obecné-přepínače-řízení-a-výstupu">Obecné přepínače řízení a výstupu</h3>
+<table>
+<thead>
+<tr>
+<th>Přepínač</th>
+<th>Dlouhý tvar</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-h</code></td>
+<td><code>--help</code></td>
+<td>Zobrazí úplnou nápovědu (nezaměňovat s <code>-H</code>).</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td><code>--version</code></td>
+<td>Vypíše informace o verzi.</td>
+</tr>
+<tr>
+<td><code>-c &#x3C;count></code></td>
+<td><code>--count &#x3C;count></code></td>
+<td>Celkový počet paketů k odeslání; časový limit čekání <code>countreached_timeout</code> je definován ve zdrojovém souboru <code>hping2.h</code>.</td>
+</tr>
+<tr>
+<td><code>-i &#x3C;wait></code></td>
+<td><code>--interval &#x3C;wait></code></td>
+<td>Interval mezi pakety, výchozí hodnota je <code>1</code> sekunda; podporuje formát v mikrosekundách <code>u&#x3C;počet></code> (např. <code>-i u1000</code> znamená 1 paket za milisekundu).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--fast</code></td>
+<td>Alias pro <code>--interval u100000</code>, odesílá 10 paketů za sekundu.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--faster</code></td>
+<td>Alias pro <code>--interval u10000</code>, odesílá 100 paketů za sekundu.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--flood</code></td>
+<td>Odesílá pakety maximální možnou rychlostí bez zobrazování odpovědí; určeno výhradně pro autorizované zátěžové testování.</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td><code>--numeric</code></td>
+<td>Vypisuje výstup pouze jako číselné IP adresy bez zpětného překladu DNS.</td>
+</tr>
+<tr>
+<td><code>-q</code></td>
+<td><code>--quiet</code></td>
+<td>Tichý režim, při ukončení vypíše pouze souhrnné statistiky.</td>
+</tr>
+<tr>
+<td><code>-I &#x3C;iface></code></td>
+<td><code>--interface &#x3C;iface></code></td>
+<td>Určuje název odchozího síťového rozhraní, například <code>eth0</code>, <code>ens33</code> nebo <code>en0</code>.</td>
+</tr>
+<tr>
+<td><code>-V</code></td>
+<td><code>--verbose</code></td>
+<td>Podrobný výstup; vypíše všechna klíčová pole hlaviček IP a TCP u přijaté odpovědi (viz ukázka níže).</td>
+</tr>
+<tr>
+<td><code>-D</code></td>
+<td><code>--debug</code></td>
+<td>Zapne ladicí výstup pro sledování detekce rozhraní, přístupu k linkové vrstvě a inicializace rozhraní.</td>
+</tr>
+<tr>
+<td><code>-z</code></td>
+<td><code>--bind</code></td>
+<td>Naváže klávesovou zkratku <code>Ctrl+Z</code>; každé stisknutí automaticky zvýší hodnotu TTL odchozích paketů o 1.</td>
+</tr>
+<tr>
+<td><code>-Z</code></td>
+<td><code>--unbind</code></td>
+<td>Zruší navázání inkrementace TTL na zkratku <code>Ctrl+Z</code>.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--traceroute</code></td>
+<td>Automaticky zjišťuje jednotlivé směrovací skoky postupným zvyšováním TTL od 1 (ve spojení s <code>-z</code> nebo ve výchozím režimu po skocích).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--beep</code></td>
+<td>Při každém přijetí odpovídajícího paketu přehraje v terminálu zvukový signál.</td>
+</tr>
+</tbody>
+</table>
+<p>Po zapnutí přepínače <code>-V</code> obsahuje typická odpověď TCP délku datové části, zdrojovou IP adresu, příznaky, sekvenční číslo, TTL, IP ID, velikost okna, dobu odezvy (RTT) a další pole:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>len=46 ip=192.168.1.1 flags=RADF seq=0 ttl=255 id=0 win=0 rtt=0.4ms tos=0 iplen=40 seq=0 ack=1380893504 sum=2010 urp=0</span></span></code></pre>
+<h3 id="přepínače-protokolů-a-pracovních-režimů">Přepínače protokolů a pracovních režimů</h3>
+<table>
+<thead>
+<tr>
+<th>Přepínač</th>
+<th>Dlouhý tvar</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-0</code></td>
+<td><code>--rawip</code></td>
+<td>Režim RAW IP; odesílá surové pakety IP s vlastní datovou částí (pozor: jde o číslici <code>0</code>, nikoli písmeno <code>O</code>).</td>
+</tr>
+<tr>
+<td><code>-1</code></td>
+<td><code>--icmp</code></td>
+<td>Režim ICMP; ve výchozím nastavení odesílá ICMP Echo Request (typ 8), typ zprávy lze změnit pomocí <code>-C</code>/<code>-K</code>.</td>
+</tr>
+<tr>
+<td><code>-2</code></td>
+<td><code>--udp</code></td>
+<td>Režim UDP; ve výchozím nastavení cílí na port <code>0</code>, chování portů lze upravit pomocí <code>-s</code>, <code>-p</code> a <code>-k</code>.</td>
+</tr>
+<tr>
+<td><code>-8 &#x3C;ports></code></td>
+<td><code>--scan &#x3C;ports></code></td>
+<td>Režim skenování portů; podporuje rozsahy portů i předdefinovaná klíčová slova (např. <code>--scan 1-1024</code>, <code>--scan known</code>).</td>
+</tr>
+<tr>
+<td><code>-9 &#x3C;sig></code></td>
+<td><code>--listen &#x3C;sig></code></td>
+<td>Režim naslouchání; zachytává a dekóduje příchozí pakety obsahující zadaný podpisový řetězec <code>&#x3C;sig></code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="přepínače-vrstvy-ip-a-fragmentace">Přepínače vrstvy IP a fragmentace</h3>
+<table>
+<thead>
+<tr>
+<th>Přepínač</th>
+<th>Dlouhý tvar</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-a &#x3C;host></code></td>
+<td><code>--spoof &#x3C;host></code></td>
+<td>Podvrhne zdrojovou IP adresu; cíl pošle odpověď na podvrženou adresu, takže lokální stroj ji neobdrží.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--rand-source</code></td>
+<td>Pro každý odeslaný paket použije náhodnou zdrojovou IP adresu.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--rand-dest</code></td>
+<td>Odesílá pakety na náhodné cílové IP adresy (zpravidla v kombinaci se zástupným zápisem podsítě, např. <code>192.168.1.x</code>).</td>
+</tr>
+<tr>
+<td><code>-t &#x3C;ttl></code></td>
+<td><code>--ttl &#x3C;ttl></code></td>
+<td>Nastaví hodnotu IP TTL odchozích paketů.</td>
+</tr>
+<tr>
+<td><code>-H &#x3C;proto></code></td>
+<td><code>--ipproto &#x3C;proto></code></td>
+<td>V režimu RAW IP (<code>-0</code>) určuje číslo protokolu v hlavičce IP (například <code>47</code> pro GRE).</td>
+</tr>
+<tr>
+<td><code>-W</code></td>
+<td><code>--winid</code></td>
+<td>Interpretuje pole IP ID v odpovědích podle pořadí bajtů systému Windows (pozor na velké <code>W</code>).</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td><code>--rel</code></td>
+<td>Vypisuje relativní přírůstek IP ID oproti předchozí odpovědi; usnadňuje rozpoznání vzorce inkrementace (klíčové pro idle scan a identifikaci hostitele).</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td><code>--frag</code></td>
+<td>Rozdělí paket do více IP fragmentů podle virtuálního MTU, jehož výchozí velikost je 16 bajtů (pozor na malé <code>f</code>).</td>
+</tr>
+<tr>
+<td><code>-x</code></td>
+<td><code>--morefrag</code></td>
+<td>Vynutí nastavení příznaku More Fragments (MF) v hlavičce IP; užitečné pro testování robustnosti fronty opětovného skládání fragmentů na cíli.</td>
+</tr>
+<tr>
+<td><code>-y</code></td>
+<td><code>--dontfrag</code></td>
+<td>Nastaví v hlavičce IP příznak Don’t Fragment (DF) zakazující fragmentaci, používaný při zjišťování MTU cesty (PMTUD).</td>
+</tr>
+<tr>
+<td><code>-g &#x3C;offset></code></td>
+<td><code>--fragoff &#x3C;offset></code></td>
+<td>Ručně nastaví posun IP fragmentu (Fragment Offset).</td>
+</tr>
+<tr>
+<td><code>-m &#x3C;mtu></code></td>
+<td><code>--mtu &#x3C;mtu></code></td>
+<td>Nastaví práh virtuálního MTU; pokud paket tuto hodnotu překročí a není nastaveno <code>-y</code>, dojde k fragmentaci doprovázené charakteristickou změnou ID (v některých prostředích dosahuje hodnot řádu 50000, bez zadání se obvykle pohybuje v rozmezí 3000–20000).</td>
+</tr>
+<tr>
+<td><code>-G</code></td>
+<td><code>--rroute</code></td>
+<td>Aktivuje volbu IP Record Route; pokud ji cíl a mezilehlé směrovače podporují, zaznamená až 9 směrovacích skoků, díky čemuž lze trasu zkoušet i tehdy, když cíl blokuje běžné pakety ICMP Echo.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="podrobné-přepínače-polí-icmp">Podrobné přepínače polí ICMP</h3>
+<table>
+<thead>
+<tr>
+<th>Přepínač</th>
+<th>Dlouhý tvar</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-C &#x3C;type></code></td>
+<td><code>--icmptype &#x3C;type></code></td>
+<td>Určuje typ ICMP zprávy, výchozí hodnota je <code>8</code> (Echo Request).</td>
+</tr>
+<tr>
+<td><code>-K &#x3C;code></code></td>
+<td><code>--icmpcode &#x3C;code></code></td>
+<td>Určuje kód ICMP zprávy, výchozí hodnota je <code>0</code>.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-ipver &#x3C;ver></code></td>
+<td>Nastaví verzi vnořené hlavičky IP v chybové zprávě ICMP.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-iphlen &#x3C;len></code></td>
+<td>Nastaví délku vnořené hlavičky IP (v 32bitových slovech; výchozí hodnota <code>5</code> odpovídá 20 bajtům).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-iplen &#x3C;len></code></td>
+<td>Nastaví celkovou délku vnořeného IP paketu.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-ipid &#x3C;id></code></td>
+<td>Nastaví ID vnořené hlavičky IP; výchozí hodnota je náhodná.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-ipproto &#x3C;proto></code></td>
+<td>Nastaví pole protokolu ve vnořené hlavičce IP; výchozí je TCP.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-cksum &#x3C;sum></code></td>
+<td>Ručně zadá kontrolní součet ICMP (slouží k ověření, zda cíl kontroluje poškozené pakety).</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-ts</code></td>
+<td>Alias pro <code>--icmptype 13</code>, odesílá požadavek ICMP Timestamp Request.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--icmp-addr</code></td>
+<td>Alias pro <code>--icmptype 17</code>, odesílá požadavek ICMP Address Mask Request.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="přepínače-portů-příznaků-a-sekvenčních-čísel-tcp">Přepínače portů, příznaků a sekvenčních čísel TCP</h3>
+<table>
+<thead>
+<tr>
+<th>Přepínač</th>
+<th>Dlouhý tvar</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-s &#x3C;port></code></td>
+<td><code>--baseport &#x3C;port></code></td>
+<td>Nastaví základní zdrojový port; ve výchozím režimu se po každé přijaté odpovědi zvýší o 1 kvůli párování požadavků.</td>
+</tr>
+<tr>
+<td><code>-p [+][+]&#x3C;port></code></td>
+<td><code>--destport [+][+]&#x3C;port></code></td>
+<td>Nastaví cílový port (výchozí <code>0</code>); jedno <code>+</code> zvýší cílový port o 1 po každé přijaté odpovědi, dvojité <code>++</code> jej zvýší o 1 po každém odeslaném paketu.</td>
+</tr>
+<tr>
+<td><code>-k</code></td>
+<td><code>--keep</code></td>
+<td>Udržuje zdrojový port konstantní a zakazuje jeho automatické zvyšování.</td>
+</tr>
+<tr>
+<td><code>-w &#x3C;size></code></td>
+<td><code>--win &#x3C;size></code></td>
+<td>Nastaví velikost okna TCP; výchozí hodnota je <code>64</code> bajtů.</td>
+</tr>
+<tr>
+<td><code>-O &#x3C;offset></code></td>
+<td><code>--tcpoff &#x3C;offset></code></td>
+<td>Nastaví podvrženou hodnotu datového posunu TCP (běžná hodnota je <code>tcphdrlen / 4</code>).</td>
+</tr>
+<tr>
+<td><code>-M &#x3C;seq></code></td>
+<td><code>--tcpseq &#x3C;seq></code></td>
+<td>Ručně zadá sekvenční číslo TCP (pozor na velké <code>M</code>).</td>
+</tr>
+<tr>
+<td><code>-L &#x3C;ack></code></td>
+<td><code>--tcpack &#x3C;ack></code></td>
+<td>Ručně zadá číslo potvrzení TCP (pozor na velké <code>L</code>).</td>
+</tr>
+<tr>
+<td><code>-Q</code></td>
+<td><code>--seqnum</code></td>
+<td>Sbírá a vypisuje pouze sekvenční čísla TCP z přijatých odpovědí pro vyhodnocení náhodnosti počátečního sekvenčního čísla (ISN).</td>
+</tr>
+<tr>
+<td><code>-F</code> / <code>-S</code> / <code>-R</code></td>
+<td><code>--fin</code> / <code>--syn</code> / <code>--rst</code></td>
+<td>Nastaví příznaky TCP FIN, SYN, resp. RST.</td>
+</tr>
+<tr>
+<td><code>-P</code> / <code>-A</code> / <code>-U</code></td>
+<td><code>--push</code> / <code>--ack</code> / <code>--urg</code></td>
+<td>Nastaví příznaky TCP PSH, ACK, resp. URG.</td>
+</tr>
+<tr>
+<td><code>-X</code> / <code>-Y</code></td>
+<td><code>--xmas</code> / <code>--ymas</code></td>
+<td>Nastaví vyhrazené bity (nestandardní kombinace příznaků Xmas/Ymas) pro testování obcházení pravidel firewallu a IDS.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="přepínače-datové-části-a-přenosu-souborů">Přepínače datové části a přenosu souborů</h3>
+<table>
+<thead>
+<tr>
+<th>Přepínač</th>
+<th>Dlouhý tvar</th>
+<th>Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d &#x3C;size></code></td>
+<td><code>--data &#x3C;size></code></td>
+<td>Nastaví délku datové části odesílaného paketu v bajtech.</td>
+</tr>
+<tr>
+<td><code>-E &#x3C;file></code></td>
+<td><code>--file &#x3C;file></code></td>
+<td>Načte obsah zadaného souboru a odešle jej jako datovou část paketu.</td>
+</tr>
+<tr>
+<td><code>-e &#x3C;sig></code></td>
+<td><code>--sign &#x3C;sig></code></td>
+<td>Přidá před datovou část na začátek paketu podpisový řetězec, který musí odpovídat hodnotě zadané u přijímače přes <code>--listen</code>.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>--safe</code></td>
+<td>Zapne bezpečný přenosový protokol, který při mimopásmovém přenosu s podpisem zajišťuje řazení do vyrovnávací paměti a kontrolu integrity.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="typické-scénáře-testování-a-auditu">Typické scénáře testování a auditu</h2>
+<h3 id="ověření-pravidel-firewallu-a-průzkum-síťové-cesty">Ověření pravidel firewallu a průzkum síťové cesty</h3>
+<p>Pomocí nástroje hping3 lze u hraničního firewallu postupně ověřit, jak propouští či zahazuje pakety podle protokolu, příznaků, fragmentace a voleb směrování:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 1. Odeslání testovacího paketu s příznakem ACK na cílový port 80 – kontrola, zda bezstavový paketový filtr propustí provoz ACK</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.10</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 2. Test MTU cesty s příznakem Don't Fragment a datovou částí 1472 bajtů (1472 + 20 IP + 8 ICMP = 1500)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -1</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -y</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1472</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.10</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 3. Pokus o záznam trasy po cestě pomocí volby IP Record Route (maximálně 9 skoků)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -1</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -G</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.10</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 4. Ověření ochrany proti útoku Land Attack v izolované laboratoři (shodná zdrojová a cílová IP i port pro vyvolání smyčky u starších síťových zásobníků)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -a</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10.10.10.10</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 21</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -k</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 21</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10.10.10.10</span></span></code></pre>
+<p>Moderní zabezpečený firewall a jádro operačního systému pakety typu Land Attack rovnou zahodí nebo o nich zapíší bezpečnostní varování, aniž by došlo k zablokování systému.</p>
+<h3 id="detailní-testování-portů-a-skenování-více-portů">Detailní testování portů a skenování více portů</h3>
+<p>Nástroj hping3 podporuje prakticky všechny metody skenování založené na bezstavovém odesílání paketů (skeny SYN, FIN, Xmas, Null, ACK, UDP apod.), <strong>nepodporuje</strong> však plné navazování spojení přes <code>connect()</code> známé z <code>nmap -sT</code>, protože neudržuje stavový automat TCP jádra operačního systému. Jeho hlavní předností je možnost doladit libovolné pole hlavičky, což se hodí pro cílené ověřování malého počtu hostitelů:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Test portu 80 na adrese 192.168.10.1 (rozhraní eth0, příznak SYN, 3 pakety)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -I</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> eth0</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Automatické zvyšování cílového portu od 80 s každým odeslaným paketem (test portů 80–84)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ++80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 5</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Skenování běžných portů pomocí vestavěného režimu --scan</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --scan</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 21-25,80,443</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.1</span></span></code></pre>
+<p>Je-li cílový port otevřený, test SYN obvykle vrátí <code>flags=SA</code> (SYN/ACK). U uzavřeného portu přijde <code>flags=RA</code> (RST/ACK). Pokud nedorazí žádná odpověď, pakety pravděpodobně tiše zahazuje firewall na trase (stav Filtered).</p>
+<h3 id="princip-a-reprodukce-nečinného-skenování-idle-scan">Princip a reprodukce nečinného skenování (idle scan)</h3>
+<p>Nečinné skenování (idle scan) je technika anonymního skenování, kterou vymyslel autor nástroje hping3 Salvatore Sanfilippo (později ji převzal i Nmap jako volbu <code>-sI</code>). Vyžaduje přítomnost nečinného hostitele v síti (tzv. zombie) téměř bez provozu, jehož identifikátor IP ID roste globálně a monotónně (+1 s každým odeslaným paketem):</p>
+<ol>
+<li><strong>Výchozí měření</strong>: útočící stanice pošle zombie hostiteli testovací paket a zaznamená jeho aktuální <code>IP ID</code> (například <code>id=100</code>).</li>
+<li><strong>Podvržení a vyvolání reakce</strong>: útočník odešle na zkoumaný port cílového stroje paket SYN s podvrženou zdrojovou IP adresou zombie hostitele.
+<ul>
+<li>Pokud je cílový port <strong>otevřený</strong>, cíl odpoví paketem SYN/ACK na adresu zombie hostitele; ten spojení neinicioval, takže odešle RST, čímž se jeho vlastní <code>IP ID</code> zvýší na <code>101</code>.</li>
+<li>Pokud je cílový port <strong>uzavřený</strong> nebo filtrovaný, cíl pošle zombie hostiteli RST (nebo neodpoví vůbec), takže zombie žádný paket neodešle a jeho <code>IP ID</code> zůstane beze změny.</li>
+</ul>
+</li>
+<li><strong>Druhé měření</strong>: útočník znovu otestuje zombie hostitele a zkontroluje <code>IP ID</code> v odpovědi. Je-li přírůstek roven <code>2</code> (<code>100 -> 102</code> – jeden přírůstek za vlastní test a druhý za reakci na odpověď cíle), lze usuzovat, že je cílový port otevřený.</li>
+</ol>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Krok 1: Průběžné sledování relativních změn IP ID u zombie hostitele (192.0.2.50) v prvním terminálu (paket SA vyvolá RST)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -SA</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.50</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Krok 2: Po ověření, že IP ID zombie hostitele roste stabilně jen o +1 každé 2 sekundy, odešlete v druhém terminálu podvržený paket na cílový port 80</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -a</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.50</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.0.2.99</span></span></code></pre>
+<p>Moderní síťové zásobníky systémů Linux, BSD a Windows většinou generují IP ID náhodně nebo odděleně pro každé spojení či cílovou adresu. Ve veřejném internetu jsou proto hostitelé se striktně globálně rostoucím IP ID velmi vzácní a tato technika dnes slouží především k prověřování starších interních zařízení a k výuce síťových protokolů.</p>
+<h3 id="zátěžové-odesílání-paketů-a-testování-obrany-proti-poškozeným-paketům">Zátěžové odesílání paketů a testování obrany proti poškozeným paketům</h3>
+<p>V izolovaném testovacím prostředí bezpečnostní inženýři pomocí hping3 běžně ověřují, zda na firewallu správně fungují mechanismy SYN Proxy, SYN cookies nebo omezení rychlosti provozu (rate limiting):</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Odesílání paketů SYN na port 80 testovacího cíle v intervalu 1000 mikrosekund (1000 paketů/s)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Poznámka: mezi -a a IP adresou musí být mezera, nepište -a192.168.10.99</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -I</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> eth0</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -a</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.99</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -S</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.33</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> u1000</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 5000</span></span></code></pre>
+<p>Kombinací přepínačů <code>-f</code>, <code>-x</code> a <code>-g</code> lze navíc vytvářet překrývající se či nezarovnané IP fragmenty (obdoba útoku Teardrop), zatímco kombinace <code>-1 -a &#x3C;broadcastová nebo cílová adresa></code> demonstruje princip zesilovacího útoku Smurf. <strong>Uvedené postupy smějí být spouštěny výhradně v odděleném laboratorním segmentu s písemným oprávněním.</strong> Použití režimu <code>--flood</code> nebo podvržení zdrojové adresy v produkční síti snadno vyvolá blokaci ze strany nadřazené ochrany proti DDoS a způsobí vážný výpadek služeb.</p>
+<h3 id="přenos-se-signaturou-mimo-hlavní-kanál-a-audit-skrytých-kanálů">Přenos se signaturou mimo hlavní kanál a audit skrytých kanálů</h3>
+<p>Kombinace přepínačů <code>--listen</code> a <code>--sign</code> / <code>--file</code> v hping3 se při bezpečnostních cvičeních často používá k demonstraci skrytých kanálů nad ICMP či UDP, aby se ověřilo, zda podnikový hraniční systém DLP nebo NDR dokáže zachytit nestandardní datovou zátěž:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Příjemce: naslouchání paketům ICMP obsahujícím signaturu "signature" a obnova dat na výstup</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --listen</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> signature</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --safe</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --icmp</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Odesílatel: rozdělení souboru /etc/hostname po 100 bajtech a jeho odeslání v paketech ICMP příjemci</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.1.159</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --icmp</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 100</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --sign</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> signature</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --file</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /etc/hostname</span></span></code></pre>
+<p>Obdobně lze na řízeném testovacím stroji předat výstup naslouchání na portu UDP 53 rourou do shellu a simulovat tak riziko neautorizovaného řídicího kanálu:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Řízený cílový stroj (pouze pro izolované cvičení): příjem dat se signaturou na portu UDP 53</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.66</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --listen</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> signature</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --safe</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --udp</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 53</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> /bin/sh</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Řídicí stanice: uložení příkazu do souboru a odeslání na port UDP 53 cílového stroje</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "id"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> test.cmd</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 192.168.10.44</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 53</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 100</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --udp</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --sign</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> signature</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --file</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ./test.cmd</span></span></code></pre>
+<p>V reálném produkčním prostředí je nutné takové tunely blokovat přísnou odchozí politikou firewallu (zakázat běžným stanicím přímou komunikaci na externí UDP 53 a nepovolenou zátěž v ICMP) v kombinaci s hloubkovou inspekcí paketů (DPI).</p>
+<h3 id="interaktivní-skriptování-v-jazyce-tcl-a-automatizace">Interaktivní skriptování v jazyce Tcl a automatizace</h3>
+<p>Největší novinkou nástroje <code>hping3</code> oproti <code>hping2</code> je vestavěný interpret jazyka Tcl. Spuštěním <code>sudo hping3</code> bez parametrů otevřete interaktivní příkazový řádek, kde lze pomocí příkazů <code>hping send</code> a <code>hping recv</code> psát podmíněné testovací skripty:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> hping3</span></span></code></pre>
+<p>V interaktivním prostředí pak můžete spustit například tento úryvek kódu v Tcl:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>hping send {ip(daddr=192.0.2.10,ttl=64)+tcp(sport=45000,dport=80,flags=s)}</span></span>
+<span class="line"><span>hping recv eth0</span></span></code></pre>
+<p>Tento přístup se hodí pro složitější stavové testování protokolů, kde je potřeba nejprve přečíst pole z předchozí odpovědi a podle nich dynamicky upravit parametry dalšího paketu.</p>
+<h2 id="časté-chyby-a-řešení-problémů">Časté chyby a řešení problémů</h2>
+<ol>
+<li><strong>Po podvržení zdrojové adresy (<code>-a</code>) nepřichází žádná odpověď</strong>: Jde o očekávané chování. Cílový hostitel posílá odpovědi na podvrženou IP adresu, takže místní zachytávání provozu ani terminál hping3 žádný paket zpět nedostanou (<code>100% packet loss</code>). Při ladění spusťte <code>tcpdump</code> přímo na cílovém stroji nebo na mezilehlé bráně a ověřte, zda pakety dorazily.</li>
+<li><strong>Záměna velikosti písmen a krátkých přepínačů</strong>:
+<ul>
+<li><code>-v</code> vypíše verzi, kdežto <code>-V</code> zapíná podrobný výstup (verbose);</li>
+<li><code>-f</code> zapíná fragmentaci (frag), zatímco <code>-F</code> nastavuje příznak TCP FIN;</li>
+<li><code>-w</code> určuje velikost okna TCP, kdežto <code>-W</code> zapíná dekódování bajtového pořadí IP ID pro Windows;</li>
+<li><code>-m</code> nastavuje virtuální MTU, zatímco <code>-M</code> nastavuje sekvenční číslo TCP;</li>
+<li><code>-0</code> je číslice nula (režim RAW IP), kdežto <code>-O</code> je velké písmeno O (podvržení datového posunu TCP).</li>
+</ul>
+</li>
+<li><strong>Chyba neprivilegovaného uživatele <code>open_sockraw: Operation not permitted</code></strong>: Nástroj hping3 vyžaduje přístup k raw socketům. Spusťte jej přes <code>sudo</code>, případně mu udělte minimální oprávnění pomocí <code>sudo setcap cap_net_raw+ep $(which hping3)</code> (na produkčních systémech s více uživateli se však ponechání tohoto oprávnění nedoporučuje kvůli riziku zneužití k odesílání libovolných paketů).</li>
+<li><strong>Chyby zápisu v ukázkách z internetu</strong>: Některé starší návody obsahují překlepy a slepené parametry typu <code>192.168.1.159--listen</code>, <code>?d 100</code>, <code>-a192.168.10.99</code> nebo <code>--deskport</code>. Přímé zkopírování způsobí selhání zpracování argumentů; je nutné doplnit mezery a opravit název volby na <code>--destport</code>.</li>
+<li><strong>Zaplnění tabulky sledování spojení jádra (<code>conntrack</code>) při vysoké frekvenci paketů</strong>: I když cíl neleží na místním stroji, může vysokorychlostní odesílání paketů s náhodnými zdrojovými adresami či porty vyčerpat záznamy v tabulce <code>nf_conntrack</code>, pokud má odchozí rozhraní zapnutou stavovou kontrolu v <code>iptables</code>/<code>nftables</code> bez pravidla <code>NOTRACK</code>. To následně způsobí ztrátu paketů u běžných služeb na stejném hostiteli.</li>
+</ol>
+<h2 id="rozdíly-mezi-platformami-a-prostředími">Rozdíly mezi platformami a prostředími</h2>
+<ul>
+<li><strong>Linux (glibc / běžné distribuce)</strong>: Nabízí nejúplnější sadu funkcí. Pracuje přes <code>AF_PACKET</code> a raw sockety, názvy rozhraní bývají <code>eth0</code>, <code>ens*</code>, <code>wlan0</code> nebo <code>lo</code>, a podporuje <code>libpcap</code> i skriptovací engine Tcl.</li>
+<li><strong>macOS / FreeBSD (prostředí BSD s paketovým filtrem BPF)</strong>: Vyžaduje spuštění přes <code>sudo</code> a explicitní zadání názvu rozhraní ve stylu BSD (např. <code>-I en0</code> nebo smyčku <code>-I lo0</code>). Vzhledem k bezpečnostním omezením systému a chování filtru BPF nemusí některé podvržené nebo fragmentované IP pakety směřované na místní smyčku (<code>127.0.0.1</code>) projít směrováním ani se vrátit podle očekávání.</li>
+<li><strong>BusyBox / minimalistické kontejnery Alpine</strong>: BusyBox nástroj <code>hping3</code> <strong>neobsahuje</strong>. Pokud při ladění v kontejneru potřebujete detailní vytváření paketů, doinstalujte jej pomocí <code>apk add hping3</code> (případně z repozitáře <code>community</code>), nebo k ověření použijte <code>nc</code>, <code>tcpdump</code> či <code>scapy</code>.</li>
+</ul>
+<h2 id="související-příkazy">Související příkazy</h2>
+<ul>
+<li><code>nmap</code>: Plnohodnotný nástroj pro mapování sítě a skenování portů, vhodný pro rozsáhlé sítě s mnoha hostiteli a rozpoznávání verzí služeb (fingerprinting); <code>hping3</code> vyniká spíše v jemném ladění polí jednotlivých paketů.</li>
+<li><code>nping</code>: Moderní generátor paketů ze sady Nmap, který podobně jako hping3 podporuje sestavování paketů více protokolů a navíc nabízí režim echo serveru.</li>
+<li><code>tcpdump</code>: Základní nástroj pro zachytávání a analýzu provozu; s <code>hping3</code> se běžně kombinuje na straně příjemce nebo brány k ověření, zda sestavené pakety dorazily v očekávané podobě.</li>
+<li><code>traceroute</code> / <code>mtr</code>: Nástroje zaměřené na sledování počtu skoků a ztrátovosti na trase; pokud klasické měření blokuje firewall, lze je nahradit sondami <code>hping3</code> s vlastním portem TCP SYN a postupným zvyšováním hodnoty TTL.</li>
+<li><code>nc</code> (<code>netcat</code>) / <code>socat</code>: Slouží k navazování skutečných spojení TCP/UDP přes síťový zásobník operačního systému a k předávání dat, zatímco <code>hping3</code> provádí pouze bezstavové odesílání a příjem raw paketů.</li>
+</ul></div><button type="button" class="tag" data-share>Sdílet článek</button> <span data-share-status role="status"></span><div class="article-end"><p>Zdroje</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/hping3.md">github.com / zdroj 1</a></li></ul><p>Autorství: linux-command contributors · MIT</p><nav aria-label="Navigace mezi články" class="related"><a rel="prev" href="/cs/knowledge/linux-hostnamectl/">Předchozí: hostnamectl</a><a rel="next" href="/cs/read/legacy-506fea58484b63ef/">Další: htdigest</a></nav><h3>Související články</h3><ul><li><a href="/cs/knowledge/linux-builtin/">builtin: přímé volání vestavěných příkazů Bash</a></li><li><a href="/cs/knowledge/linux-lvremove/">lvremove — bezpečné odstranění logických svazků LVM</a></li><li><a href="/cs/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>Zpětná vazba a diskuse</h2><p>Dotazy, opravy a návrhy můžete poslat přes GitHub.</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2Fdiscussion%2Flegacy-354d751645c4c8fb%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fcs%2Fknowledge%2Flinux-hping3%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Napsat na GitHubu<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">Procházet zpětnou vazbu</a></section></article><aside class="toc" aria-label="Na této stránce"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>Na této stránce</span><small class="toc-count">21</small></summary><ol><li class="toc-depth-2"><a href="#základní-syntaxe">Základní syntaxe</a></li><li class="toc-depth-2"><a href="#instalace-a-historické-sestavení-ze-zdrojových-kódů">Instalace a historické sestavení ze zdrojových kódů</a></li><li class="toc-depth-3"><a href="#instalace-pomocí-správce-balíčků">Instalace pomocí správce balíčků</a></li><li class="toc-depth-3"><a href="#historická-kompilace-ze-zdrojových-kódů-včetně-opravy-názvu-závislosti">Historická kompilace ze zdrojových kódů (včetně opravy názvu závislosti)</a></li><li class="toc-depth-2"><a href="#klíčové-přepínače-a-parametry">Klíčové přepínače a parametry</a></li><li class="toc-depth-3"><a href="#obecné-přepínače-řízení-a-výstupu">Obecné přepínače řízení a výstupu</a></li><li class="toc-depth-3"><a href="#přepínače-protokolů-a-pracovních-režimů">Přepínače protokolů a pracovních režimů</a></li><li class="toc-depth-3"><a href="#přepínače-vrstvy-ip-a-fragmentace">Přepínače vrstvy IP a fragmentace</a></li><li class="toc-depth-3"><a href="#podrobné-přepínače-polí-icmp">Podrobné přepínače polí ICMP</a></li><li class="toc-depth-3"><a href="#přepínače-portů-příznaků-a-sekvenčních-čísel-tcp">Přepínače portů, příznaků a sekvenčních čísel TCP</a></li><li class="toc-depth-3"><a href="#přepínače-datové-části-a-přenosu-souborů">Přepínače datové části a přenosu souborů</a></li><li class="toc-depth-2"><a href="#typické-scénáře-testování-a-auditu">Typické scénáře testování a auditu</a></li><li class="toc-depth-3"><a href="#ověření-pravidel-firewallu-a-průzkum-síťové-cesty">Ověření pravidel firewallu a průzkum síťové cesty</a></li><li class="toc-depth-3"><a href="#detailní-testování-portů-a-skenování-více-portů">Detailní testování portů a skenování více portů</a></li><li class="toc-depth-3"><a href="#princip-a-reprodukce-nečinného-skenování-idle-scan">Princip a reprodukce nečinného skenování (idle scan)</a></li><li class="toc-depth-3"><a href="#zátěžové-odesílání-paketů-a-testování-obrany-proti-poškozeným-paketům">Zátěžové odesílání paketů a testování obrany proti poškozeným paketům</a></li><li class="toc-depth-3"><a href="#přenos-se-signaturou-mimo-hlavní-kanál-a-audit-skrytých-kanálů">Přenos se signaturou mimo hlavní kanál a audit skrytých kanálů</a></li><li class="toc-depth-3"><a href="#interaktivní-skriptování-v-jazyce-tcl-a-automatizace">Interaktivní skriptování v jazyce Tcl a automatizace</a></li><li class="toc-depth-2"><a href="#časté-chyby-a-řešení-problémů">Časté chyby a řešení problémů</a></li><li class="toc-depth-2"><a href="#rozdíly-mezi-platformami-a-prostředími">Rozdíly mezi platformami a prostředími</a></li><li class="toc-depth-2"><a href="#související-příkazy">Související příkazy</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/cs/">Weize Yuan</a><p>Technologie, otevřený software a neustálé učení.</p></div><div class="footer-links"><a href="/cs/projects/">Projekty</a><a href="/cs/open-source/">Otevřený software</a><a href="/cs/lab/">Laboratoř</a><a href="/cs/about/">O webu</a><a href="/cs/experience/">Zkušenosti</a><a href="/cs/education/">Vzdělání</a><a href="/cs/publications/">Publikace</a><a href="/cs/certifications/">Certifikace</a><a href="/cs/notes/">Poznámky</a><a href="/cs/contact/">Kontakt</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>Celková zobrazení <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Návštěvníci (odhad) <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>Zobrazení článku <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="Zobrazit návštěvnost" data-disable="Vypnout analytiku" data-unavailable="Statistiky dočasně nedostupné"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>Zobrazit návštěvnost</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/cs/categories/">Kategorie</a><a href="/cs/tags/">Štítky</a><a href="/cs/archives/">Archiv</a><a href="/cs/stats/">Statistiky</a><a href="/cs/guestbook/">Kniha návštěv</a><a href="/cs/privacy/">Soukromí</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="cs" data-placeholder="Hledat články, projekty, příkazy Linuxu nebo pojmy…" data-empty="Zadejte klíčové slovo pro vyhledávání v článcích, projektech a referencích." data-zero="Nenalezeny žádné výsledky. Zkuste změnit jazyk nebo použít kratší dotaz." data-unavailable="Vyhledávací index není dostupný." data-searching="Hledání…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">Hledat</h2></div><form method="dialog"><button class="tag qs-close" aria-label="Zavřít vyhledávání">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Hledat články, projekty, příkazy Linuxu nebo pojmy…" aria-label="Hledat" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="Jazykový rozsah vyhledávání"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">Vše</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="false" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="false" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="true" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">Zadejte klíčové slovo pro vyhledávání v článcích, projektech a referencích.</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> Pohyb</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> Otevřít</span></span><a href="/cs/search/">Celá stránka vyhledávání →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="Prohlížeč obrázků"><button autofocus id="close-image">Zavřít obrázek</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>

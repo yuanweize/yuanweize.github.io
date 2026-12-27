@@ -4,159 +4,592 @@
         if (v === "light" || v === "dark")
           document.querySelector('meta[name="color-scheme"]').content = v;
       } catch {}
-    </script><title>Linux ps — Weize Yuan</title><meta name="description" content="ps：报告当前系统的进程状态。"><link rel="canonical" href="https://yuanweize.github.io/zh/knowledge/linux-ps/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="Linux ps"><meta property="og:description" content="ps：报告当前系统的进程状态。"><meta property="og:url" content="https://yuanweize.github.io/zh/knowledge/linux-ps/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta property="og:image:alt" content="Linux ps"><meta name="twitter:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"Linux ps","name":"Linux ps","description":"ps：报告当前系统的进程状态。","inLanguage":"zh","url":"https://yuanweize.github.io/zh/knowledge/linux-ps/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/zh/knowledge/linux-ps/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2022-08-14","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://yuanweize.github.io/zh/"},{"@type":"ListItem","position":2,"name":"知识库","item":"https://yuanweize.github.io/zh/knowledge/"},{"@type":"ListItem","position":3,"name":"Linux ps","item":"https://yuanweize.github.io/zh/knowledge/linux-ps/"}]}]</script><link rel="stylesheet" href="/_astro/Base.lDHnSxgK.css"></head><body><a class="skip" href="#main">跳至正文</a><header class="site-header shell"><a class="wordmark" href="/zh/" aria-label="HExLL 首页"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="主导航"><a href="/zh/blog/">博客</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a></nav><div class="header-tools"><a href="/zh/search/" class="search-link" aria-label="搜索"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>搜索</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="切换语言"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>中文</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>阅读语言</p><a href="/zh/knowledge/linux-ps/" lang="zh" aria-current="true"><span class="locale-option-main"><strong>简体中文</strong><small>中文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a><a href="/read/legacy-3b9081e7b95c3363/" lang="en"><span class="locale-option-main"><strong>English</strong><small>保留原文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/cs/read/legacy-3b9081e7b95c3363/" lang="cs"><span class="locale-option-main"><strong>Čeština</strong><small>保留原文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换外观" title="切换浅色、深色、系统"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="外观配色方案"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="打开导航菜单"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="移动端导航"><a href="/zh/blog/">博客</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a><hr><a href="/zh/series/">系列</a><a href="/zh/categories/">分类</a><a href="/zh/archives/">归档</a><a href="/zh/guestbook/">留言板</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="面包屑导航" class="breadcrumbs"><a href="/zh/">首页</a><span aria-hidden="true">/</span><a href="/zh/knowledge/">知识库</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:1deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/zh/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux 命令</a></div><h1 data-pagefind-meta="title" lang="zh">Linux ps</h1><p class="description" lang="zh">ps：报告当前系统的进程状态。</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 10 分钟阅读<div class="tags" style="margin-top:14px"><a class="tag" href="/zh/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/zh/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux 命令</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/zh/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Linux 命令参考手册</a></p><div data-reading-body lang="zh"><blockquote>
+    </script><title>Linux ps — Weize Yuan</title><meta name="description" content="Linux ps 命令系统参考：详解 UNIX、BSD 与 GNU 三种选项风格、进程状态码（R/S/D/T/Z）、常用组合与自定义输出字段、常见排查陷阱、/proc 权限安全，以及 GNU procps-ng 与 macOS/BusyBox 差异。"><link rel="canonical" href="https://yuanweize.github.io/zh/knowledge/linux-ps/"><link rel="alternate" hreflang="zh" href="https://yuanweize.github.io/zh/knowledge/linux-ps/"><link rel="alternate" hreflang="cs" href="https://yuanweize.github.io/cs/knowledge/linux-ps/"><link rel="alternate" hreflang="en" href="https://yuanweize.github.io/knowledge/linux-ps/"><link rel="alternate" hreflang="x-default" href="https://yuanweize.github.io/knowledge/linux-ps/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="Linux ps"><meta property="og:description" content="Linux ps 命令系统参考：详解 UNIX、BSD 与 GNU 三种选项风格、进程状态码（R/S/D/T/Z）、常用组合与自定义输出字段、常见排查陷阱、/proc 权限安全，以及 GNU procps-ng 与 macOS/BusyBox 差异。"><meta property="og:url" content="https://yuanweize.github.io/zh/knowledge/linux-ps/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"Linux ps","name":"Linux ps","description":"Linux ps 命令系统参考：详解 UNIX、BSD 与 GNU 三种选项风格、进程状态码（R/S/D/T/Z）、常用组合与自定义输出字段、常见排查陷阱、/proc 权限安全，以及 GNU procps-ng 与 macOS/BusyBox 差异。","inLanguage":"zh","url":"https://yuanweize.github.io/zh/knowledge/linux-ps/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/zh/knowledge/linux-ps/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2026-12-12","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://yuanweize.github.io/zh/"},{"@type":"ListItem","position":2,"name":"知识库","item":"https://yuanweize.github.io/zh/knowledge/"},{"@type":"ListItem","position":3,"name":"Linux ps","item":"https://yuanweize.github.io/zh/knowledge/linux-ps/"}]}]</script><link rel="stylesheet" href="/_astro/Base.AIKX0HDa.css"></head><body><a class="skip" href="#main">跳至正文</a><header class="site-header shell"><a class="wordmark" href="/zh/" aria-label="HExLL 首页"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="主导航"><a href="/zh/blog/">博客</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a></nav><div class="header-tools"><a href="/zh/search/" class="search-link" aria-label="搜索"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>搜索</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="切换语言"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>中文</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>阅读语言</p><a href="/zh/knowledge/linux-ps/" lang="zh" aria-current="true"><span class="locale-option-main"><strong>简体中文</strong><small>中文</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a><a href="/knowledge/linux-ps/" lang="en"><span class="locale-option-main"><strong>English</strong><small>英语</small></span></a><a href="/cs/knowledge/linux-ps/" lang="cs"><span class="locale-option-main"><strong>Čeština</strong><small>捷克语</small></span></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换外观" title="切换浅色、深色、系统"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="外观配色方案"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="打开导航菜单"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="移动端导航"><a href="/zh/blog/">博客</a><a href="/zh/knowledge/" aria-current="page">知识库</a><a href="/zh/projects/">项目</a><a href="/zh/about/">关于</a><hr><a href="/zh/series/">系列</a><a href="/zh/categories/">分类</a><a href="/zh/archives/">归档</a><a href="/zh/guestbook/">留言板</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="面包屑导航" class="breadcrumbs"><a href="/zh/">首页</a><span aria-hidden="true">/</span><a href="/zh/knowledge/">知识库</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:1deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/zh/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux 命令</a></div><h1 data-pagefind-meta="title" lang="zh">Linux ps</h1><p class="description" lang="zh">Linux ps 命令系统参考：详解 UNIX、BSD 与 GNU 三种选项风格、进程状态码（R/S/D/T/Z）、常用组合与自定义输出字段、常见排查陷阱、/proc 权限安全，以及 GNU procps-ng 与 macOS/BusyBox 差异。</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 19 分钟阅读<div class="tags" style="margin-top:14px"><a class="tag" href="/zh/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/zh/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Linux 命令</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/zh/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Linux 命令参考手册</a></p><div data-reading-body lang="zh"><blockquote>
 <p>来源：<a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/ps.md">linux-command 贡献者</a> · <a href="/licenses/linux-command.txt">MIT 许可</a>。</p>
 </blockquote>
 <h1 id="ps">ps</h1>
-<p>报告当前系统的进程状态</p>
-<h2 id="补充说明">补充说明</h2>
-<p><strong>ps 命令</strong> 用于报告当前系统的进程状态。可以搭配 kill 指令随时中断或删除不必要的程序。ps 命令是最基本、同时也是非常强大的进程查看命令。使用该命令可以确定有哪些进程正在运行及其状态、进程是否结束、进程是否僵死、哪些进程占用了过多资源等。总之，大部分信息都可以通过执行该命令获得。</p>
-<h3 id="语法">语法</h3>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps(选项</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span></code></pre>
-<h3 id="选项">选项</h3>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-a：显示所有终端机下执行的程序，除了阶段作业领导者之外。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">a：显示现行终端机下的所有程序，包括其他用户的程序。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-A：显示所有程序。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-c：显示CLS和PRI栏位。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">c：列出程序时，显示每个程序真正的指令名称，而不包含路径，选项或常驻服务的标示。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-C</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;指令名称>：指定执行指令的名称，并列出该指令的程序的状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-d：显示所有程序，但不包括阶段作业领导者的程序。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-e：此选项的效果和指定</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">"A"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">e：列出程序时，显示每个程序所使用的环境变量。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-f：显示UID,PPIP,C与STIME栏位。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">f：用ASCII字符显示树状结构，表达程序间的相互关系。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-g</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;群组名称>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-G"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同，当亦能使用阶段作业领导者的名称来指定。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">g：显示现行终端机下的所有程序，包括群组领导者的程序。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-G</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;群组识别码>：列出属于该群组的程序的状况，也可使用群组名称来指定。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">h：不显示标题列。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-H：显示树状结构，表示程序间的相互关系。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-j或j：采用工作控制的格式显示程序状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-l或l：采用详细的格式来显示程序状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">L：列出栏位的相关信息。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-m或m：显示所有的执行绪。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">n：以数字来表示USER和WCHAN栏位。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-N：显示所有的程序，除了执行ps指令终端机下的程序之外。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-p</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;程序识别码>：指定程序识别码，并列出该程序的状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">p</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;程序识别码>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-p"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同，只在列表格式方面稍有差异。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">r：只列出现行终端机正在执行中的程序。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-s</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;阶段作业>：指定阶段作业的程序识别码，并列出隶属该阶段作业的程序的状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">s：采用程序信号的格式显示程序状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">S：列出程序时，包括已中断的子程序资料。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-t</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;终端机编号>：指定终端机编号，并列出属于该终端机的程序的状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">t</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;终端机编号>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-t"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同，只在列表格式方面稍有差异。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-T：显示现行终端机下的所有程序。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-u</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;用户识别码>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-U"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">u：以用户为主的格式来显示程序状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-U</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;用户识别码>：列出属于该用户的程序的状况，也可使用用户名称来指定。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">U</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;用户名称>：列出属于该用户的程序的状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">v：采用虚拟内存的格式显示程序状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-V或V：显示版本信息。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-w或w：采用宽阔的格式来显示程序状况。　</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">x：显示所有程序，不以终端机来区分。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">X：采用旧式的Linux</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> i386登陆格式显示程序状况。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-y：配合选项</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">"-l"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">使用时，不显示F(flag</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)栏位，并以RSS栏位取代ADDR栏位　。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;程序识别码>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"p"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--cols</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;每列字符数>：设置每列的最大字符数。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--columns</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;每列字符数>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"--cols"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--cumulative：此选项的效果和指定</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">"S"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--deselect：此选项的效果和指定</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">"-N"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--forest：此选项的效果和指定</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">"f"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--headers：重复显示标题列。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--help：在线帮助。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--info：显示排错信息。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--lines</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;显示列数>：设置显示画面的列数。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--no-headers：此选项的效果和指定</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">"h"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">选项相同，只在列表格式方面稍有差异。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--group</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;群组名称>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-G"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--Group</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;群组识别码>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-G"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--pid</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;程序识别码>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-p"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--rows</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;显示列数>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"--lines"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--sid</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;阶段作业>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-s"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--tty</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;终端机编号>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-t"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--user</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;用户名称>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-U"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--User</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;用户识别码>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-U"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--version：此选项的效果和指定</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">"-V"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">选项相同。</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--widty</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;每列字符数>：此选项的效果和指定</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"-cols"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">选项相同。</span></span></code></pre>
-<p>由于 ps 命令支持的系统类型相当多，所以选项多得离谱！</p>
-<h3 id="实例">实例</h3>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> axo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,comm,pcpu</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 查看进程的PID、名称以及CPU 占用率</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -rnk</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 4</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 按内存资源的使用量对进程进行排序</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -nk</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 按 CPU 资源的使用量对进程进行排序</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -A</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 显示所有进程信息</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -u</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> root</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 显示指定用户信息</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -efL</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 查看线程数</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "%C : %p :%z : %a"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -k5</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -nr</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 查看进程并按内存使用大小排列</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -ef</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 显示所有进程信息，连同命令行</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -ef</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ssh</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # ps 与grep 常用组合用法，查找特定进程</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 通过名字或命令搜索进程</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --sort=-pcpu,+pmem</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # CPU或者内存进行排序,-降序，+升序</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --forest</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 用树的风格显示进程的层次关系</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,uname,comm</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 显示一个父进程的子进程</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,uname=USERNAME,pcpu=CPU_USAGE,pmem,comm</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 重定义标签</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,comm,etime</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 显示进程运行的时间</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> named</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 查看named进程详细信息</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> command</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 91730</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 2p</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> # 通过进程id获取服务名称</span></span></code></pre>
-<p>将目前属于您自己这次登入的 PID 与相关信息列示出来</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -l</span></span>
+<p><code>ps</code>（Process Status）用于报告当前系统的进程状态快照。在 Linux 上，它通过读取 <code>/proc</code> 虚拟文件系统（在 BSD/macOS 上通过内核 <code>sysctl</code> 接口）获取执行瞬间各个进程的 PID、所属用户、CPU 与内存占用、运行状态、关联终端以及启动命令行等信息。</p>
+<p>与 <code>top</code> 或 <code>htop</code> 等持续刷新的交互式监控工具不同，<code>ps</code> 输出的是单次瞬时静态快照，因此更适合搭配 <code>grep</code>、<code>sort</code>、<code>awk</code> 等管道命令做筛选统计，也常与 <code>kill</code> 配合定位并终止异常进程。</p>
+<hr>
+<h2 id="语法与三种选项风格">语法与三种选项风格</h2>
+<p><code>ps</code> 因为兼顾历史上的多种 Unix 分支，Linux 常用的 <code>procps-ng</code> 实现同时支持三种相互独立、但有时容易混淆的选项语法：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [选项]</span></span></code></pre>
+<ol>
+<li><strong>UNIX（POSIX）风格</strong>：选项前带单个短横线 <code>-</code>，可以合并书写，例如 <code>ps -ef</code>、<code>ps -e -o pid,comm</code>。</li>
+<li><strong>BSD 风格</strong>：选项前<strong>不带短横线</strong>，同样可以合并书写，例如 <code>ps aux</code>、<code>ps axjf</code>。</li>
+<li><strong>GNU 长选项风格</strong>：选项前带两个短横线 <code>--</code>，例如 <code>ps --forest</code>、<code>ps aux --sort=-pcpu</code>。</li>
+</ol>
+<p>默认情况下，不带任何参数的 <code>ps</code> 仅列出与当前控制终端（例如当前所处的 Bash 或 Zsh 会话）关联的进程，因此通常只能看到 Shell 自身和 <code>ps</code> 这几个 PID。要查看全机进程，需要显式传入 <code>-e</code>/<code>-A</code> 或 <code>ax</code>/<code>aux</code>。</p>
+<hr>
+<h2 id="选项与参数参考">选项与参数参考</h2>
+<h3 id="进程范围与筛选">进程范围与筛选</h3>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>风格</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-A</code>、<code>-e</code></td>
+<td>UNIX</td>
+<td>显示系统中的所有进程（二者等价）。</td>
+</tr>
+<tr>
+<td><code>-a</code></td>
+<td>UNIX</td>
+<td>显示所有带控制终端的进程，不包括会话领导者（session leader）。</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>BSD</td>
+<td>显示当前终端下的所有进程，包括其他用户的进程；与 <code>x</code> 连用可列出全机进程。</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>BSD</td>
+<td>同时显示没有控制终端（<code>TTY</code> 为 <code>?</code>）的后台守护进程与内核线程。</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>UNIX</td>
+<td>显示所有进程，但不包括会话领导者。</td>
+</tr>
+<tr>
+<td><code>-N</code>、<code>--deselect</code></td>
+<td>UNIX / GNU</td>
+<td>反向选择，显示不满足其余筛选条件的进程。</td>
+</tr>
+<tr>
+<td><code>-C &#x3C;命令名></code></td>
+<td>UNIX</td>
+<td>按可执行文件的精确名称（不含路径与参数）筛选进程，例如 <code>-C nginx</code>。</td>
+</tr>
+<tr>
+<td><code>-p &#x3C;PID></code>、<code>p &#x3C;PID></code>、<code>--pid &#x3C;PID></code></td>
+<td>UNIX / BSD / GNU</td>
+<td>按进程 ID（PID）筛选指定进程，多个 PID 可用逗号分隔（部分旧版也支持 <code>-&#x3C;PID></code>，现代版本已不推荐）。</td>
+</tr>
+<tr>
+<td><code>-s &#x3C;SID></code>、<code>--sid &#x3C;SID></code></td>
+<td>UNIX / GNU</td>
+<td>按会话 ID（Session ID）筛选隶属于该会话的进程。</td>
+</tr>
+<tr>
+<td><code>-t &#x3C;终端></code>、<code>t &#x3C;终端></code>、<code>--tty &#x3C;终端></code></td>
+<td>UNIX / BSD / GNU</td>
+<td>按终端设备筛选进程（如 <code>pts/0</code>、<code>tty1</code>），<code>p</code> 与 <code>t</code> 的 BSD 写法和 <code>-p</code>/<code>-t</code> 仅在默认输出格式上略有差异。</td>
+</tr>
+<tr>
+<td><code>-u &#x3C;用户></code>、<code>--user &#x3C;用户></code></td>
+<td>UNIX / GNU</td>
+<td>按有效用户（Effective UID/用户名）筛选进程。</td>
+</tr>
+<tr>
+<td><code>-U &#x3C;用户></code>、<code>U &#x3C;用户></code>、<code>--User &#x3C;用户></code></td>
+<td>UNIX / BSD / GNU</td>
+<td>按实际用户（Real UID/用户名）筛选进程。</td>
+</tr>
+<tr>
+<td><code>-g &#x3C;会话或组></code>、<code>--group &#x3C;组名></code></td>
+<td>UNIX / GNU</td>
+<td>传入数字时按会话领导者 PID 筛选，传入名称时按有效组名筛选。</td>
+</tr>
+<tr>
+<td><code>g</code></td>
+<td>BSD</td>
+<td>历史兼容选项，显示当前终端下的所有进程（包含会话领导者）。</td>
+</tr>
+<tr>
+<td><code>-G &#x3C;组></code>、<code>--Group &#x3C;组></code></td>
+<td>UNIX / GNU</td>
+<td>按实际组 ID（RGID）或组名筛选进程。</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>BSD</td>
+<td>仅显示处于运行中或可运行队列（<code>R</code> 状态）的进程。</td>
+</tr>
+<tr>
+<td><code>-T</code></td>
+<td>UNIX</td>
+<td>在 <code>procps-ng</code> 中显示线程（附加 <code>SPID</code> 列）；部分旧资料中亦注记为显示当前终端关联进程（参见后文平台差异）。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="输出格式与栏位控制">输出格式与栏位控制</h3>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>风格</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f</code></td>
+<td>UNIX</td>
+<td>完整格式（full-format），显示 <code>UID</code>、<code>PID</code>、<code>PPID</code>、<code>C</code>、<code>STIME</code>、<code>TTY</code>、<code>TIME</code>、<code>CMD</code> 栏位。</td>
+</tr>
+<tr>
+<td><code>-F</code></td>
+<td>UNIX</td>
+<td>更完整的扩展格式（extra full），在 <code>-f</code> 基础上增加 <code>SZ</code>、<code>RSS</code>、<code>PSR</code>（当前所在 CPU 核心）。</td>
+</tr>
+<tr>
+<td><code>-l</code>、<code>l</code></td>
+<td>UNIX / BSD</td>
+<td>长格式（long format），显示 <code>F</code>、<code>S</code>、<code>UID</code>、<code>PID</code>、<code>PPID</code>、<code>C</code>、<code>PRI</code>、<code>NI</code>、<code>ADDR</code>、<code>SZ</code>、<code>WCHAN</code> 等内核调度与内存信息。</td>
+</tr>
+<tr>
+<td><code>-j</code>、<code>j</code></td>
+<td>UNIX / BSD</td>
+<td>作业控制（jobs）格式，显示 <code>PGID</code>、<code>SID</code> 等进程组与会话栏位。</td>
+</tr>
+<tr>
+<td><code>u</code></td>
+<td>BSD</td>
+<td>以用户为主的格式（如 <code>ps aux</code> 中的 <code>u</code>），包含 <code>USER</code>、<code>%CPU</code>、<code>%MEM</code>、<code>VSZ</code>、<code>RSS</code>、<code>STAT</code>、<code>START</code> 等。</td>
+</tr>
+<tr>
+<td><code>v</code></td>
+<td>BSD</td>
+<td>采用虚拟内存格式输出，重点展示缺页与内存统计。</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>BSD</td>
+<td>采用信号格式输出，展示挂起、阻塞与忽略的信号掩码。</td>
+</tr>
+<tr>
+<td><code>-c</code></td>
+<td>UNIX</td>
+<td>在 <code>-l</code> 等格式下显示调度类别（<code>CLS</code>）和优先级（<code>PRI</code>）栏位。</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>BSD</td>
+<td>仅显示进程真实的指令名称（<code>comm</code>），隐藏完整路径、命令行参数或常驻服务标识。</td>
+</tr>
+<tr>
+<td><code>e</code></td>
+<td>BSD</td>
+<td>在命令行之后附加打印该进程继承的环境变量（仅当前用户自有进程或 root 可读）。</td>
+</tr>
+<tr>
+<td><code>-y</code></td>
+<td>UNIX</td>
+<td>配合 <code>-l</code> 使用，隐藏 <code>F</code>（flag）栏位，并用实际物理内存 <code>RSS</code> 替代 <code>ADDR</code> 栏位。</td>
+</tr>
+<tr>
+<td><code>-o &#x3C;格式></code>、<code>o &#x3C;格式></code>、<code>--format &#x3C;格式></code></td>
+<td>UNIX / BSD / GNU</td>
+<td>自定义输出栏位，支持逗号或空格分隔字段名，并可用 <code>字段=新标题</code> 重命名表头（<code>字段=</code> 可隐藏单列标题）。</td>
+</tr>
+<tr>
+<td><code>L</code></td>
+<td>BSD</td>
+<td>列出当前 <code>ps</code> 支持的所有输出格式关键字（如 <code>pid</code>、<code>pcpu</code>、<code>pmem</code>、<code>etime</code>、<code>cgroup</code> 等）。</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>BSD</td>
+<td>以数字形式显示 <code>USER</code>（UID）和 <code>WCHAN</code>（内核地址），不做名称或符号解析。</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>BSD</td>
+<td>采用旧式 Linux i386 寄存器/登录格式显示（历史兼容选项）。</td>
+</tr>
+<tr>
+<td><code>S</code>、<code>--cumulative</code></td>
+<td>BSD / GNU</td>
+<td>累计已结束子进程消耗的 CPU 时间，将其计入父进程的 <code>TIME</code> 中。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="树状关系线程与版面控制">树状关系、线程与版面控制</h3>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>风格</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-H</code></td>
+<td>UNIX</td>
+<td>通过缩进展示进程间的父子层级结构。</td>
+</tr>
+<tr>
+<td><code>f</code>、<code>--forest</code></td>
+<td>BSD / GNU</td>
+<td>使用 ASCII 字符绘制进程树状父子关系。</td>
+</tr>
+<tr>
+<td><code>-m</code>、<code>m</code></td>
+<td>UNIX / BSD</td>
+<td>显示进程下的全部线程（LWP）。</td>
+</tr>
+<tr>
+<td><code>-L</code></td>
+<td>UNIX</td>
+<td>显示线程信息（增加 <code>LWP</code> 与 <code>NLWP</code> 线程总数栏位）。</td>
+</tr>
+<tr>
+<td><code>h</code>、<code>--no-headers</code></td>
+<td>BSD / GNU</td>
+<td>隐藏输出首行的表头标题（其中 <code>h</code> 与 <code>--no-headers</code> 在个别列宽对齐细节上略有差异）。</td>
+</tr>
+<tr>
+<td><code>--headers</code></td>
+<td>GNU</td>
+<td>按输出页高重复打印表头，便于长列表阅读。</td>
+</tr>
+<tr>
+<td><code>--sort &#x3C;键></code></td>
+<td>GNU</td>
+<td>按指定字段排序，前缀 <code>-</code> 表示降序、<code>+</code> 表示升序（例如 <code>--sort=-pcpu,+pmem</code>）。</td>
+</tr>
+<tr>
+<td><code>-w</code>、<code>w</code></td>
+<td>UNIX / BSD</td>
+<td>采用宽输出格式；连用两次（<code>-ww</code> 或 <code>ww</code>）可取消行宽限制，完整输出超长命令行。</td>
+</tr>
+<tr>
+<td><code>--cols &#x3C;数></code>、<code>--columns &#x3C;数></code>、<code>--width &#x3C;数></code></td>
+<td>GNU</td>
+<td>显式设置每行输出的最大字符宽度（注：部分早期中文手误将其拼写为 <code>--widty</code>，实际有效参数为 <code>--width</code>）。</td>
+</tr>
+<tr>
+<td><code>--lines &#x3C;数></code>、<code>--rows &#x3C;数></code></td>
+<td>GNU</td>
+<td>设置每页显示的行数（配合 <code>--headers</code> 控制表头重复间隔）。</td>
+</tr>
+<tr>
+<td><code>-V</code>、<code>V</code>、<code>--version</code></td>
+<td>UNIX / BSD / GNU</td>
+<td>输出 <code>ps</code>（如 <code>procps-ng</code>）版本信息。</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>GNU</td>
+<td>显示联机帮助信息（支持分类查看如 <code>--help all</code>）。</td>
+</tr>
+<tr>
+<td><code>--info</code></td>
+<td>GNU</td>
+<td>输出调试与排错诊断信息。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="输出字段与进程状态stat解析">输出字段与进程状态（STAT）解析</h2>
+<h3 id="常见字段对照">常见字段对照</h3>
+<p>在 <code>ps -l</code> 与 <code>ps aux</code> 中，各个字段对应内核调度和资源账本中的不同维度：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义与说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F</code></td>
+<td>进程标志位（Flags），例如 <code>4</code> 表示使用了超级用户（root）权限，<code>1</code> 表示由 <code>fork</code> 创建但未执行 <code>exec</code>。</td>
+</tr>
+<tr>
+<td><code>S</code> / <code>STAT</code></td>
+<td>进程当前所处的内核调度状态，以及辅助修饰符（详见下表）。</td>
+</tr>
+<tr>
+<td><code>UID</code> / <code>USER</code></td>
+<td>进程有效拥有者的数字 ID 或用户名。</td>
+</tr>
+<tr>
+<td><code>PID</code> / <code>PPID</code></td>
+<td>当前进程 ID（Process ID）与其上级父进程 ID（Parent PID）。</td>
+</tr>
+<tr>
+<td><code>PGID</code> / <code>SID</code></td>
+<td>进程组 ID 与会话 ID（在 <code>-j</code>/<code>j</code> 作业控制格式中常见）。</td>
+</tr>
+<tr>
+<td><code>C</code> / <code>%CPU</code></td>
+<td>CPU 占用率（见下文陷阱说明：<code>ps</code> 统计的是自进程启动以来的平均占用率，而非实时瞬时值）。</td>
+</tr>
+<tr>
+<td><code>%MEM</code></td>
+<td>进程常驻物理内存占机器总物理内存的百分比。</td>
+</tr>
+<tr>
+<td><code>PRI</code> / <code>NI</code></td>
+<td>内核调度优先级（Priority）与用户态可调的 Nice 值（范围 <code>-20</code> 到 <code>19</code>，数值越小优先级越高）。</td>
+</tr>
+<tr>
+<td><code>ADDR</code></td>
+<td>内核函数内存地址（运行中的进程通常显示为 <code>-</code>）。</td>
+</tr>
+<tr>
+<td><code>SZ</code> / <code>VSZ</code></td>
+<td><code>SZ</code> 为核心映像占用的页数或大小，<code>VSZ</code> 为进程占用的<strong>虚拟内存</strong>总量（单位 KiB），包含已映射的共享库与未实际分配物理页的保留地址空间。</td>
+</tr>
+<tr>
+<td><code>RSS</code></td>
+<td>常驻内存集（Resident Set Size，单位 KiB），即当前实际驻留在物理内存 RAM 中、未被换出到 Swap 的内存大小。</td>
+</tr>
+<tr>
+<td><code>WCHAN</code></td>
+<td>进程处于睡眠状态时所等待的内核函数名称；若正在运行则显示为 <code>-</code>。</td>
+</tr>
+<tr>
+<td><code>TTY</code> / <code>TT</code></td>
+<td>关联的终端位置：<code>tty1</code>–<code>tty6</code> 为本地虚拟控制台，<code>pts/0</code> 等为伪终端（SSH 或图形终端），<code>?</code> 或 <code>??</code> 表示无控制终端的守护进程。</td>
+</tr>
+<tr>
+<td><code>STIME</code> / <code>START</code> / <code>STARTED</code></td>
+<td>进程被触发启动的时间点。</td>
+</tr>
+<tr>
+<td><code>TIME</code></td>
+<td>进程累计实际消耗的 CPU 运算时间（非挂钟存活时长）。</td>
+</tr>
+<tr>
+<td><code>CMD</code> / <code>COMMAND</code></td>
+<td>启动该进程时下达的命令及其参数。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="进程状态码stat">进程状态码（STAT）</h3>
+<p><code>STAT</code> 的第一位为主状态字母，后续可能附带表示调度特性的修饰字符：</p>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>含义</th>
+<th>常见场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R</code></td>
+<td>运行中或可运行（Running / Runnable）</td>
+<td>正在 CPU 上执行，或位于就绪队列等待时间片。</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>可中断睡眠（Interruptible Sleep）</td>
+<td>等待网络包、用户输入或定时器，可被信号唤醒或终止。</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>不可中断睡眠（Uninterruptible Sleep）</td>
+<td>通常在等待磁盘 I/O 或卡住的 NFS 挂载，期间不响应任何信号。</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>已停止（Stopped）</td>
+<td>收到 <code>SIGSTOP</code> 或 <code>SIGTSTP</code>（如终端按 <code>Ctrl+Z</code>）挂起。</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>被调试器暂停（Tracing Stop）</td>
+<td>处于 <code>ptrace</code>/<code>gdb</code>/<code>strace</code> 断点跟踪状态。</td>
+</tr>
+<tr>
+<td><code>Z</code></td>
+<td>僵尸进程（Zombie / Defunct）</td>
+<td>子进程已终止但父进程尚未调用 <code>wait()</code> 回收其退出状态。</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>已死亡（Dead）</td>
+<td>正在销毁的瞬态，正常输出中几乎不可见。</td>
+</tr>
+</tbody>
+</table>
+<p><code>STAT</code> 常见的后缀修饰符包括：<code>&#x3C;</code>（高优先级）、<code>N</code>（低优先级）、<code>L</code>（有内存页被锁定在 RAM 中，常见于实时或加密进程）、<code>s</code>（会话领导者）、<code>l</code>（多线程进程）、<code>+</code>（位于前台进程组）。</p>
+<hr>
+<h2 id="实用示例与运维排查场景">实用示例与运维排查场景</h2>
+<h3 id="1-基础全局查看与进程筛选">1. 基础全局查看与进程筛选</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 显示系统所有进程（UNIX 完整格式 / BSD 用户格式）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -ef</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -A</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 查看当前登录会话下属于自己的进程详细状态（长格式）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 示例输出（macOS 终端参考）：</span></span>
 <span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#  UID   PID  PPID        F CPU PRI NI       SZ    RSS WCHAN     S             ADDR TTY           TIME CMD</span></span>
 <span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#  501   566   559     4006   0  31  0  4317620    228 -      Ss                  0 ttys001    0:00.05 /App...cOS/iTerm2 --server /usr/bin/login -fpl kenny /Ap...s/MacOS/iTerm2 --launch_shel</span></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#  501   592   577     4006   0  31  0  4297048     52 -      S                   0 ttys001    0:00.63 -zsh</span></span></code></pre>
-<ul>
-<li>F 代表这个程序的旗标 (flag)， 4 代表使用者为 super user</li>
-<li>S 代表这个程序的状态 (STAT)，关于各 STAT 的意义将在内文介绍</li>
-<li>UID 程序被该 UID 所拥有</li>
-<li>PID 就是这个程序的 ID ！</li>
-<li>PPID 则是其上级父程序的ID</li>
-<li>C CPU 使用的资源百分比</li>
-<li>PRI 这个是 Priority (优先执行序) 的缩写，详细后面介绍</li>
-<li>NI 这个是 Nice 值，在下一小节我们会持续介绍</li>
-<li>ADDR 这个是 kernel function，指出该程序在内存的那个部分。如果是个 running的程序，一般就是 ”-”</li>
-<li>SZ 使用掉的内存大小</li>
-<li>WCHAN 目前这个程序是否正在运作当中，若为 - 表示正在运作</li>
-<li>TTY 登入者的终端机位置</li>
-<li>TIME 使用掉的 CPU 时间。</li>
-<li>CMD 所下达的指令为何</li>
-</ul>
-<blockquote>
-<p>在预设的情况下， <code>ps</code> 仅会列出与目前所在的 <code>bash shell</code> 有关的 <code>PID</code> 而已，所以， 当我使用 <code>ps -l</code> 的时候，只有三个 PID。</p>
-</blockquote>
-<p>列出目前所有的正在内存当中的程序</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#  501   592   577     4006   0  31  0  4297048     52 -      S                   0 ttys001    0:00.63 -zsh</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># USER               PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND</span></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># kenny             6155  21.3  1.7  7969944 284912   ??  S    二03下午 199:14.14 /Appl...OS/WeChat</span></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># kenny              559  20.4  0.8  4963740 138176   ??  S    二03下午  33:28.27 /Appl...S/iTerm2</span></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># _windowserver      187  18.0  0.6  7005748  95884   ??  Ss   二03下午 288:44.97 /Syst...Light.WindowServer -daemon</span></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># kenny             1408  10.7  2.1  5838592 347348   ??  S    二03下午 138:51.63 /Appl...nts/MacOS/Google Chrome</span></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># kenny              327   5.8  0.5  5771984  79452   ??  S    二03下午   2:51.58 /Syst...pp/Contents/MacOS/Finder</span></span></code></pre>
-<ul>
-<li>USER：该 process 属于那个使用者账号的</li>
-<li>PID ：该 process 的号码</li>
-<li>%CPU：该 process 使用掉的 CPU 资源百分比</li>
-<li>%MEM：该 process 所占用的物理内存百分比</li>
-<li>VSZ ：该 process 使用掉的虚拟内存量 (Kbytes)</li>
-<li>RSS ：该 process 占用的固定的内存量 (Kbytes)</li>
-<li>TTY ：该 process 是在那个终端机上面运作，若与终端机无关，则显示 ?，另外， tty1-tty6 是本机上面的登入者程序，若为 pts/0 等等的，则表示为由网络连接进主机的程序。</li>
-<li>STAT：该程序目前的状态，主要的状态有</li>
-<li>R ：该程序目前正在运作，或者是可被运作</li>
-<li>S ：该程序目前正在睡眠当中 (可说是 idle 状态)，但可被某些讯号 (signal) 唤醒。</li>
-<li>T ：该程序目前正在侦测或者是停止了</li>
-<li>Z ：该程序应该已经终止，但是其父程序却无法正常的终止他，造成 zombie (疆尸) 程序的状态</li>
-<li>START：该 process 被触发启动的时间</li>
-<li>TIME ：该 process 实际使用 CPU 运作的时间</li>
-<li>COMMAND：该程序的实际指令</li>
-</ul>
-<p>列出类似程序树的程序显示</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -axjf</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 查看 root 用户的进程，或按精确程序名筛选 nginx</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -u</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> root</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span></span>
 <span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 配合 grep 或正则查找特定服务（加上 [] 可避免匹配到 grep 自身）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -ef</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '[s]sh'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '(cron|syslog)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 将全量进程快照导出到文件（建议追加 ww 避免 80 列截断）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> auxww</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ps001.txt</span></span></code></pre>
+<p>其中 <code>ps aux</code> 在桌面或服务器环境下的典型输出格式如下：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>USER               PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND</span></span>
+<span class="line"><span>kenny             6155  21.3  1.7  7969944 284912   ??  S    二03下午 199:14.14 /Appl...OS/WeChat</span></span>
+<span class="line"><span>kenny              559  20.4  0.8  4963740 138176   ??  S    二03下午  33:28.27 /Appl...S/iTerm2</span></span>
+<span class="line"><span>_windowserver      187  18.0  0.6  7005748  95884   ??  Ss   二03下午 288:44.97 /Syst...Light.WindowServer -daemon</span></span></code></pre>
+<h3 id="2-资源排序cpu-与内存热点排查">2. 资源排序（CPU 与内存热点排查）</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 使用 GNU 原生 --sort 排序（不打乱表头）：按 CPU 降序、内存升序</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --sort=-pcpu,+pmem</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 使用 BSD 风格自定义列查看 PID、命令名与 CPU 占用率</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> axo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,comm,pcpu</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 通过管道 sort 对内存（第 4 列）降序、CPU（第 3 列）升序排序</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -rnk</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 4</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -nk</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 自定义格式符导出并按内存（VSZ）降序排列</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "%C : %p :%z : %a"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -k5</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -nr</span></span></code></pre>
+<h3 id="3-进程树线程与服务反查">3. 进程树、线程与服务反查</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 查看全系统线程总数与每个线程（LWP）的详情</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -efL</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 以树状层级显示 nginx 父子进程及其所属用户</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --forest</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,uname,comm</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 作业控制格式配合树形结构展示进程组与会话关系</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -axjf</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 示例输出：</span></span>
 <span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># USER               PID  PPID  PGID   SESS JOBC STAT   TT       TIME COMMAND            UID   C STIME   TTY</span></span>
 <span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># root                 1     0     1      0    0 Ss     ??   10:51.90 /sbin/launchd        0   0 二03下午 ??</span></span>
 <span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># root                50     1    50      0    0 Ss     ??    0:10.07 /usr/sbin/syslog     0   0 二03下午 ??</span></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># root                51     1    51      0    0 Ss     ??    0:29.90 /usr/libexec/Use     0   0 二03下午 ??</span></span></code></pre>
-<p>找出与 cron 与 syslog 这两个服务有关的 PID 号码</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> egrep</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '(cron|syslog)'</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># root                50   0.0  0.0  4305532   1284   ??  Ss   二03下午   0:10.08 /usr/sbin/syslogd</span></span>
-<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># kenny            90167   0.0  0.0  4258468    184 s007  R+    9:23下午   0:00.00 egrep (cron|syslog)</span></span></code></pre>
-<p>把所有进程显示出来，并输出到ps001.txt文件</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -aux</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ps001.txt</span></span></code></pre>
-<p>输出指定的字段</p></div><button type="button" class="tag" data-share>分享文章</button> <span data-share-status role="status"></span><div class="article-end"><p>参考资料</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/ps.md">github.com / 来源 1</a></li></ul><p>署名: linux-command contributors · MIT</p><nav aria-label="文章导航" class="related"><a rel="prev" href="/zh/knowledge/linux-protoize/">上一篇: protoize</a><a rel="next" href="/zh/knowledge/linux-pssh/">下一篇: pssh</a></nav><h3>相关阅读</h3><ul><li><a href="/zh/knowledge/linux-builtin/">builtin</a></li><li><a href="/zh/knowledge/linux-lvremove/">lvremove</a></li><li><a href="/zh/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>留言与讨论</h2><p>欢迎通过 GitHub 提问、纠错或分享建议。</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2F2022%2F08%2F14%2FLinux-command%2Fps%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fzh%2Fknowledge%2Flinux-ps%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>在 GitHub 留言<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">查看已有讨论</a></section></article><aside class="toc" aria-label="本页目录"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>本页目录</span><small class="toc-count">4</small></summary><ol><li class="toc-depth-2"><a href="#补充说明">补充说明</a></li><li class="toc-depth-3"><a href="#语法">语法</a></li><li class="toc-depth-3"><a href="#选项">选项</a></li><li class="toc-depth-3"><a href="#实例">实例</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/zh/">Weize Yuan</a><p>独立工程实践，持续学习。</p></div><div class="footer-links"><a href="/zh/projects/">项目</a><a href="/zh/open-source/">开源</a><a href="/zh/lab/">实验室</a><a href="/zh/about/">关于</a><a href="/zh/experience/">经历</a><a href="/zh/education/">教育</a><a href="/zh/publications/">出版物</a><a href="/zh/certifications/">证书</a><a href="/zh/notes/">笔记</a><a href="/zh/contact/">联系</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>累计访问 <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>累计访客（估算） <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>本文阅读 <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="显示访问统计" data-disable="关闭统计" data-unavailable="统计暂不可用"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>显示访问统计</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/zh/categories/">分类</a><a href="/zh/tags/">标签</a><a href="/zh/archives/">归档</a><a href="/zh/stats/">统计</a><a href="/zh/guestbook/">留言板</a><a href="/zh/privacy/">隐私</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="zh" data-placeholder="搜索文章、项目、Linux 命令或技术术语…" data-empty="输入关键词开始搜索（支持中/英/捷克语及混合技术术语）。" data-zero="未找到匹配内容。试试切换语言范围或更换更短的关键词。" data-unavailable="搜索索引暂不可用，请先完成静态构建。" data-searching="正在搜索…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">搜索</h2></div><form method="dialog"><button class="tag qs-close" aria-label="关闭搜索">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索文章、项目、Linux 命令或技术术语…" aria-label="搜索" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="搜索语言范围"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">全部语言</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="false" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="true" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="false" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">输入关键词开始搜索（支持中/英/捷克语及混合技术术语）。</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> 上下选择</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> 打开</span></span><a href="/zh/search/">打开完整搜索页 →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="图片预览"><button autofocus id="close-image">关闭图片</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 根据已知 PID 获取完整启动命令（两种写法）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> command</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 91730</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 2p</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> command=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 91730</span></span></code></pre>
+<h3 id="4-自定义输出字段-o----format">4. 自定义输出字段（<code>-o</code> / <code>--format</code>）</h3>
+<p>通过 <code>-o</code> 精确裁剪输出列，是在巡检脚本与线上故障排查中最稳妥的用法，可避免默认宽度被截断或混入多余表头：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 重命名列标题，展示用户名、CPU 占用、内存占用与命令</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,uname=USERNAME,pcpu=CPU_USAGE,pmem,comm</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 查看进程已经运行的挂钟总时长（etime 格式为 [[dd-]hh:]mm:ss，etimes 为纯秒数）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,comm,etime,etimes</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 排查僵尸进程（Z）并直接定位其尚未回收子进程的父进程（PPID）与启动时间</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -eo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,ppid,stat,user,lstart,comm</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> awk</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '$3 ~ /^Z/'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 排查处于不可中断睡眠（D 状态）的 I/O 阻塞进程及其等待的内核函数（wchan）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -eo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,stat,wchan:24,comm</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> awk</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '$2 ~ /^D/'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 查看容器宿主机上进程所属的 cgroup 与绑定 CPU 核心（psr）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -eo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pid,psr,nlwp,cgroup:40,args</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -ww</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 20</span></span></code></pre>
+<hr>
+<h2 id="常见陷阱与故障排查">常见陷阱与故障排查</h2>
+<ol>
+<li>
+<p><strong><code>ps -aux</code> 的语法歧义警告</strong>：
+在遵循 POSIX 的 Linux <code>procps-ng</code> 中，<code>ps -aux</code> 里的 <code>-</code> 会把 <code>u</code> 和 <code>x</code> 解析为“显示名为 <code>x</code> 的用户的进程”。虽然 <code>ps</code> 会打印 <code>warning: bad ps syntax, perhaps a bogus '-'?</code> 并回退到 <code>ps aux</code>，但如果系统里刚好存在名为 <code>x</code> 的用户，输出就会完全偏离预期。应始终使用不带横线的 <code>ps aux</code> 或纯 UNIX 风格的 <code>ps -ef</code>。</p>
+</li>
+<li>
+<p><strong><code>ps | grep</code> 匹配到 <code>grep</code> 自身</strong>：
+执行 <code>ps -ef | grep nginx</code> 时，因为 <code>grep nginx</code> 进程本身也出现在 <code>ps</code> 的快照中，输出里总会多出一行干扰项。除使用 <code>grep '[n]ginx'</code> 技巧外，更建议直接改用 <code>ps -C nginx</code> 或 <code>pgrep -a nginx</code>。</p>
+</li>
+<li>
+<p><strong><code>%CPU</code> 并非实时瞬时占用率</strong>：
+<code>ps</code> 的 <code>%CPU</code> 定义为“进程自启动以来累计消耗的 CPU 时间 / 进程存活的挂钟总时长”。一个跑了三天、前两天一直空闲但最近 10 秒跑满核心的进程，在 <code>ps</code> 里 <code>%CPU</code> 可能只有 <code>0.3%</code>；反之亦然。定位当前瞬时 CPU 飙高应以 <code>top -H</code> 或 <code>pidstat 1</code> 为准。</p>
+</li>
+<li>
+<p><strong>重定向或管道输出时命令行被截断</strong>：
+向文件重定向或通过管道传给 <code>grep</code> 时，若未连接到交互式终端，<code>ps</code> 常会默认按 80 列截断 <code>COMMAND</code>，导致长参数（如 Java <code>-D</code> 参数或 Python 脚本路径）丢失、匹配失败。排查长命令时务必加上 <code>-ww</code>（如 <code>ps -efww</code> 或 <code>ps auxww</code>）。</p>
+</li>
+<li>
+<p><strong>僵尸进程（<code>Z</code>）与 <code>D</code> 状态进程无法被 <code>kill -9</code> 杀死</strong>：</p>
+<ul>
+<li><code>Z</code> 状态进程已经退出，仅在进程表中保留退出码等待父进程回收，对它发送 <code>SIGKILL</code> 毫无效果。需要排查其 <code>PPID</code> 对应的父进程为何未调用 <code>wait()</code>（可向父进程发送 <code>SIGCHLD</code> 或重启异常的父进程）。</li>
+<li><code>D</code> 状态进程正在内核态等待不可中断的底层 I/O（常见于坏盘、SAN 断连或硬挂载的失联 NFS），即使发送 <code>kill -9</code> 也只会在 I/O 返回或超时后才生效，盲目强杀无益。</li>
+</ul>
+</li>
+<li>
+<p><strong>用 <code>sort</code> 排序 <code>ps aux</code> 时表头被混入数据</strong>：
+直接运行 <code>ps aux | sort -rnk 4</code> 时，表头行 <code>USER PID ...</code> 也会参与排序并往往沉到底部或混入文本中。建议直接使用 GNU 原生的 <code>ps aux --sort=-pmem</code>，既不会打乱第一行表头，也能按数值语义准确排序。</p>
+</li>
+</ol>
+<hr>
+<h2 id="权限安全与性能注意事项">权限、安全与性能注意事项</h2>
+<ul>
+<li><strong><code>/proc</code> 隔离与 <code>hidepid</code> 挂载参数</strong>：为了多租户安全，部分生产服务器会在 <code>/etc/fstab</code> 中以 <code>hidepid=1</code> 或 <code>hidepid=2</code> 挂载 <code>/proc</code>。此时普通用户执行 <code>ps aux</code> 或 <code>ps -ef</code> 只能看到自己的进程，无法观测其他用户或系统服务的进程状态，这并非 <code>ps</code> 故障，需要切换到 <code>root</code> 或调整所属特权组（<code>gid=</code>）。</li>
+<li><strong>切勿在公开日志中运行 <code>ps e</code> / <code>ps auxe</code></strong>：加上 <code>e</code> 选项会把进程启动时的完整环境变量（如 <code>DB_PASSWORD</code>、<code>AWS_SECRET_ACCESS_KEY</code>、CI Token）直接打印在命令行后面。虽然内核限制了普通用户不能读取他人进程的 <code>/proc/&#x3C;pid>/environ</code>，但对自己拥有的进程或 <code>root</code> 用户而言极易造成凭据泄露。</li>
+<li><strong>大规模主机下的读取开销与竞态</strong>：在拥有数万个进程或大量线程的宿主机上频繁轮询 <code>ps -efL</code> 会产生较高的 <code>/proc</code> 遍历和字符串解析开销；同时，由于读取每个 <code>/proc/&#x3C;pid></code> 目录并非全系统原子事务，执行 <code>ps</code> 期间新建或退出的短生命周期进程可能出现漏采。自动化脚本中判断服务存活或获取 PID 时，应优先使用 <code>pgrep</code>、<code>pidof</code> 或直接查询 <code>systemctl show</code>。</li>
+</ul>
+<hr>
+<h2 id="gnuprocps-ngmacosbsd-与-busybox-差异">GNU（procps-ng）、macOS/BSD 与 BusyBox 差异</h2>
+<p>虽然三条技术路线都叫 <code>ps</code>，但参数与输出字段在跨平台脚本中极易踩坑：</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>Linux (<code>procps-ng</code>)</th>
+<th>macOS / FreeBSD</th>
+<th>BusyBox (Alpine / 嵌入式)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GNU 长选项（<code>--sort</code>、<code>--forest</code>）</td>
+<td>完整支持</td>
+<td>不支持（会报非法选项）</td>
+<td>通常不支持</td>
+</tr>
+<tr>
+<td><code>-C &#x3C;命令名></code> 按名称筛选</td>
+<td>支持</td>
+<td>不支持（macOS 上 <code>-C</code> 含义不同或报错）</td>
+<td>多数精简构建不支持</td>
+</tr>
+<tr>
+<td><code>-L</code> 选项含义</td>
+<td>显示线程（<code>LWP</code>/<code>NLWP</code>）</td>
+<td>在 macOS 上用于<strong>列出所有格式关键字</strong></td>
+<td>通常不支持</td>
+</tr>
+<tr>
+<td>查看线程方式</td>
+<td><code>ps -efL</code> 或 <code>ps -eT</code></td>
+<td>macOS 使用 <code>ps -M</code></td>
+<td>部分构建支持 <code>ps -T</code></td>
+</tr>
+<tr>
+<td>按 CPU/内存排序</td>
+<td><code>--sort=-pcpu</code> / <code>--sort=-pmem</code></td>
+<td>macOS 使用 <code>-r</code>（按 CPU）或 <code>-m</code>（按内存）</td>
+<td>不支持，需配合 <code>sort</code></td>
+</tr>
+<tr>
+<td>无参数或最小可用写法</td>
+<td><code>ps</code> 仅当前终端；<code>ps -ef</code> 全机</td>
+<td><code>ps</code> 仅当前终端；<code>ps aux</code> 全机</td>
+<td>默认 <code>ps</code> 即列出全机进程，常不识别 <code>-ef</code>/<code>aux</code></td>
+</tr>
+</tbody>
+</table>
+<p>编写跨发行版（尤其是同时覆盖 Debian/Ubuntu 与 Alpine 容器）的运维脚本时，不应硬编码 <code>ps -ef --forest</code> 或 <code>ps aux --sort</code>，而应在检测命令存在性后优先选用 POSIX 最小交集，或改用 <code>pgrep</code> 满足进程探测需求。</p>
+<hr>
+<h2 id="相关命令">相关命令</h2>
+<ul>
+<li><code>top</code> / <code>htop</code>：实时交互式动态监控进程、负载、瞬时 CPU 与内存变化。</li>
+<li><code>pgrep</code> / <code>pkill</code>：直接按名称、用户或完整命令行模式查找 PID 或发送信号，更适合脚本使用。</li>
+<li><code>pidof</code>：根据精确的可执行程序名称快速返回 PID 列表。</li>
+<li><code>pstree</code>：以清晰的树形结构可视化整个系统的进程父子衍生关系。</li>
+<li><code>kill</code> / <code>killall</code>：向 <code>ps</code> 定位到的目标进程发送 <code>SIGTERM</code>、<code>SIGKILL</code> 或 <code>SIGHUP</code> 等信号。</li>
+<li><code>lsof</code> / <code>ss</code>：进一步排查某个 PID 打开的文件描述符、删除未释放文件或监听的网络端口。</li>
+<li><code>nice</code> / <code>renice</code>：查看或动态调整进程的调度优先级（<code>NI</code> 值）。</li>
+</ul></div><button type="button" class="tag" data-share>分享文章</button> <span data-share-status role="status"></span><div class="article-end"><p>参考资料</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/ps.md">github.com / 来源 1</a></li></ul><p>署名: linux-command contributors · MIT</p><nav aria-label="文章导航" class="related"><a rel="prev" href="/zh/knowledge/linux-protoize/">上一篇: protoize</a><a rel="next" href="/zh/knowledge/linux-pssh/">下一篇: pssh</a></nav><h3>相关阅读</h3><ul><li><a href="/zh/knowledge/linux-builtin/">builtin</a></li><li><a href="/zh/knowledge/linux-lvremove/">lvremove</a></li><li><a href="/zh/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>留言与讨论</h2><p>欢迎通过 GitHub 提问、纠错或分享建议。</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2F2022%2F08%2F14%2FLinux-command%2Fps%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fzh%2Fknowledge%2Flinux-ps%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>在 GitHub 留言<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">查看已有讨论</a></section></article><aside class="toc" aria-label="本页目录"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>本页目录</span><small class="toc-count">17</small></summary><ol><li class="toc-depth-2"><a href="#语法与三种选项风格">语法与三种选项风格</a></li><li class="toc-depth-2"><a href="#选项与参数参考">选项与参数参考</a></li><li class="toc-depth-3"><a href="#进程范围与筛选">进程范围与筛选</a></li><li class="toc-depth-3"><a href="#输出格式与栏位控制">输出格式与栏位控制</a></li><li class="toc-depth-3"><a href="#树状关系线程与版面控制">树状关系、线程与版面控制</a></li><li class="toc-depth-2"><a href="#输出字段与进程状态stat解析">输出字段与进程状态（STAT）解析</a></li><li class="toc-depth-3"><a href="#常见字段对照">常见字段对照</a></li><li class="toc-depth-3"><a href="#进程状态码stat">进程状态码（STAT）</a></li><li class="toc-depth-2"><a href="#实用示例与运维排查场景">实用示例与运维排查场景</a></li><li class="toc-depth-3"><a href="#1-基础全局查看与进程筛选">1. 基础全局查看与进程筛选</a></li><li class="toc-depth-3"><a href="#2-资源排序cpu-与内存热点排查">2. 资源排序（CPU 与内存热点排查）</a></li><li class="toc-depth-3"><a href="#3-进程树线程与服务反查">3. 进程树、线程与服务反查</a></li><li class="toc-depth-3"><a href="#4-自定义输出字段-o----format">4. 自定义输出字段（-o / --format）</a></li><li class="toc-depth-2"><a href="#常见陷阱与故障排查">常见陷阱与故障排查</a></li><li class="toc-depth-2"><a href="#权限安全与性能注意事项">权限、安全与性能注意事项</a></li><li class="toc-depth-2"><a href="#gnuprocps-ngmacosbsd-与-busybox-差异">GNU（procps-ng）、macOS/BSD 与 BusyBox 差异</a></li><li class="toc-depth-2"><a href="#相关命令">相关命令</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/zh/">Weize Yuan</a><p>独立工程实践，持续学习。</p></div><div class="footer-links"><a href="/zh/projects/">项目</a><a href="/zh/open-source/">开源</a><a href="/zh/lab/">实验室</a><a href="/zh/about/">关于</a><a href="/zh/experience/">经历</a><a href="/zh/education/">教育</a><a href="/zh/publications/">出版物</a><a href="/zh/certifications/">证书</a><a href="/zh/notes/">笔记</a><a href="/zh/contact/">联系</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>累计访问 <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>累计访客（估算） <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>本文阅读 <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="显示访问统计" data-disable="关闭统计" data-unavailable="统计暂不可用"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>显示访问统计</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/zh/categories/">分类</a><a href="/zh/tags/">标签</a><a href="/zh/archives/">归档</a><a href="/zh/stats/">统计</a><a href="/zh/guestbook/">留言板</a><a href="/zh/privacy/">隐私</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="zh" data-placeholder="搜索文章、项目、Linux 命令或技术术语…" data-empty="输入关键词开始搜索（支持中/英/捷克语及混合技术术语）。" data-zero="未找到匹配内容。试试切换语言范围或更换更短的关键词。" data-unavailable="搜索索引暂不可用，请先完成静态构建。" data-searching="正在搜索…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">搜索</h2></div><form method="dialog"><button class="tag qs-close" aria-label="关闭搜索">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索文章、项目、Linux 命令或技术术语…" aria-label="搜索" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="搜索语言范围"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">全部语言</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="false" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="true" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="false" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">输入关键词开始搜索（支持中/英/捷克语及混合技术术语）。</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> 上下选择</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> 打开</span></span><a href="/zh/search/">打开完整搜索页 →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="图片预览"><button autofocus id="close-image">关闭图片</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>

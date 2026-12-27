@@ -1,0 +1,531 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script>
+      try {
+        const v = localStorage.getItem("color-scheme");
+        if (v === "light" || v === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = v;
+      } catch {}
+    </script><title>date — Weize Yuan</title><meta name="description" content="Referenční příručka příkazu date: kompletní přehled syntaxe GNU coreutils date, voleb, formátovacích sekvencí a modifikátorů, parsování relativního času, převodů mezi časovými pásmy, častých úskalí, oprávnění a rozdílů mezi GNU, BSD a BusyBoxem."><link rel="canonical" href="https://yuanweize.github.io/cs/knowledge/linux-date/"><link rel="alternate" hreflang="cs" href="https://yuanweize.github.io/cs/knowledge/linux-date/"><link rel="alternate" hreflang="zh" href="https://yuanweize.github.io/zh/knowledge/linux-date/"><link rel="alternate" hreflang="en" href="https://yuanweize.github.io/knowledge/linux-date/"><link rel="alternate" hreflang="x-default" href="https://yuanweize.github.io/knowledge/linux-date/"><meta property="og:site_name" content="HExLL — Weize Yuan"><meta property="og:locale" content="cs_CZ"><meta property="og:title" content="date"><meta property="og:description" content="Referenční příručka příkazu date: kompletní přehled syntaxe GNU coreutils date, voleb, formátovacích sekvencí a modifikátorů, parsování relativního času, převodů mezi časovými pásmy, častých úskalí, oprávnění a rozdílů mezi GNU, BSD a BusyBoxem."><meta property="og:url" content="https://yuanweize.github.io/cs/knowledge/linux-date/"><meta property="og:type" content="article"><meta property="og:image" content="https://yuanweize.github.io/media/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Weize Yuan RSS" href="/rss.xml"><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"date","name":"date","description":"Referenční příručka příkazu date: kompletní přehled syntaxe GNU coreutils date, voleb, formátovacích sekvencí a modifikátorů, parsování relativního času, převodů mezi časovými pásmy, častých úskalí, oprávnění a rozdílů mezi GNU, BSD a BusyBoxem.","inLanguage":"cs","url":"https://yuanweize.github.io/cs/knowledge/linux-date/","mainEntityOfPage":{"@type":"WebPage","@id":"https://yuanweize.github.io/cs/knowledge/linux-date/"},"image":"https://yuanweize.github.io/media/social.png","datePublished":"2022-08-14","dateModified":"2026-12-12","author":{"@type":"Person","name":"linux-command contributors"},"publisher":{"@type":"Person","name":"Weize Yuan","url":"https://yuanweize.github.io"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Úvod","item":"https://yuanweize.github.io/cs/"},{"@type":"ListItem","position":2,"name":"Znalostní knihovna","item":"https://yuanweize.github.io/cs/knowledge/"},{"@type":"ListItem","position":3,"name":"date","item":"https://yuanweize.github.io/cs/knowledge/linux-date/"}]}]</script><link rel="stylesheet" href="/_astro/Base.AIKX0HDa.css"></head><body><a class="skip" href="#main">Přejít k obsahu</a><header class="site-header shell"><a class="wordmark" href="/cs/" aria-label="HExLL úvodní stránka"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="">HExLL</a><nav class="desktop-nav" aria-label="Hlavní navigace"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a></nav><div class="header-tools"><a href="/cs/search/" class="search-link" aria-label="Hledat"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Hledat</span><kbd>⌘ K</kbd></a><details class="locale-menu" id="locale-menu"><summary class="locale-trigger" aria-label="Změnit jazyk"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages" aria-hidden="true"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg><span>Čeština</span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="locale-options"><p>Jazyk čtení</p><a href="/zh/knowledge/linux-date/" lang="zh"><span class="locale-option-main"><strong>简体中文</strong><small>Čínština</small></span></a><a href="/knowledge/linux-date/" lang="en"><span class="locale-option-main"><strong>English</strong><small>Angličtina</small></span></a><a href="/cs/knowledge/linux-date/" lang="cs" aria-current="true"><span class="locale-option-main"><strong>Čeština</strong><small>Čeština</small></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a></div></details><script type="module">var e=document.querySelector(`#locale-menu`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});</script><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Změnit vzhled" title="Cycle light, dark and system"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon-icon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor system-icon" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button><select id="theme" hidden aria-label="Appearance color scheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><details class="mobile-nav" id="mobile-nav"><summary class="mobile-nav-trigger" aria-label="Otevřít nabídku"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div class="mobile-nav-panel" role="navigation" aria-label="Mobilní navigace"><a href="/cs/blog/">Články</a><a href="/cs/knowledge/" aria-current="page">Znalostní knihovna</a><a href="/cs/projects/">Projekty</a><a href="/cs/about/">O webu</a><hr><a href="/cs/series/">Série</a><a href="/cs/categories/">Kategorie</a><a href="/cs/archives/">Archiv</a><a href="/cs/guestbook/">Kniha návštěv</a></div></details></div></header><main id="main"><div class="shell journal-article"><header class="page-head"><nav aria-label="Drobečková navigace" class="breadcrumbs"><a href="/cs/">Úvod</a><span aria-hidden="true">/</span><a href="/cs/knowledge/">Znalostní knihovna</a></nav><div class="article-topic"><span class="entry-cover entry-cover-terminal entry-cover-small" aria-hidden="true" style="--angle:-16deg"><span class="entry-cover-grid"></span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><a href="/cs/categories/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Příkazy Linuxu</a></div><h1 data-pagefind-meta="title" lang="cs">date</h1><p class="description" lang="cs">Referenční příručka příkazu date: kompletní přehled syntaxe GNU coreutils date, voleb, formátovacích sekvencí a modifikátorů, parsování relativního času, převodů mezi časovými pásmy, častých úskalí, oprávnění a rozdílů mezi GNU, BSD a BusyBoxem.</p><div class="article-meta"><time datetime="2022-08-14">2022-08-14</time> · linux-command contributors · 14 min čtení<div class="tags" style="margin-top:14px"><a class="tag" href="/cs/tags/topic-4c-69-6e-75-78/">Linux</a><a class="tag" href="/cs/tags/topic-4c-69-6e-75-78-2d-63-6f-6d-6d-61-6e-64/">Příkazy Linuxu</a></div></div></header><div class="page-body"><div class="reading-layout"><article class="prose" data-pagefind-body="true" data-pagefind-filter="section:knowledge"><p class="translation-note">Překlad · <a href="/zh/knowledge/linux-date/">简体中文</a></p><p class="article-series" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg><a href="/cs/series/topic-4c-69-6e-75-78-20-547d-4ee4-53c2-8003/">Referenční příručka příkazů Linuxu</a></p><div data-reading-body lang="cs"><blockquote>
+<p>Zdroj: <a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/date.md">Přispěvatelé linux-command</a> · <a href="/licenses/linux-command.txt">Licence MIT</a>.</p>
+</blockquote>
+<p>Příkaz <code>date</code> je v unixových a linuxových systémech základním nástrojem pro zjišťování, formátování, převod a nastavování systémových hodin. Při běžné správě systémů a psaní skriptů plní především dva hlavní úkoly: vypisuje aktuální čas v požadovaném formátu a parsuje historické či relativní časové řetězce (například při převodu časových značek z logů nebo konverzi sekund od unixové epochy do čitelné podoby), a navíc umožňuje s patřičnými oprávněními přímo upravit systémový čas udržovaný jádrem.</p>
+<p>Tento článek vychází z implementace <code>date</code> v GNU <code>coreutils</code> a zároveň upozorňuje na klíčové rozdíly v chování oproti variantám v BSD/macOS a BusyBoxu.</p>
+<h2 id="přehled-syntaxe">Přehled syntaxe</h2>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [OPTION]... [+FORMAT]</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [-u</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--utc</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">--universal]</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [MMDDhhmm[[CC]YY][.ss]]</span></span></code></pre>
+<p>První tvar slouží k zobrazení času ve vlastním nebo standardním formátu (případně k parsování externího času pomocí <code>-d</code>, <code>-f</code> či <code>-r</code>) nebo k nastavení času volbou <code>-s</code>. Druhý tvar představuje tradiční syntaxi pro nastavení času kompatibilní se standardem POSIX, kde jednotlivá pole označují: <code>MM</code> (měsíc), <code>DD</code> (den), <code>hh</code> (hodina), <code>mm</code> (minuta), volitelné dvoumístné označení století <code>CC</code>, dvoumístný rok <code>YY</code> a volitelné sekundy <code>.ss</code>.</p>
+<p>Spustíte-li <code>date</code> bez jakýchkoli argumentů, vypíše kompletní řetězec data a času podle aktuálního systémového časového pásma a místního národního prostředí (<code>LC_TIME</code>).</p>
+<h2 id="běžné-volby-a-parametry">Běžné volby a parametry</h2>
+<p>Dlouhé a krátké volby v GNU <code>date</code> jsou funkčně rovnocenné:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Volba</th>
+<th align="left">Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>-d, --date=STRING</code></td>
+<td align="left">Parsuje čas popsaný řetězcem <code>STRING</code> a vypíše jej v zadaném formátu namísto čtení aktuálního systémového času (v originále GNU manuálu výraz „not ‘now’“ vyjadřuje vyhodnocení zadaného řetězce místo aktuálního okamžiku)</td>
+</tr>
+<tr>
+<td align="left"><code>--debug</code></td>
+<td align="left">Vypíše podrobné anotace k naparsované struktuře data a času a na standardní chybový výstup (<code>stderr</code>) zaznamená nejednoznačná či pochybná místa při parsování</td>
+</tr>
+<tr>
+<td align="left"><code>-f, --file=DATEFILE</code></td>
+<td align="left">Chová se obdobně jako <code>--date</code>, ale čte časové řetězce postupně po řádcích ze souboru <code>DATEFILE</code> a každý vypíše; předání <code>-</code> čte ze standardního vstupu</td>
+</tr>
+<tr>
+<td align="left"><code>-I[FMT], --iso-8601[=FMT]</code></td>
+<td align="left">Vypíše datum a čas ve formátu ISO 8601. Parametr <code>FMT</code> může být <code>'date'</code> (výchozí), <code>'hours'</code>, <code>'minutes'</code>, <code>'seconds'</code> nebo <code>'ns'</code>, například <code>2006-08-14T02:34:56-06:00</code></td>
+</tr>
+<tr>
+<td align="left"><code>-R, --rfc-email</code></td>
+<td align="left">Vypíše čas ve formátu e-mailových hlaviček dle RFC 5322, například <code>Mon, 14 Aug 2006 02:34:56 -0600</code> (ve starších verzích také jako <code>--rfc-2822</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>--rfc-3339=FMT</code></td>
+<td align="left">Vypíše čas ve formátu RFC 3339, přičemž <code>FMT</code> musí být <code>'date'</code>, <code>'seconds'</code> nebo <code>'ns'</code>, například <code>2006-08-14 02:34:56-06:00</code></td>
+</tr>
+<tr>
+<td align="left"><code>-r, --reference=FILE</code></td>
+<td align="left">Zobrazí čas poslední změny (mtime) zadaného souboru <code>FILE</code> namísto aktuálního času</td>
+</tr>
+<tr>
+<td align="left"><code>-s, --set=STRING</code></td>
+<td align="left">Nastaví systémový čas na okamžik vyjádřený řetězcem <code>STRING</code></td>
+</tr>
+<tr>
+<td align="left"><code>-u, --utc, --universal</code></td>
+<td align="left">Zobrazí nebo nastaví čas v Koordinovaném světovém čase (UTC) namísto místního časového pásma</td>
+</tr>
+<tr>
+<td align="left"><code>--help</code></td>
+<td align="left">Zobrazí nápovědu a skončí</td>
+</tr>
+<tr>
+<td align="left"><code>--version</code></td>
+<td align="left">Zobrazí informace o verzi a skončí</td>
+</tr>
+</tbody>
+</table>
+<h3 id="formátovací-sekvence-format">Formátovací sekvence (<code>+FORMAT</code>)</h3>
+<p>Argument začínající znakem <code>+</code> určuje šablonu výstupního formátu. Běžné specifikátory formátu jsou níže rozděleny podle významu.</p>
+<h4 id="pole-data-dne-v-týdnu-a-roku">Pole data, dne v týdnu a roku</h4>
+<table>
+<thead>
+<tr>
+<th align="left">Specifikátor</th>
+<th align="left">Význam a rozsah</th>
+<th align="left">Příklad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>%a</code></td>
+<td align="left">Místní zkrácený název dne v týdnu</td>
+<td align="left"><code>Sun</code></td>
+</tr>
+<tr>
+<td align="left"><code>%A</code></td>
+<td align="left">Místní úplný název dne v týdnu</td>
+<td align="left"><code>Sunday</code></td>
+</tr>
+<tr>
+<td align="left"><code>%b</code> / <code>%h</code></td>
+<td align="left">Místní zkrácený název měsíce (<code>%h</code> je totožné s <code>%b</code>)</td>
+<td align="left"><code>Jan</code></td>
+</tr>
+<tr>
+<td align="left"><code>%B</code></td>
+<td align="left">Místní úplný název měsíce</td>
+<td align="left"><code>January</code></td>
+</tr>
+<tr>
+<td align="left"><code>%C</code></td>
+<td align="left">Století; odpovídá hodnotě <code>%Y</code> bez posledních dvou číslic</td>
+<td align="left"><code>20</code></td>
+</tr>
+<tr>
+<td align="left"><code>%d</code></td>
+<td align="left">Den v měsíci (<code>01..31</code>, doplněno nulou)</td>
+<td align="left"><code>01</code></td>
+</tr>
+<tr>
+<td align="left"><code>%e</code></td>
+<td align="left">Den v měsíci (<code> 1..31</code>, zarovnáno mezerou, odpovídá <code>%_d</code>)</td>
+<td align="left"><code> 1</code></td>
+</tr>
+<tr>
+<td align="left"><code>%D</code></td>
+<td align="left">Krátké americké datum, odpovídá <code>%m/%d/%y</code></td>
+<td align="left"><code>12/31/25</code></td>
+</tr>
+<tr>
+<td align="left"><code>%F</code></td>
+<td align="left">Úplné datum ISO, odpovídá <code>%+4Y-%m-%d</code></td>
+<td align="left"><code>2025-12-31</code></td>
+</tr>
+<tr>
+<td align="left"><code>%g</code></td>
+<td align="left">Poslední dvě číslice roku podle týdne ISO</td>
+<td align="left"><code>25</code></td>
+</tr>
+<tr>
+<td align="left"><code>%G</code></td>
+<td align="left">Úplný rok podle týdne ISO (obvykle se používá s <code>%V</code>)</td>
+<td align="left"><code>2025</code></td>
+</tr>
+<tr>
+<td align="left"><code>%j</code></td>
+<td align="left">Den v roce (<code>001..366</code>)</td>
+<td align="left"><code>365</code></td>
+</tr>
+<tr>
+<td align="left"><code>%m</code></td>
+<td align="left">Měsíc (<code>01..12</code>)</td>
+<td align="left"><code>01</code></td>
+</tr>
+<tr>
+<td align="left"><code>%q</code></td>
+<td align="left">Čtvrtletí (<code>1..4</code>)</td>
+<td align="left"><code>1</code></td>
+</tr>
+<tr>
+<td align="left"><code>%u</code></td>
+<td align="left">Den v týdnu (<code>1..7</code>, kde <code>1</code> je pondělí)</td>
+<td align="left"><code>1</code></td>
+</tr>
+<tr>
+<td align="left"><code>%w</code></td>
+<td align="left">Den v týdnu (<code>0..6</code>, kde <code>0</code> je neděle)</td>
+<td align="left"><code>0</code></td>
+</tr>
+<tr>
+<td align="left"><code>%U</code></td>
+<td align="left">Číslo týdne v roce s nedělí jako prvním dnem týdne (<code>00..53</code>)</td>
+<td align="left"><code>01</code></td>
+</tr>
+<tr>
+<td align="left"><code>%V</code></td>
+<td align="left">Číslo týdne dle ISO 8601 s pondělím jako prvním dnem týdne (<code>01..53</code>)</td>
+<td align="left"><code>01</code></td>
+</tr>
+<tr>
+<td align="left"><code>%W</code></td>
+<td align="left">Číslo týdne v roce s pondělím jako prvním dnem týdne (<code>00..53</code>)</td>
+<td align="left"><code>01</code></td>
+</tr>
+<tr>
+<td align="left"><code>%x</code></td>
+<td align="left">Místní reprezentace data</td>
+<td align="left"><code>12/31/99</code></td>
+</tr>
+<tr>
+<td align="left"><code>%y</code></td>
+<td align="left">Poslední dvě číslice roku (<code>00..99</code>)</td>
+<td align="left"><code>99</code></td>
+</tr>
+<tr>
+<td align="left"><code>%Y</code></td>
+<td align="left">Úplný gregoriánský rok</td>
+<td align="left"><code>2025</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="pole-času-unixové-epochy-a-časového-pásma">Pole času, unixové epochy a časového pásma</h4>
+<table>
+<thead>
+<tr>
+<th align="left">Specifikátor</th>
+<th align="left">Význam a rozsah</th>
+<th align="left">Příklad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>%c</code></td>
+<td align="left">Místní úplná reprezentace data a času</td>
+<td align="left"><code>Thu Mar  3 23:05:25 2005</code></td>
+</tr>
+<tr>
+<td align="left"><code>%H</code></td>
+<td align="left">Hodina ve 24hodinovém formátu (<code>00..23</code>)</td>
+<td align="left"><code>23</code></td>
+</tr>
+<tr>
+<td align="left"><code>%I</code></td>
+<td align="left">Hodina ve 12hodinovém formátu (<code>01..12</code>)</td>
+<td align="left"><code>11</code></td>
+</tr>
+<tr>
+<td align="left"><code>%k</code></td>
+<td align="left">Hodina ve 24hodinovém formátu, zarovnáno mezerou (<code> 0..23</code>, odpovídá <code>%_H</code>)</td>
+<td align="left"><code> 9</code></td>
+</tr>
+<tr>
+<td align="left"><code>%l</code></td>
+<td align="left">Hodina ve 12hodinovém formátu, zarovnáno mezerou (<code> 1..12</code>, odpovídá <code>%_I</code>)</td>
+<td align="left"><code> 9</code></td>
+</tr>
+<tr>
+<td align="left"><code>%M</code></td>
+<td align="left">Minuty (<code>00..59</code>)</td>
+<td align="left"><code>05</code></td>
+</tr>
+<tr>
+<td align="left"><code>%p</code></td>
+<td align="left">Místní označení AM nebo PM (prázdné, pokud není v daném locale definováno)</td>
+<td align="left"><code>PM</code></td>
+</tr>
+<tr>
+<td align="left"><code>%P</code></td>
+<td align="left">Obdobně jako <code>%p</code>, ale vynucuje malá písmena</td>
+<td align="left"><code>pm</code></td>
+</tr>
+<tr>
+<td align="left"><code>%r</code></td>
+<td align="left">Místní čas ve 12hodinovém formátu</td>
+<td align="left"><code>11:11:04 PM</code></td>
+</tr>
+<tr>
+<td align="left"><code>%R</code></td>
+<td align="left">Hodiny a minuty ve 24hodinovém formátu, odpovídá <code>%H:%M</code></td>
+<td align="left"><code>23:11</code></td>
+</tr>
+<tr>
+<td align="left"><code>%s</code></td>
+<td align="left">Počet sekund od 1970-01-01 00:00:00 UTC (unixová časová značka)</td>
+<td align="left"><code>1735689600</code></td>
+</tr>
+<tr>
+<td align="left"><code>%S</code></td>
+<td align="left">Sekundy (<code>00..60</code>, hodnota <code>60</code> pokrývá přestupnou sekundu)</td>
+<td align="left"><code>25</code></td>
+</tr>
+<tr>
+<td align="left"><code>%T</code></td>
+<td align="left">Úplný čas ve 24hodinovém formátu, odpovídá <code>%H:%M:%S</code></td>
+<td align="left"><code>23:11:04</code></td>
+</tr>
+<tr>
+<td align="left"><code>%N</code></td>
+<td align="left">Nanosekundy (<code>000000000..999999999</code>)</td>
+<td align="left"><code>048291000</code></td>
+</tr>
+<tr>
+<td align="left"><code>%X</code></td>
+<td align="left">Místní reprezentace času</td>
+<td align="left"><code>23:13:48</code></td>
+</tr>
+<tr>
+<td align="left"><code>%z</code></td>
+<td align="left">Číselný posun časového pásma ve formátu <code>+hhmm</code></td>
+<td align="left"><code>-0400</code></td>
+</tr>
+<tr>
+<td align="left"><code>%:z</code></td>
+<td align="left">Číselný posun časového pásma ve formátu <code>+hh:mm</code></td>
+<td align="left"><code>-04:00</code></td>
+</tr>
+<tr>
+<td align="left"><code>%::z</code></td>
+<td align="left">Číselný posun časového pásma ve formátu <code>+hh:mm:ss</code></td>
+<td align="left"><code>-04:00:00</code></td>
+</tr>
+<tr>
+<td align="left"><code>%:::z</code></td>
+<td align="left">Číselný posun časového pásma s přesností podle potřeby (vynechává koncové <code>:00</code>)</td>
+<td align="left"><code>-04</code>, <code>+05:30</code></td>
+</tr>
+<tr>
+<td align="left"><code>%Z</code></td>
+<td align="left">Zkratka časového pásma</td>
+<td align="left"><code>EDT</code>, <code>CST</code>, <code>UTC</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="bílé-znaky-literály-a-modifikátory-formátu">Bílé znaky, literály a modifikátory formátu</h4>
+<table>
+<thead>
+<tr>
+<th align="left">Sekvence / modifikátor</th>
+<th align="left">Popis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>%%</code></td>
+<td align="left">Vypíše doslovný znak procenta <code>%</code></td>
+</tr>
+<tr>
+<td align="left"><code>%n</code></td>
+<td align="left">Vypíše znak nového řádku</td>
+</tr>
+<tr>
+<td align="left"><code>%t</code></td>
+<td align="left">Vypíše vodorovný tabulátor</td>
+</tr>
+<tr>
+<td align="left"><code>-</code> (spojovník)</td>
+<td align="left">Za znakem <code>%</code> potlačí doplňování číselného pole (např. <code>%-m</code> vypíše <code>1</code> místo <code>01</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>_</code> (podtržítko)</td>
+<td align="left">Doplní pole mezerami (např. <code>%_d</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>0</code> (číslice nula)</td>
+<td align="left">Doplní pole nulami (<code>0</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>+</code></td>
+<td align="left">Doplní pole nulami (<code>0</code>) a u budoucích roků přesahujících 4 číslice přidá před číslo znaménko <code>+</code></td>
+</tr>
+<tr>
+<td align="left"><code>^</code></td>
+<td align="left">Převede písmena na velká, pokud to národní prostředí (locale) podporuje</td>
+</tr>
+<tr>
+<td align="left"><code>#</code></td>
+<td align="left">Převrátí výchozí velikost písmen, je-li to podporováno (velká změní na malá a malá na velká)</td>
+</tr>
+</tbody>
+</table>
+<p>Za libovolným příznakem může následovat volitelná desítková šířka pole a na závěr ještě modifikátor <code>E</code> (použije alternativní reprezentaci aktuálního locale, například japonské éry či tradiční kalendářní formáty) nebo <code>O</code> (použije alternativní číselné symboly aktuálního locale).</p>
+<h2 id="návratový-kód">Návratový kód</h2>
+<p>Pokud není zadána neplatná volba, neparsovatelný řetězec data, nedojde k chybě při čtení souboru zadaného přes <code>-f</code>/<code>-r</code> nebo nastavení času pomocí <code>-s</code> neselže kvůli nedostatečným oprávněním (v takových případech příkaz vrací nenulový návratový kód, obvykle <code>1</code>), končí <code>date</code> návratovým kódem <code>0</code> značícím úspěch.</p>
+<h2 id="běžné-scénáře-použití-a-reprodukovatelné-příklady">Běžné scénáře použití a reprodukovatelné příklady</h2>
+<h3 id="1-základní-formátování-a-skládání-textu">1. Základní formátování a skládání textu</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výpis standardního data:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%d"</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Ukázkový výstup: 2009-12-07</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Přímý výstup časové značky ISO 8601 nebo RFC 3339 (často pro logy a metadata sestavení):</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -u</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%dT%H:%M:%SZ"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --rfc-3339=seconds</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Odstranění úvodních nul u měsíce a dne:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%-d. %-m."</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výpis řetězce s textovým prefixem:</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Current time: $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y/%m/%d")"</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Nebo vložení proměnné do formátovacího řetězce ve dvojitých uvozovkách (jednoduché uvozovky proměnné neexpandují):</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">suffix</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Current time:'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">suffix</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">} %Y/%m/%d"</span></span></code></pre>
+<h3 id="2-výpočty-relativního-času-a-převody-formátů">2. Výpočty relativního času a převody formátů</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výpis včerejšího data:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "1 day ago"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%d"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výpis času za 2 sekundy:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "2 second"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%d %H:%M.%S"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Převod unixové časové značky (např. 1234567890 sekund) na čitelný čas:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "1970-01-01 1234567890 seconds UTC"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%d %H:%M:%S"</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Stručnější zápis @&#x3C;epoch> (pozor: @ vypisuje v místním časovém pásmu; pro UTC přidejte -u):</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @1234567890</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%F %T"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Standardizace formátu data:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "2009-12-12"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y/%m/%d %H:%M.%S"</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výstup: 2009/12/12 00:00.00</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Parsování běžného formátu času z logů Apache / Nginx:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Dec 5, 2009 12:00:37 AM"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%d %H:%M.%S"</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výstup: 2009-12-05 00:00.37</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Nejprve naparsuje výchozí čas a poté přičte relativní posun (posun o 2 roky zpět):</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Dec 5, 2009 12:00:37 AM 2 year ago"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%d %H:%M.%S"</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Výstup: 2007-12-05 00:00.37</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Běžné zápisy pro přičítání a odčítání data:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%Y%m%d</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">                   # Dnešní datum (RRRRMMDD)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "+1 day"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%Y%m%d</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">       # Zítřejší datum (o den dopředu)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "-1 day"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%Y%m%d</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">       # Včerejší datum (o den zpět)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "-1 month"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%Y%m%d</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">     # Datum před jedním měsícem</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "+1 month"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%Y%m%d</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">     # Datum za jeden měsíc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "-1 year"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%Y%m%d</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">      # Datum před jedním rokem</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "+1 year"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%Y%m%d</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">      # Datum za jeden rok</span></span></code></pre>
+<h3 id="3-převody-mezi-časovými-pásmy-a-dávkové-zpracování-logů">3. Převody mezi časovými pásmy a dávkové zpracování logů</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Dočasné nastavení cílového časového pásma přes proměnnou prostředí TZ pro převod UTC času na New York a Tokio:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">TZ</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'America/New_York'</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '2026-06-01 12:00:00 UTC'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +'%F %T %Z (%:z)'</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">TZ</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Asia/Tokyo'</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '2026-06-01 12:00:00 UTC'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +'%F %T %Z (%:z)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Dávkový převod více časových značek ze standardního vstupu pomocí -f - bez opakovaného spouštění podprocesů ve smyčce:</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@1700000000'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '@1700086400'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '2026-01-15 08:30:00 UTC'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -u</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> -</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +'%F %T %Z'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Načtení času poslední změny souboru (často pro archivaci výstupů sestavení nebo pojmenování záloh):</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /etc/hosts</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y%m%d_%H%M%S"</span></span></code></pre>
+<h3 id="4-měření-doby-běhu-příkazů">4. Měření doby běhu příkazů</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Měření doby provádění úlohy pomocí sekundových nebo nanosekundových časových značek:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">start</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%s</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">end</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%s</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">difference</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$(( </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">end</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> - start ))</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">difference</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">} seconds."</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Pro milisekundovou přesnost lze zkombinovat %s a %N (pozor na případné úvodní nuly u %N, aby je shell neinterpretoval jako osmičková čísla):</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">start_ns</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%s%N</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0.2</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">end_ns</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%s%N</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">elapsed_ms</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$(( (</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">end_ns</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> -</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> start_ns</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1000000</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ))</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">elapsed_ms</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">} ms"</span></span></code></pre>
+<h3 id="5-ruční-nastavení-systémového-času-pouze-privilegovaní-uživatelé">5. Ruční nastavení systémového času (pouze privilegovaní uživatelé)</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Nastavení systémového času vyžaduje oprávnění root nebo schopnost CAP_SYS_TIME:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 20120523</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">                # Nastaví datum na 2012-05-23 a vynuluje čas na 00:00:00</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 01:01:01</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">                # Změní pouze čas na 01:01:01, datum zůstane beze změny</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "01:01:01 2012-05-23"</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">   # Nastaví datum i čas současně</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "01:01:01 20120523"</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">     # Funguje i kompaktní formát data</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "2012-05-23 01:01:01"</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">   # Standardní zápis v pořadí ISO</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "20120523 01:01:01"</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">     # Kompaktní datum následované časem</span></span></code></pre>
+<h2 id="časté-nástrahy-a-řešení-problémů">Časté nástrahy a řešení problémů</h2>
+<ol>
+<li><strong>Neuzavření formátovacího řetězce s mezerou do uvozovek</strong>: Příkaz <code>date +%F %T</code> okamžitě selže s chybou <code>date: extra operand ‘%T’</code>, protože shell rozdělí text za mezerou a předá <code>%T</code> jako druhý argument. Každý formátovací řetězec obsahující mezery proto musíte uzavřít do uvozovek nebo apostrofů, například <code>date +'%F %T'</code>.</li>
+<li><strong>Přetečení dne při přičítání nebo odečítání <code>1 month</code> na konci měsíce</strong>: GNU <code>date</code> při relativním výpočtu měsíců nejprve upraví kalendářní měsíc a teprve poté přenese přebývající dny do dalšího měsíce. Pokud tedy 31. března spustíte <code>date -d '2026-03-31 -1 month' +%F</code>, únor nemá 31 dnů, takže výsledek přeteče na <code>2026-03-03</code> místo očekávaného <code>2026-02-28</code>. Při měsíčních posunech proto doporučujeme nejprve ukotvit datum na 1. nebo 15. den v měsíci (např. <code>date -d "$(date +%Y-%m-15) -1 month" +%Y-%m</code>), případně si průběh vyhodnocení ověřit přepínačem <code>--debug</code>:
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --debug</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '2026-03-31 -1 month'</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +%F</span></span></code></pre>
+</li>
+<li><strong>Posun roku při záměně <code>%Y</code> a <code>%G</code> v přelomovém týdnu</strong>: Podle normy ISO je 1. týdnem v roce (<code>%V</code>) ten týden, který obsahuje první čtvrtek daného roku. Například datum <code>2024-12-30</code> už spadá do 1. týdne ISO roku 2025 – zápis <code>%Y-%V</code> by tedy vrátil chybnou hodnotu <code>2024-01</code>, zatímco správná kombinace <code>%G-%V</code> vypíše <code>2025-01</code>.</li>
+<li><strong>Vliv proměnné <code>LC_TIME</code> na lokalizovaný výstup</strong>: Sekvence jako <code>%a</code>, <code>%A</code>, <code>%b</code>, <code>%B</code>, <code>%c</code> nebo <code>%p</code> se řídí proměnnými prostředí <code>LC_TIME</code> a <code>LC_ALL</code>. Pokud píšete skripty určené ke strojovému zpracování nebo pro jednotné chování napříč různými stroji, nastavte napevno <code>LC_ALL=C</code>, případně upřednostněte číselné či ISO formáty (<code>%F</code>, <code>%T</code>, <code>%s</code>).</li>
+<li><strong>Výpočty po hodinách nebo od <code>00:00:00</code> v den přechodu na letní čas</strong>: V časových pásmech používajících letní čas (DST) nemusí při jarním posunu hodina mezi <code>02:00</code> a <code>02:59</code> vůbec existovat, zatímco na podzim nastane čas <code>01:xx</code> dvakrát. Při procházení dat po dnech proto ukotvěte referenční čas na poledne <code>12:00:00</code>, nebo použijte přepínač <code>-u</code> (UTC) – tím spolehlivě předejdete přeskočení či zdvojení dne vlivem změny času.</li>
+<li><strong>Úvodní nuly v číslech a osmičková past v aritmetice shellu</strong>: Pokud <code>date +%m</code>, <code>date +%d</code> nebo <code>date +%M</code> vrátí hodnotu <code>08</code> či <code>09</code>, přímé použití v aritmetické expanzi Bashe <code>$(( ... ))</code> vyvolá chybu <code>value too great for base</code> (shell číslo s úvodní nulou interpretuje jako osmičkové). Použijte buď modifikátor bez doplnění nulou <code>date +%-m</code>, nebo explicitně vynuťte desítkovou soustavu zápisem <code>$((10#$(date +%m)))</code>.</li>
+</ol>
+<h2 id="výkon-bezpečnost-a-oprávnění">Výkon, bezpečnost a oprávnění</h2>
+<ul>
+<li><strong>Požadovaná oprávnění a omezení v kontejnerech</strong>: Samotné čtení času nevyžaduje žádná zvláštní oprávnění, ale úprava systémových hodin pomocí <code>date -s</code> vyžaduje oprávnění <code>root</code> nebo linuxovou schopnost (capability) <code>CAP_SYS_TIME</code>. V běžných kontejnerech Docker a Kubernetes je jádrový čas sdílen s hostitelským systémem a schopnost <code>CAP_SYS_TIME</code> je ve výchozím nastavení odebrána, takže <code>date -s</code> uvnitř kontejneru zpravidla selže. I kdybyste toto oprávnění přidělili, změna by okamžitě zasáhla hostitele i všechny ostatní kontejnery na stejném uzlu.</li>
+<li><strong>Konflikty s NTP / Chrony a rizika skokové změny času</strong>: Moderní linuxové distribuce standardně provozují synchronizačního démona <code>systemd-timesyncd</code>, <code>chronyd</code> nebo <code>ntpd</code>. Po ručním zásahu příkazem <code>date -s</code> synchronizační démon systémový čas brzy přepíše zpět podle síťového referenčního času. Ještě závažnější je zpětný časový skok (step backward), který může rozbít časová razítka databázových transakcí, narušit ověřování TLS certifikátů, způsobit opakované spuštění plánovaných úloh nebo předčasné vypršení distribuovaných zámků. V produkčním prostředí proto čas upravujte plynulým dolaďováním přes <code>timedatectl</code> či <code>chronyc</code>, nikoli přímým spouštěním <code>date -s</code> na běžícím uzlu.</li>
+<li><strong>Výkon při častém volání</strong>: Ve skriptech, které opatřují časovým razítkem nebo parsují tisíce řádků logů, vytváří opakované volání <code>$(date ...)</code> uvnitř smyčky zbytečně vysokou režii spouštění nových procesů (<code>fork</code>/<code>exec</code>). Při dávkovém zpracování externích řetězců dejte přednost rouře a přepínači <code>date -f -</code>. Pokud v Bashi 4.2 a novějším potřebujete pouze aktuální časové razítko, využijte vestavěný příkaz bez spouštění podprocesu:
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '%(%Y-%m-%d %H:%M:%S)T\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -1</span></span></code></pre>
+</li>
+<li><strong>Bezpečné uzavírání vstupu do uvozovek</strong>: Ačkoli samotný příkaz <code>date -d "$user_input"</code> neinterpretuje obsah proměnné <code>$user_input</code> jako příkaz shellu, neuzavřená proměnná podléhá dělení slov (word splitting) a expanzi cest (globbing). Předávaný argument proto vždy důsledně uzavírejte do dvojitých uvozovek.</li>
+</ul>
+<h2 id="srovnání-gnu-bsdmacos-a-busybox">Srovnání GNU, BSD/macOS a BusyBox</h2>
+<p>Nástroj <code>date</code> na různých unixových systémech sice vychází ze stejného základu POSIX, ale v rozšířených přepínačích se výrazně liší. Při přenášení skriptů mezi platformami jde o častý zdroj chyb:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Požadovaná funkce</th>
+<th align="left">GNU <code>coreutils</code> (běžný Linux)</th>
+<th align="left">BSD / macOS</th>
+<th align="left">BusyBox (Alpine Linux / embedded)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">Parsování zadaného časového řetězce</td>
+<td align="left"><code>date -d "2026-01-01 +1 day"</code></td>
+<td align="left"><code>date -v+1d</code> nebo <code>date -j -f "%Y-%m-%d" "2026-01-01" "+%s"</code></td>
+<td align="left"><code>date -d "2026-01-01"</code> (podporuje jen omezené standardní formáty, obvykle bez složitých anglických relativních frází)</td>
+</tr>
+<tr>
+<td align="left">Vlastní vstupní formát pro parsování</td>
+<td align="left">Spoléhá na automatickou heuristiku u <code>-d</code></td>
+<td align="left"><code>-j -f &#x3C;INPUT_FMT> &#x3C;STRING></code> (<code>-j</code> zakáže úpravu systémových hodin)</td>
+<td align="left"><code>-D &#x3C;INPUT_FMT> -d &#x3C;STRING></code></td>
+</tr>
+<tr>
+<td align="left">Význam přepínače <code>-r</code></td>
+<td align="left"><code>--reference=FILE</code>, načte <strong>čas poslední změny (mtime)</strong> souboru</td>
+<td align="left">Interpretuje argument jako <strong>sekundy od unixové epochy</strong> (např. <code>date -r 1700000000</code>)</td>
+<td align="left">Závisí na konfiguraci při kompilaci; v některých ořezaných sestaveních odkazuje na soubor</td>
+</tr>
+<tr>
+<td align="left">Podpora nanosekund <code>%N</code></td>
+<td align="left">Nativně podporováno</td>
+<td align="left"><strong>Nepodporováno</strong> (vypíše doslovný znak <code>N</code>)</td>
+<td align="left">Závisí na volbách kompilace; výchozí verze v Alpine jej obvykle nepodporuje</td>
+</tr>
+<tr>
+<td align="left"><code>--iso-8601</code> / <code>--rfc-3339</code></td>
+<td align="left"><code>-I[FMT]</code> a <code>--rfc-3339=FMT</code></td>
+<td align="left">macOS ve výchozím stavu <code>--rfc-3339</code> nenabízí; novější verze mají omezenou podporu <code>-I</code></td>
+<td align="left">Podporuje <code>-I[FMT]</code>, obvykle bez podpory <code>--rfc-3339</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ukázky běžného převodu příkazů na macOS:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Linux (GNU) – převod unixového časového razítka na místní čas:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> @1234567890</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%F %T"</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Ekvivalent na macOS (BSD):</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -r</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1234567890</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%F %T"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Linux (GNU) – získání včerejšího data:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "1 day ago"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%d"</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Ekvivalent na macOS (BSD):</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -v-1d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%Y-%m-%d"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># macOS (BSD) – parsování řetězce podle zadaného formátu bez změny systémových hodin:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -j</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "%Y-%m-%d %H:%M:%S"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "2026-05-01 14:30:00"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> +"%s"</span></span></code></pre>
+<h2 id="související-příkazy">Související příkazy</h2>
+<ul>
+<li><code>timedatectl</code>: Zobrazení a konfigurace systémových hodin, časového pásma a stavu synchronizace NTP v systémech se systemd.</li>
+<li><code>hwclock</code>: Čtení nebo synchronizace hardwarových hodin základní desky (RTC) se systémovými hodinami jádra.</li>
+<li><code>chronyc</code>: Sledování stavu a odchylky síťového synchronizačního démona <code>chronyd</code> a jeho ovládání.</li>
+<li><code>stat</code>: Podrobné zobrazení časových údajů souboru (<code>atime</code>, <code>mtime</code>, <code>ctime</code> a času vytvoření).</li>
+<li><code>touch</code>: Aktualizace času posledního přístupu (<code>atime</code>) a času poslední změny (<code>mtime</code>) souboru.</li>
+<li><code>cal</code>: Výpis měsíčního nebo ročního kalendáře v terminálu.</li>
+<li><code>printf</code>: Výpis časového razítka v Bashi 4.2+ bez spouštění podprocesu pomocí specifikátoru formátu <code>%(FORMAT)T</code>.</li>
+</ul>
+<h2 id="odkazy">Odkazy</h2>
+<ul>
+<li>V systémech GNU/Linux s nainstalovanými lokálními manuálovými stránkami najdete úplnou specifikaci formátů a syntaxe vstupního data pomocí <code>man 1 date</code> a <code>info coreutils 'date invocation'</code>.</li>
+</ul></div><button type="button" class="tag" data-share>Sdílet článek</button> <span data-share-status role="status"></span><div class="article-end"><p>Zdroje</p><ul><li><a href="https://github.com/jaywcjlove/linux-command/blob/4e98340517d87f401b0e96af5a6b90aa9795ed54/command/date.md">github.com / zdroj 1</a></li></ul><p>Autorství: linux-command contributors · MIT</p><nav aria-label="Navigace mezi články" class="related"><a rel="prev" href="/cs/read/legacy-c7214cb9a5034467/">Předchozí: cut</a><a rel="next" href="/cs/read/legacy-09cce7b9357feaac/">Další: Linux dd</a></nav><h3>Související články</h3><ul><li><a href="/cs/knowledge/linux-builtin/">builtin: přímé volání vestavěných příkazů Bash</a></li><li><a href="/cs/knowledge/linux-lvremove/">lvremove — bezpečné odstranění logických svazků LVM</a></li><li><a href="/cs/knowledge/linux-make/">make</a></li></ul></div><section class="hexll-comments" data-pagefind-ignore><h2>Zpětná vazba a diskuse</h2><p>Dotazy, opravy a návrhy můžete poslat přes GitHub.</p><a class="button feedback-link" href="https://github.com/yuanweize/yuanweize.github.io/issues/new?title=HExLL%3A+article+feedback+%E2%80%94+%2Fdiscussion%2Flegacy-355563f1ec9fb2d2%2F&amp;body=Page%3A+https%3A%2F%2Fyuanweize.github.io%2Fcs%2Fknowledge%2Flinux-date%2F%0A%0A"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Napsat na GitHubu<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a class="tag" href="https://github.com/yuanweize/yuanweize.github.io/issues">Procházet zpětnou vazbu</a></section></article><aside class="toc" aria-label="Na této stránce"><details data-article-toc open><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg><span>Na této stránce</span><small class="toc-count">18</small></summary><ol><li class="toc-depth-2"><a href="#přehled-syntaxe">Přehled syntaxe</a></li><li class="toc-depth-2"><a href="#běžné-volby-a-parametry">Běžné volby a parametry</a></li><li class="toc-depth-3"><a href="#formátovací-sekvence-format">Formátovací sekvence (+FORMAT)</a></li><li class="toc-depth-4"><a href="#pole-data-dne-v-týdnu-a-roku">Pole data, dne v týdnu a roku</a></li><li class="toc-depth-4"><a href="#pole-času-unixové-epochy-a-časového-pásma">Pole času, unixové epochy a časového pásma</a></li><li class="toc-depth-4"><a href="#bílé-znaky-literály-a-modifikátory-formátu">Bílé znaky, literály a modifikátory formátu</a></li><li class="toc-depth-2"><a href="#návratový-kód">Návratový kód</a></li><li class="toc-depth-2"><a href="#běžné-scénáře-použití-a-reprodukovatelné-příklady">Běžné scénáře použití a reprodukovatelné příklady</a></li><li class="toc-depth-3"><a href="#1-základní-formátování-a-skládání-textu">1. Základní formátování a skládání textu</a></li><li class="toc-depth-3"><a href="#2-výpočty-relativního-času-a-převody-formátů">2. Výpočty relativního času a převody formátů</a></li><li class="toc-depth-3"><a href="#3-převody-mezi-časovými-pásmy-a-dávkové-zpracování-logů">3. Převody mezi časovými pásmy a dávkové zpracování logů</a></li><li class="toc-depth-3"><a href="#4-měření-doby-běhu-příkazů">4. Měření doby běhu příkazů</a></li><li class="toc-depth-3"><a href="#5-ruční-nastavení-systémového-času-pouze-privilegovaní-uživatelé">5. Ruční nastavení systémového času (pouze privilegovaní uživatelé)</a></li><li class="toc-depth-2"><a href="#časté-nástrahy-a-řešení-problémů">Časté nástrahy a řešení problémů</a></li><li class="toc-depth-2"><a href="#výkon-bezpečnost-a-oprávnění">Výkon, bezpečnost a oprávnění</a></li><li class="toc-depth-2"><a href="#srovnání-gnu-bsdmacos-a-busybox">Srovnání GNU, BSD/macOS a BusyBox</a></li><li class="toc-depth-2"><a href="#související-příkazy">Související příkazy</a></li><li class="toc-depth-2"><a href="#odkazy">Odkazy</a></li></ol></details></aside></div></div></div><script type="module">var e=document.querySelector(`[data-reading-body]`),t=document.querySelector(`[data-article-toc]`);if(e){let n=document.createElement(`div`);n.className=`article-progress`,n.setAttribute(`aria-hidden`,`true`),document.body.append(n);let r=t?[...e.querySelectorAll(`h2[id],h3[id],h4[id]`)]:[],i=t?[...t.querySelectorAll(`a`)]:[];t&&matchMedia(`(max-width: 700px)`).matches&&(t.open=!1);function a(e){for(let t of i)e&&decodeURIComponent(t.hash.slice(1))===e?t.setAttribute(`aria-current`,`location`):t.removeAttribute(`aria-current`)}function o(){let t=e.getBoundingClientRect(),i=Math.min(1,Math.max(0,(innerHeight*.35-t.top)/Math.max(1,t.height)));n.style.setProperty(`--read-progress`,String(i)),r.length&&a([...r].reverse().find(e=>e.getBoundingClientRect().top<=120)?.id||r[0]?.id)}let s=!1;addEventListener(`scroll`,()=>{s||(s=!0,requestAnimationFrame(()=>{s=!1,o()}))},{passive:!0}),addEventListener(`hashchange`,()=>{let e=decodeURIComponent(location.hash.slice(1));e&&a(e)}),t?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&(a(decodeURIComponent(n.hash.slice(1))),matchMedia(`(max-width: 700px)`).matches&&(t.open=!1))}),o()}document.querySelector(`[data-share]`)?.addEventListener(`click`,async()=>{let e=document.querySelector(`[data-share-status]`),t=document.documentElement.lang,n=document.querySelector(`link[rel="canonical"]`)?.href||location.href;try{navigator.share?await navigator.share({title:document.title,url:n}):(await navigator.clipboard.writeText(n),e.textContent=t===`zh`?`链接已复制`:t===`cs`?`Odkaz zkopírován`:`Link copied`)}catch(t){if(t instanceof DOMException&&t.name===`AbortError`)return;let r=document.createElement(`a`);r.href=n,r.textContent=n,e.replaceChildren(r)}});var n=document.querySelector(`[data-listing]`);if(n){let e=[...n.querySelectorAll(`[data-entry]`)],t=n.querySelector(`#filter`),r=n.querySelector(`#tag`),i=n.querySelector(`#previous`),a=n.querySelector(`#next`),o=0,s=document.documentElement.lang,c=s===`zh`,l=n.querySelector(`#current-language-only`),u=new URLSearchParams(location.search);r.value=u.get(`tag`)||``,l.checked=u.get(`language`)===`current`,l.addEventListener(`change`,()=>{o=0,d()});function d(){let u=e.filter(e=>(!l.checked||e.dataset.locale===s)&&(e.dataset.search||``).includes(t.value.toLowerCase())&&(!r.value||JSON.parse(e.dataset.tags||`[]`).includes(r.value)));u.sort((e,t)=>Number(t.dataset.locale===s)-Number(e.dataset.locale===s));let d=Math.max(1,Math.ceil(u.length/8));o=Math.min(o,d-1),e.forEach(e=>e.hidden=!0),u.slice(o*8,(o+1)*8).forEach(e=>{e.parentElement?.append(e),e.hidden=!1}),n.querySelector(`#result-count`).textContent=c?`${u.length} 个条目`:s===`cs`?`${u.length} položek`:`${u.length} entries`,n.querySelector(`#page-status`).textContent=`${o+1} / ${d}`,n.querySelector(`#no-results`).hidden=u.length>0,i.disabled=o===0,a.disabled=o>=d-1}t.addEventListener(`input`,()=>{o=0,d()}),r.addEventListener(`change`,()=>{o=0,d()}),i.addEventListener(`click`,()=>{o--,d()}),a.addEventListener(`click`,()=>{o++,d()}),d()}var r=document.querySelector(`#interval`);r?.addEventListener(`input`,()=>{let e=Number(r.value);document.querySelector(`#delay`).textContent=document.documentElement.lang===`zh`?`平均 ${e/2} 秒 / 最长 ${e} 秒`:document.documentElement.lang===`cs`?`Průměr ${e/2} s / maximum ${e} s`:`${e/2} s average / ${e} s worst case`});</script></main><footer class="site-footer shell" data-pagefind-ignore><div class="footer-top"><div><a class="wordmark" href="/cs/">Weize Yuan</a><p>Technologie, otevřený software a neustálé učení.</p></div><div class="footer-links"><a href="/cs/projects/">Projekty</a><a href="/cs/open-source/">Otevřený software</a><a href="/cs/lab/">Laboratoř</a><a href="/cs/about/">O webu</a><a href="/cs/experience/">Zkušenosti</a><a href="/cs/education/">Vzdělání</a><a href="/cs/publications/">Publikace</a><a href="/cs/certifications/">Certifikace</a><a href="/cs/notes/">Poznámky</a><a href="/cs/contact/">Kontakt</a></div></div><div class="hexll-metrics" data-pagefind-ignore data-hosted-counter><span class="counter-values" hidden><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>Celková zobrazení <strong id="vercount_value_site_pv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Návštěvníci (odhad) <strong id="vercount_value_site_uv">—</strong></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>Zobrazení článku <strong id="vercount_value_page_pv">—</strong></span></span><button type="button" class="tag counter-choice" aria-pressed="false" data-enable="Zobrazit návštěvnost" data-disable="Vypnout analytiku" data-unavailable="Statistiky dočasně nedostupné"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing lucide-bar-chart" aria-hidden="true"><path d="M5 21v-6"></path><path d="M12 21V9"></path><path d="M19 21V3"></path></svg><span>Zobrazit návštěvnost</span></button><span class="counter-status" role="status"></span></div><script type="module">var e=document.querySelector(`[data-hosted-counter]`);if(e){let t=e.querySelector(`.counter-choice`),n=t.querySelector(`span`),r=e.querySelector(`.counter-status`),i=e.querySelector(`.counter-values`),a=e.querySelector(`#vercount_value_site_pv`),o=e.querySelector(`#vercount_value_site_uv`),s=`hexll-vercount-consent`,c=()=>{try{return localStorage.getItem(s)===`yes`}catch{return!1}},l=e=>{t.setAttribute(`aria-pressed`,String(e)),n.textContent=e?t.dataset.disable:t.dataset.enable};function u(){if(location.hostname!==`yuanweize.github.io`||location.protocol!==`https:`||!c()||document.querySelector(`#hexll-vercount-script`))return;l(!0);let e=new MutationObserver(()=>{/^\d+$/.test(a.textContent||``)&&/^\d+$/.test(o.textContent||``)&&(i.hidden=!1,r.textContent=``,e.disconnect())});e.observe(i,{childList:!0,subtree:!0,characterData:!0});let n=document.createElement(`script`);n.id=`hexll-vercount-script`,n.defer=!0,n.src=`https://events.vercount.one/js`,n.onerror=()=>{e.disconnect(),r.textContent=t.dataset.unavailable},document.head.append(n),setTimeout(()=>{i.hidden&&(e.disconnect(),r.textContent=t.dataset.unavailable)},8e3)}t.addEventListener(`click`,()=>{try{c()?(localStorage.removeItem(s),localStorage.removeItem(`visitorCountData`),document.cookie=`vercount_uv_`+location.host.replace(/[^a-zA-Z0-9_-]/g,`_`)+`=; path=/; max-age=0; samesite=lax`,location.reload()):(localStorage.setItem(s,`yes`),u())}catch{r.textContent=t.dataset.unavailable}}),u()}</script><div class="footer-bottom"><span>© 2026 Weize Yuan · HExLL</span><div><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" title="eurun.top">湘ICP备2023013146号</a><a href="/cs/categories/">Kategorie</a><a href="/cs/tags/">Štítky</a><a href="/cs/archives/">Archiv</a><a href="/cs/stats/">Statistiky</a><a href="/cs/guestbook/">Kniha návštěv</a><a href="/cs/privacy/">Soukromí</a><a class="footer-icon-link" href="/rss.xml"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg> RSS</a><a class="footer-icon-link" href="https://github.com/yuanweize"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-fork" aria-hidden="true"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg> GitHub</a></div></div></footer><dialog id="quick-search" aria-labelledby="quick-search-title" data-locale="cs" data-placeholder="Hledat články, projekty, příkazy Linuxu nebo pojmy…" data-empty="Zadejte klíčové slovo pro vyhledávání v článcích, projektech a referencích." data-zero="Nenalezeny žádné výsledky. Zkuste změnit jazyk nebo použít kratší dotaz." data-unavailable="Vyhledávací index není dostupný." data-searching="Hledání…"><header class="qs-head"><div class="qs-title-row"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><h2 id="quick-search-title">Hledat</h2></div><form method="dialog"><button class="tag qs-close" aria-label="Zavřít vyhledávání">ESC</button></form></header><div class="qs-input-wrap"><input id="quick-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Hledat články, projekty, příkazy Linuxu nebo pojmy…" aria-label="Hledat" aria-controls="quick-results-list" aria-autocomplete="list"><div class="qs-lang-bar" role="radiogroup" aria-label="Jazykový rozsah vyhledávání"><button type="button" class="qs-lang-btn" data-search-lang="all" aria-checked="false" role="radio">Vše</button><button type="button" class="qs-lang-btn" data-search-lang="en" aria-checked="false" role="radio">EN</button><button type="button" class="qs-lang-btn" data-search-lang="zh" aria-checked="false" role="radio">中文</button><button type="button" class="qs-lang-btn" data-search-lang="cs" aria-checked="true" role="radio">Čeština</button></div></div><p id="quick-search-status" class="qs-status" role="status" aria-live="polite">Zadejte klíčové slovo pro vyhledávání v článcích, projektech a referencích.</p><ul id="quick-results-list" class="qs-results" role="listbox"></ul><footer class="qs-foot"><span class="qs-hints"><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg> Pohyb</span><span><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-corner-down-left" aria-hidden="true"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg> Otevřít</span></span><a href="/cs/search/">Celá stránka vyhledávání →</a></footer></dialog><script type="module">var e=document.querySelector(`#quick-search`),t=document.querySelector(`.search-link`),n=document.querySelector(`#quick-search-input`),r=document.querySelector(`#quick-search-status`),i=document.querySelector(`#quick-results-list`),a=[...e.querySelectorAll(`[data-search-lang]`)],o=e.dataset.locale||`en`,s=null,c=null,l=-1,u=0,d;function f(e){let t=[...i.querySelectorAll(`a`)];t.length?(l=(e%t.length+t.length)%t.length,t.forEach((e,t)=>{let n=t===l;e.parentElement?.setAttribute(`aria-selected`,String(n)),e.classList.toggle(`is-active`,n),n&&e.scrollIntoView({block:`nearest`})})):l=-1}async function p(e){return c||=await import(`/pagefind/pagefind.js`),s!==e&&(s&&c.destroy&&await c.destroy(),await c.options({language:e}),await c.init(),s=e),c}async function m(e,t,n){let r=await(await p(e)).search(t),i=r.results.slice(0,n),a=await Promise.all(i.map(async t=>{let n=await t.data();return{url:n.url,title:n.meta?.title||n.url,excerpt:n.excerpt,lang:e,score:t.score??0}}));return{total:r.results.length,rows:a}}async function h(t){let n=t.trim(),a=++u;if(l=-1,!n)i.replaceChildren(),r.textContent=e.dataset.empty||``;else{r.textContent=e.dataset.searching||`Searching…`;try{let t=o===`all`?[e.dataset.locale||`en`,...[`en`,`zh`,`cs`].filter(t=>t!==(e.dataset.locale||`en`))]:[o],s=0,c=[];for(let e of t){let t=await m(e,n,o===`all`?6:12);if(a!==u)return;s+=t.total,c.push(...t.rows)}if(a!==u)return;if(i.replaceChildren(),c.length===0){r.textContent=e.dataset.zero||`No results`;return}let l=document.documentElement.lang;r.textContent=l===`zh`?`找到 ${s} 条结果`:l===`cs`?`Nalezeno ${s} výsledků`:`${s} result${s===1?``:`s`}`;let d=new Set;for(let e of c){if(d.has(e.url))continue;d.add(e.url);let t=document.createElement(`li`);t.setAttribute(`role`,`option`),t.setAttribute(`aria-selected`,`false`);let n=document.createElement(`a`);n.href=e.url;let r=document.createElement(`div`);r.className=`qs-item-head`;let a=document.createElement(`strong`);a.textContent=e.title;let o=document.createElement(`span`);o.className=`qs-item-lang`,o.textContent=e.lang.toUpperCase(),r.append(a,o);let s=document.createElement(`p`),c=document.createElement(`div`);c.innerHTML=e.excerpt,s.textContent=c.textContent||``,n.append(r,s),t.append(n),i.append(t)}f(0)}catch{if(a!==u)return;i.replaceChildren(),r.textContent=e.dataset.unavailable||`Search unavailable`}}}function g(){e.open||(e.showModal(),n.focus(),n.select())}a.forEach(e=>{e.addEventListener(`click`,()=>{o=e.dataset.searchLang||`en`,a.forEach(t=>t.setAttribute(`aria-checked`,String(t===e))),h(n.value),n.focus()})}),n.addEventListener(`input`,()=>{clearTimeout(d),d=window.setTimeout(()=>void h(n.value),140)}),n.addEventListener(`keydown`,t=>{if(t.key===`Escape`)t.preventDefault(),e.close();else if(t.key===`ArrowDown`)t.preventDefault(),f(l+1);else if(t.key===`ArrowUp`)t.preventDefault(),f(l-1);else if(t.key===`Enter`){let e=[...i.querySelectorAll(`a`)][l>=0?l:0];e&&(t.preventDefault(),location.href=e.href)}}),e.addEventListener(`click`,t=>{t.target===e&&e.close()}),t?.addEventListener(`click`,e=>{e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.preventDefault(),g())}),addEventListener(`keydown`,t=>{t.isComposing||t.repeat||!(t.metaKey||t.ctrlKey)||t.key.toLowerCase()!==`k`||document.querySelector(`dialog[open]:not(#quick-search)`)||(t.preventDefault(),e.open?e.close():g())});</script><dialog id="image-viewer" aria-label="Prohlížeč obrázků"><button autofocus id="close-image">Zavřít obrázek</button><img alt=""></dialog><script type="module">var e=document.querySelector(`#mobile-nav`);document.addEventListener(`pointerdown`,t=>{e?.open&&!e.contains(t.target)&&(e.open=!1)}),document.addEventListener(`keydown`,t=>{t.key===`Escape`&&e?.open&&(e.open=!1,e.querySelector(`summary`)?.focus())});var t=document.querySelector(`#theme`),n=document.querySelector(`meta[name="color-scheme"]`);function r(){t&&(t.value=n.content===`light dark`?`system`:n.content)}var i=document.querySelector(`#theme-toggle`);function a(){i&&(i.dataset.mode=t?.value||`system`,i.setAttribute(`aria-label`,(document.documentElement.lang===`zh`?`切换外观：`:document.documentElement.lang===`cs`?`Vzhled: `:`Appearance: `)+(t?.value||`system`)))}r(),a(),i?.addEventListener(`click`,()=>{if(!t)return;let e=[`system`,`light`,`dark`];t.value=e[(e.indexOf(t.value)+1)%3],t.dispatchEvent(new Event(`change`))}),t?.addEventListener(`change`,()=>{let e=t.value;n.content=e===`system`?`light dark`:e,a();try{e===`system`?localStorage.removeItem(`color-scheme`):localStorage.setItem(`color-scheme`,e)}catch{}}),window.addEventListener(`storage`,e=>{e.key===`color-scheme`&&(n.content=e.newValue===`light`||e.newValue===`dark`?e.newValue:`light dark`,r(),a())});for(let e of document.querySelectorAll(`pre`)){let t=document.createElement(`button`),n=document.documentElement.lang,r=n===`zh`?`复制代码`:n===`cs`?`Kopírovat kód`:`Copy code`;t.textContent=r,t.className=`copy-code`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n===`zh`?`已复制`:n===`cs`?`Zkopírováno`:`Copied`,setTimeout(()=>t.textContent=r,1800)}catch{t.textContent=n===`zh`?`请手动选择复制`:n===`cs`?`Vyberte kód`:`Select code to copy`}}),e.prepend(t)}var o=document.querySelector(`#image-viewer`),s=o.querySelector(`img`);document.querySelector(`#close-image`)?.addEventListener(`click`,()=>o.close());for(let e of document.querySelectorAll(`.prose img`)){let t=document.createElement(`button`);t.className=`image-zoom`,t.setAttribute(`aria-label`,`Enlarge image: ${e.alt}`),e.replaceWith(t),t.append(e),t.addEventListener(`click`,()=>{s.src=e.currentSrc,s.alt=e.alt,o.showModal()})}</script></body></html>
